@@ -2,7 +2,7 @@
 
 ## 1. Tips & tricks
 - I prefer to use PyCharm (professional edition) even if I used VSCode for 2 years, the Intellij suite is just amazing. Intellij suite for students, is completely free.
-- CAREFUL when creating a project with pycharm, you should use the anaconda python (windows or wsl) and not installing python or using another one like virtualenv.
+- When creating a project with pycharm, you should use the anaconda python (windows or wsl) and not installing python or using another one like virtualenv.
 - Sync pycharm settings : https://www.jetbrains.com/help/pycharm/sharing-your-ide-settings.html#IDE_settings_sync
 - PyCharm has keyboard shortcuts for most of its commands related to editing, navigation, refactoring, debugging, and other tasks. Memorizing these hotkeys can help you stay more productive by keeping your hands on the keyboard. [Link to Cheatsheet](https://resources.jetbrains.com/storage/products/pycharm/docs/PyCharm_ReferenceCard.pdf)
 - The first thing you need to do is to create a project and test these shortcuts. Everytime you test one that you find usefull, write it in a paper next to you. Later you can look at the paper to remember.
@@ -26,7 +26,7 @@
 
 
 ## 3. Pycharm remote deployment
-WARNING : project folder needs to be on windows and not WSL to use the remote ssh. Do not host folders outside WSL if you are not using a remote interpreter, there are  [WSL perforamance issues](https://github.com/microsoft/WSL/issues/4197?notification_referrer_id=MDE4Ok5vdGlmaWNhdGlvblRocmVhZDUyMzA5ODA3MjozMjcxNTkxMw%3D%3D#issuecomment-1727108838))
+WARNING: project folder needs to be on windows and not WSL to use the remote ssh. Do not host folders outside WSL if you are not using a remote interpreter, there are  [WSL perforamance issues](https://github.com/microsoft/WSL/issues/4197?notification_referrer_id=MDE4Ok5vdGlmaWNhdGlvblRocmVhZDUyMzA5ODA3MjozMjcxNTkxMw%3D%3D#issuecomment-1727108838))
 
 Defining a server as default:
 A deployment server is considered default if its settings apply by default during automatic upload of changed files. To define a deployment server as the default one, follow these steps:
@@ -41,7 +41,7 @@ In the main menu, select Tools | Deployment | Automatic upload. Note that automa
 
 
 ## 4. Python remote interpreter
-- add a remote python : usually found with `which python` on the remote server.
+- add a remote python interpreter: usually found with `which python` on the remote server.
 - PyCharm envs: You can clean out old PyCharm interpreters that are no longer associated with a project see the image [here](https://github.com/AmineDjeghri/BetterWindowsUX/blob/master/pycharm_interpreters.PNG) .
 - This gives you a listing where you can get rid of old virtualenvs that PyCharm thinks are still around
 
@@ -49,17 +49,17 @@ In the main menu, select Tools | Deployment | Automatic upload. Note that automa
 - First make sure that in the server, the React project is running when you run `yarn dev run`
 - In pycharm, go to configuration and create a new config for npm
 - select package.json from the local folder
-- select command : run
-- select scripts : dev
-- Node interpreter : copy and paste the result of the command `which node` in the remote server
-- package manager : yarn for example
-- environement : `PATH=` put the result of the commande `echo $PATH`
+- select command: run
+- select scripts: dev
+- Node interpreter: copy and paste the result of the command `which node` in the remote server
+- package manager: yarn, for example
+- environment : `PATH=` put the result of the command `echo $PATH`
 
 
 ## 6. Personal shortcuts
 
 some of them are re-mapped :
-- alt+p : press the blue button
+- alt+p: press the blue button
 
 - project panel :  alt+1
 - structure panel : alt+2
@@ -76,7 +76,7 @@ git
 - commit : ctrl + K
 - commit panel : alt + k
 - Git panel : alt + g
-- git menu : alt+f then alt+g
+- git menu: alt+f then alt+g
 - git emoji : alt+k then alt+ctrl+g
 
 
@@ -88,12 +88,12 @@ run/debug :
 - run panel: alt+ 0
 
 manipulations :
-- find : ctrl + F
-- jump to line : ctrl+g
+- find: ctrl + F
+- jump to line: ctrl+g
 - delete/cut line : ctrl+x
-- rename : alt+r then select 2nd option (rename)
-- refactor : alt+r then select 1st option (refactor) better than 4 presses of keys : ctrl alt maj T
+- rename: alt+r then select the second option (rename)
+- refactor: alt+r then select the first option (refactor) better than four presses of keys: ctrl alt maj T
 - Move the caret to the end of line:End:
 - Move the caret to the beginning of line: Home
 - Move the caret to the next word: Ctrl+Right
-- Move the caret to the previous word : Ctrl+Left
+- Move the caret to the previous word: Ctrl+Left
