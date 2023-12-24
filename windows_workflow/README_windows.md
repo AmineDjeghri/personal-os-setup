@@ -142,9 +142,9 @@ Requires WSL (see the WSL section). You can start, stop, delete containers easil
 - [jupyter autocomplete](https://github.com/krassowski/jupyterlab-lsp#installation)
 
 ## 3. Coding using Linux (WSL) inside Windows
-The most amazing thing about WSL (WSL2.0 exactly) is : You can run Linux in Windows without the need of a virtual machine.
+The most amazing thing about WSL (WSL2.0 exactly) is: You can run Linux in Windows without the need of a virtual machine.
 - It's a full Linux kernel running on Windows.
-- You can install packages directly in Linux
+- You can install packages directly on Linux
 - Virtualization overhead is not noticeable, full integration between guest and host os's, you can run binaries compiled for MS Windows from linux.
 - You can navigate and communicate between ubuntu and windows as Ubuntu acts like a disk drive.
 - You can install conda environment in ubuntu, use GPU, use pycharm on windows to connect to WSL conda env and more.
@@ -172,7 +172,7 @@ systemd=true
 - If you don't have an SSH key, generate a new SSH key using : `ssh-keygen -t rsa` inside linux.
 - If you have an ssh key in windows in `C:\Users\%UserProfile%\.ssh`, copy it (both keys) to linux `~/.ssh` folder or using Windows file explorer or power toys `\\wsl$\Ubuntu\home\%USERNAME%\.ssh` and change its rights using: `chmod 600 ~/.ssh/id_rsa` and `chmod 600 ~/.ssh/id_rsa.pub`.
 ### 3.2. Linux/WSL Setup - terminal, shell, Miniconda, CUDA & More:
-[Linux Setup Guide](../README.md#linuxwsl2-ubuntu-2204-): A set of configurations, dotfiles and a script to automatically set up a powerful terminal & shell utilities(zsh, fzf...), themes like Powerlvl10k, Conda, GPU drivers, and more on Linux/WSL2.
+[Linux Setup Guide](../unix_workflow/README_unix.md): A set of configurations, dotfiles and a script to automatically set up a powerful terminal & shell utilities(zsh, fzf...), themes like Powerlvl10k, Conda, GPU drivers, and more on Linux/WSL2.
 
 
 Advanced configuration:
