@@ -1,9 +1,14 @@
 {
-    "id": "obsidian-git",
-    "name": "Git",
-    "description": "Backup your vault with Git.",
-    "isDesktopOnly": false,
-    "fundingUrl": "https://ko-fi.com/vinzent",
-    "js": "main.js",
-    "version": "2.24.1"
+	"id": "copilot",
+	"name": "Copilot",
+	"version": "2.5.2",
+	"minAppVersion": "0.15.0",
+	"description": "A ChatGPT Copilot in Obsidian.",
+	"author": "Logan Yang",
+	"authorUrl": "https://twitter.com/logancyang",
+	"fundingUrl": {
+		"Buy Me a Coffee": "https://www.buymeacoffee.com/logancyang",
+		"GitHub Sponsor": "https://github.com/sponsors/logancyang"
+	},
+	"isDesktopOnly": true
 }
