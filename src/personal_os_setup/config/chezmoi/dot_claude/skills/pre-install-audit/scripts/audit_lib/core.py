@@ -64,6 +64,16 @@ def get_json(url, accept=None, limit=8 * 1024 * 1024):
     return json.loads(get(url, accept, limit))
 
 
+def post_json(url, payload, limit=8 * 1024 * 1024):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"User-Agent": "pre-install-audit/1", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise AuditError(f"{url} answer is larger than {limit // 1024 // 1024} MB")
+    return json.loads(data)
+
+
 def get_json_or_none(url, accept=None, limit=8 * 1024 * 1024):
     """None on 404 (unknown package: a finding, not an error)."""
     try:

@@ -19,7 +19,7 @@ scripts = (
 )
 sys.path.insert(0, str(scripts))
 
-from audit_lib import brew, core, npm, pypi, winget  # noqa: E402
+from audit_lib import brew, core, npm, osv, pypi, winget  # noqa: E402
 
 NOW = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 OLD = "2015-01-01T00:00:00Z"
@@ -310,3 +310,35 @@ def test_wheel_pth_with_code_is_flagged(tmp_path):
 def test_pypi_in_tree_build_backend():
     assert pypi.build_backend('[build-system]\nbuild-backend = "b"\nbackend-path = ["."]\n')
     assert not pypi.build_backend('[build-system]\nbuild-backend = "hatchling.build"\n')
+
+
+# --- OSV ------------------------------------------------------------------------------------------
+
+
+def test_osv_malicious_report_is_avoid():
+    """A MAL-* id (or alias) from the OpenSSF malicious-packages feed is AVOID."""
+    vulns = [
+        {"id": "MAL-2023-462", "summary": "Malicious code in fsevents (npm)"},
+        {"id": "GHSA-xxxx-yyyy-zzzz", "aliases": ["MAL-2024-1"]},
+    ]
+    _, sev = osv.findings("fsevents", "1.0.0", vulns)
+    assert [f.severity for f in sev] == ["AVOID", "AVOID"]
+    assert sev[0].rule == "known-malicious"
+
+
+def test_osv_known_vulns_are_a_note_not_a_verdict():
+    """Ordinary advisories are listed in the notes; the verdict stays about malice."""
+    notes, sev = osv.findings("requests", "2.19.0", [{"id": f"GHSA-{i}"} for i in range(7)])
+    assert sev == []
+    assert "7 known vulnerabilities" in notes[0] and "(+2 more)" in notes[0]
+
+
+def test_osv_failed_lookup_is_advisory(monkeypatch):
+    """OSV being down must not stop or fail the audit."""
+
+    def boom(*_a, **_k):
+        raise OSError("down")
+
+    monkeypatch.setattr(osv, "post_json", boom)
+    notes, sev = osv.check("npm", "left-pad", "1.3.0")
+    assert sev == [] and notes == ["osv: lookup failed (OSError)"]

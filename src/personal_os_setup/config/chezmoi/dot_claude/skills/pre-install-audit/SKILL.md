@@ -68,7 +68,9 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 | npm       | `new-publisher` (not a maintainer of the previous version), install scripts and the files they run, install script added or provenance dropped since the previous version, release < 3 days, few downloads, tarball integrity. |
 | PyPI      | sdist-only (build code runs on install, scanned), wheel-root `.pth` files (run at every Python start), in-tree build backend, yanked, release < 3 days, provenance, sha256. |
 
-Unknown name on AUR / brew / npm / PyPI → AVOID (typo or squat). winget Ids are case-sensitive here → exit 3.
+- npm and PyPI are also looked up on OSV.dev: a version in the OpenSSF malicious-packages feed (`MAL-*`) is AVOID;
+  ordinary known vulnerabilities are listed as a note.
+- Unknown name on AUR / brew / npm / PyPI → AVOID (typo or squat). winget Ids are case-sensitive here → exit 3.
 
 ## Procedure
 

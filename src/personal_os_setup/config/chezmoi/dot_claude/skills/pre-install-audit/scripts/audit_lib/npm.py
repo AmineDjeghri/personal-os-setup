@@ -9,6 +9,7 @@ import subprocess
 import urllib.parse
 from pathlib import Path
 
+from . import osv
 from .core import AuditError, Finding, download, get_json, get_json_or_none, iso_age_days, not_found, safe_extract, scan_file_text, scan_tree
 from .pending import parse_arrows
 
@@ -105,6 +106,8 @@ def audit(spec, tmp, previous=None):
         weekly = None
     notes, sev = checks(name, ver, doc, prev_doc, times, weekly)
     notes.append(f"compared with {prev}" if prev_doc else "no previous version to compare")
+    n, s = osv.check("npm", name, ver)
+    notes, sev = notes + n, sev + s
 
     dist = doc.get("dist") or {}
     tgz, _, data = download(dist["tarball"], Path(tmp) / "npm" / "pkg.tgz")

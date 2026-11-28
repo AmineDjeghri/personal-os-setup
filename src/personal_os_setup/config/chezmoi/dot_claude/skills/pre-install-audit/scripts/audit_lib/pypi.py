@@ -4,6 +4,7 @@ import re
 import zipfile
 from pathlib import Path
 
+from . import osv
 from .core import MAX_ARCHIVE, AuditError, Finding, download, get_json_or_none, iso_age_days, not_found, safe_extract, scan_text, scan_tree
 
 NAME = "PyPI"
@@ -69,6 +70,8 @@ def audit(spec, tmp, previous=None):
         raise AuditError(f"{name}=={ver} is not published")
     files = rel["urls"]
     notes, sev = release_checks(name, ver, files, proj.get("releases", {}))
+    n, s = osv.check("PyPI", name, ver)
+    notes, sev = notes + n, sev + s
     info = rel["info"]
     urls = info.get("project_urls") or {}
     notes.append(f"author={info.get('author') or info.get('author_email')} homepage={info.get('home_page') or next(iter(urls.values()), None)}")
