@@ -342,3 +342,57 @@ def test_osv_failed_lookup_is_advisory(monkeypatch):
     monkeypatch.setattr(osv, "post_json", boom)
     notes, sev = osv.check("npm", "left-pad", "1.3.0")
     assert sev == [] and notes == ["osv: lookup failed (OSError)"]
+
+
+# --- evasion rules --------------------------------------------------------------------------------
+
+EVASIVE = [
+    ("indirect-command", '$c -fsSL "https://x/p"'),
+    ("indirect-command", "curl -s x | $s"),
+    ("indirect-command", '"$a$b" -o /tmp/x'),
+    ("indirect-command", "if true; then $cmd --run; fi"),
+    ("indirect-command", 'eval_target="${!name}"'),
+    ("string-splice", 'c="cu""rl"'),
+    ("string-splice", "const m = 'chi' + 'ld_'"),
+    ("escape-decode", "$'\\x63\\x75\\x72\\x6c' -s x"),
+    ("escape-decode", "printf '\\x63\\x75' > /tmp/x"),
+    ("escape-decode", "echo 6375726c | xxd -r -p"),
+    ("escape-decode", "echo lruc | rev"),
+    ("escape-decode", "tr 'A-Za-z' 'N-ZA-Mn-za-m' < x"),
+    ("escape-decode", "exec(chr(105)+chr(109)+chr(112)+chr(111))"),
+    ("escape-decode", "eval(String.fromCharCode(99,117))"),
+    ("escape-decode", "codecs.decode(s, 'rot13')"),
+    ("built-address", "h=$(printf '%s.%s.%s.%s' 45 13 7 9)"),
+    ("built-address", 'curl "https://$h/p"'),
+]
+
+
+@pytest.mark.parametrize(("rule", "line"), EVASIVE)
+def test_evasion_rules_catch_hidden_commands(rule, line):
+    """Code that hides what it runs or where it connects is REVIEW."""
+    assert rule in {f.rule for f in core.scan_text("x.install", line + "\n")}
+
+
+LEGIT = [
+    'conflicts=("${_pkgname}"',  # array opening
+    '  "${pkgname}"',  # array element on its own line
+    'for _crate in "${!_crates[@]}"; do',  # array keys, not indirection
+    '  "${CONF_LINE}" =~ ^[[:space:]]*(#|$)',  # continued [[ test ]]
+    "$CC -O2 -o foo foo.c",  # build tool from a variable
+    "$SUDO apt-get install -y gcc",  # sudo idiom: the `sudo` rule covers it
+    'printf "\\033[36m%-24s\\033[0m %s\\n" a b',  # terminal colors
+    'url="https://github.com/$_user/$pkgname"',  # literal host, variable path
+    'cd "$srcdir/$pkgname"',
+]
+
+
+@pytest.mark.parametrize("line", LEGIT)
+def test_evasion_rules_ignore_common_build_code(line):
+    """Patterns seen in real AUR/official PKGBUILDs and npm/PyPI install code stay quiet."""
+    evasion = {"indirect-command", "string-splice", "escape-decode", "built-address"}
+    assert not evasion & {f.rule for f in core.scan_text("PKGBUILD", line + "\n")}
+
+
+def test_sudo_variable_idiom_is_still_flagged_as_sudo():
+    """`$SUDO cmd` is exempt from indirect-command because the sudo rule reports it."""
+    assert "sudo" in {f.rule for f in core.scan_text("x.sh", "$SUDO pacman -S gcc\n")}

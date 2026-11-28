@@ -61,7 +61,7 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 
 | Source    | Checks                                                                                                    |
 |-----------|-----------------------------------------------------------------------------------------------------------|
-| All       | Script rules. POSIX: pipe-to-shell, reverse shell, decode-and-exec, persistence, setuid, sudo. macOS: Gatekeeper/SIP off, quarantine strip, LaunchAgents, keychain, osascript admin prompt. PowerShell: `irm\|iex`, `-EncodedCommand`, Defender exclusions, Run keys / scheduled tasks, execution-policy bypass. Plus raw-IP URLs, shorteners, paste hosts, credential paths, obfuscated blobs. Hard ones are AVOID. |
+| All       | Script rules. POSIX: pipe-to-shell, reverse shell, decode-and-exec, persistence, setuid, sudo. macOS: Gatekeeper/SIP off, quarantine strip, LaunchAgents, keychain, osascript admin prompt. PowerShell: `irm\|iex`, `-EncodedCommand`, Defender exclusions, Run keys / scheduled tasks, execution-policy bypass. Plus raw-IP URLs, shorteners, paste hosts, credential paths, obfuscated blobs. Evasion: command run from a variable (`$c …`, `\| $s`, `${!x}`), words spliced from pieces (`"cu""rl"`, `'ev'+'al'`), run-time decoding (`$'\x63…'`, `xxd -r`, `rev`, rot13, `chr()`/`fromCharCode`), addresses built at run time (`printf '%s.%s.%s.%s'`, `https://$h/`). Hard ones are AVOID. |
 | AUR       | PKGBUILD and `.install` hooks, maintainer / orphan, votes, age, commit authors. Updates: only findings new since your version (AVOID always shows), `new-author`, `new-hook-file`, split packages grouped by pkgbase, `-git` packages get an upstream compare link (`vcs-upstream`) to skim. |
 | brew/cask | Core and casks via the formulae.brew.sh API (Homebrew-reviewed); third-party taps cloned and flagged `third-party-tap`. Flags `sha256 :no_check`, `preflight`/`postflight`/`post_install`, `.pkg` installers (opaque root scripts), tap download hosts off the homepage without `verified:`. `test`/`livecheck` blocks ignored. |
 | winget    | Manifests from `microsoft/winget-pkgs` (moderated, malware-scanned by Microsoft): plain-HTTP installer (AVOID), installer host or publisher **changed** since the previous version. The installer binary is not read. |
@@ -79,6 +79,10 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 2. **AVOID** → do not install; quote the line to the user. **REVIEW** → open each flagged file/line and judge whether
    it is expected for that project (an `install.js` fetching a platform binary is normal for esbuild-like packages).
    **OK** → still confirm the homepage / publisher is the project's real one.
+   Evasion findings (`indirect-command`, `string-splice`, `escape-decode`, `built-address`): reconstruct the value by
+   reading the script (trace the variable's assignments, decode the hex/rot13 yourself or with a one-line
+   `python3 -c` on the literal) and report the real command or address. **Never run the script or `eval` the line
+   to find out.** If the value cannot be resolved statically, treat it as AVOID.
 3. Report: verdict, the deciding lines, and what the scan cannot see (binaries, upstream tarballs, `.pkg`).
 4. Hand back the install / upgrade command only after the user agrees. Never run it as part of the audit.
 
