@@ -30,7 +30,7 @@ The Claude account skill sync is turned off: `dot_claude/settings.json` sets `sy
 
 ## Skill catalog
 
-### Authored skills (10)
+### Authored skills (11)
 
 General workflow:
 
@@ -54,6 +54,13 @@ Skills and the Hermes box:
 |---------------------------------|----------------------------------------------------------------------------|
 | `agent-skills-architecture`     | Organizing, deploying, installing, auditing and retiring skills            |
 | `skill-deployment`              | Deploying the shared skills with chezmoi, and fixing "not managed" errors  |
+
+Packages and updates:
+
+| Skill               | Use it for                                                                                                                      |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `pre-install-audit` | Before installing or updating an AUR, brew, winget, npm or PyPI package, a GitHub repo or an install script: static audit first |
+| `release-review`    | What new releases of installed apps add that the dotfiles config could adopt (`release-watch.yaml`), and the weekly digest      |
 
 Media:
 

@@ -99,11 +99,14 @@ temperature_night = 7000
 [plugin_settings."nzlov/daily-wallpaper"]
 locale = "fr-FR"
 
+[plugin_settings."alexander/screen-toolkit"]
+selected-ocr-lang = "eng+fra"
+record-copy-to-clipboard = true
+
 [plugins]
-enabled = [ "nzlov/daily-wallpaper", "blackbartblues/keymap" ]
+enabled = [ "nzlov/daily-wallpaper", "blackbartblues/keymap", "alexander/screen-toolkit" ]
 
 [shell]
-clipboard_image_action_command = "satty -f -"
 launch_apps_as_systemd_services = true
 polkit_agent = true
 settings_show_advanced = true
@@ -116,11 +119,11 @@ settings_show_advanced = true
     [shell.greeter_sync]
     auto_sync = true
 
+    # Native pipeline: every shot is copied AND saved (default dir: XDG Pictures/Screenshots).
     [shell.screenshot]
-    copy_to_clipboard = false
-    pipe_command = "satty -f -"
-    pipe_to_command = true
-    save_to_file = false
+    copy_to_clipboard = true
+    pipe_to_command = false
+    save_to_file = true
 
     [[shell.session.actions]]
     action = "lock"
