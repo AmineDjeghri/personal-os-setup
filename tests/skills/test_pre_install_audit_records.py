@@ -32,7 +32,7 @@ def test_latest_aur(monkeypatch):
     monkeypatch.setattr(
         aur, "rpc_info", lambda names: {"vicinae-bin": {"Version": "0.31.0-1", "LastModified": 42}}
     )
-    assert latest.lookup("paru", "vicinae-bin") == {
+    assert latest.lookup("aur", "vicinae-bin") == {
         "manager": "aur",
         "package": "vicinae-bin",
         "version": "0.31.0-1",
@@ -175,3 +175,40 @@ def test_updates_saves_then_reuses_verdicts(monkeypatch):
     assert FakeManager.audited == ["x", "x"]
     assert [r["from"] for r in records.read()] == ["0.9", "0.9"]
     assert settings.shared_records_dir() is None
+
+
+# --- GitHub token --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("url", "sent"),
+    [
+        ("https://api.github.com/repos/microsoft/winget-pkgs/contents/x", True),
+        ("https://raw.githubusercontent.com/o/r/HEAD/x", False),
+        ("https://aur.archlinux.org/rpc/v5/info", False),
+        ("https://api.github.com.evil.example/x", False),
+    ],
+)
+def test_token_only_sent_to_api_github(monkeypatch, url, sent):
+    from audit_lib import core
+
+    seen = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n):
+            return b"{}"
+
+    def fake_urlopen(req, timeout):
+        seen.update(req.headers)
+        return Response()
+
+    monkeypatch.setattr(core, "github_token", lambda: "secret-token")  # pragma: allowlist secret
+    monkeypatch.setattr(core.urllib.request, "urlopen", fake_urlopen)
+    core.get(url)
+    assert ("Authorization" in seen) is sent

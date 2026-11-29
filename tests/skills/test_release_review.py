@@ -127,7 +127,6 @@ def test_parse_watchlist():
 @pytest.mark.parametrize(
     ("bad", "message"),
     [
-        ("packages:\n  noctalia: {repo: a/b}\n", "old format"),
         ("packages:\n  justaname: {}\n", "GitHub repos"),
         ("packages:\n  a/b: {typo: 1}\n", "unknown key"),
         ("packages:\n  a/b: {package: {dnf: x}}\n", "package managers"),

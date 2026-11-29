@@ -109,7 +109,8 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 - Homebrew: run `brew update` first (yourself, it refreshes the index) or `brew outdated` is stale; self-updating
   casks only appear with `--greedy`.
 - Findings repeat per file as `(+N more)`: open the file for the full list.
-- GitHub API limit (60/h unauthenticated) drops repo metadata and can stop `winget` (exit 3): retry later.
+- GitHub API calls use `GH_TOKEN`, else the `gh auth login` session (5000/h; sent to api.github.com only).
+  Without either the limit is 60/h: repo metadata drops out and `winget` can stop (exit 3).
 - AUR: keep paru's own PKGBUILD review on (`SkipReview` off); this skill pre-digests, it does not replace it.
 - Pin what you audited (commit, version, sha256) and install exactly that: sources change after review.
 

@@ -1,5 +1,5 @@
-# What to follow for the release-review skill, and how to judge what upstream ships. No progress is stored here:
-# a machine reviews from its installed version to the latest release; Hermes reviews what is new each week.
+# What the release-review skill follows, and how to judge what upstream ships. A machine reviews from its
+# installed version to the latest release; Hermes reviews what is new each week.
 #
 # star_lists     full GitHub star-list URLs: the main list. Star a repo into it to follow it.
 #                Forked this repo? Replace the URL with your own list. Reading a list needs a GitHub token

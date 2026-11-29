@@ -1,7 +1,4 @@
-"""release-watch.yaml: the star list(s) to follow, plus exceptions, prompts and apps without GitHub releases.
-
-Nothing here records progress: the file is the same on every machine and only a person edits it.
-"""
+"""release-watch.yaml: the star list(s) to follow, plus exceptions, prompts and apps without GitHub releases."""
 
 import json
 import os
@@ -99,8 +96,6 @@ def parse(text, location):
     data = yaml.safe_load(text) or {}
     if not isinstance(data, dict):
         raise ReviewError(f"{location}: expected a mapping")
-    if "packages" in data and any(isinstance(v, dict) and "repo" in v for v in (data["packages"] or {}).values()):
-        raise ReviewError(f"{location}: old format (`packages: <name>: {{repo: ...}}`); key apps by owner/repo instead")
     lists = data.get("star_lists") or []
     for url in lists:
         github.parse_list_url(url)  # full URLs only: a fork must point at its own list

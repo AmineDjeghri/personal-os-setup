@@ -1,4 +1,4 @@
-"""Which releases to read for an app, their notes, and the reference-file diffs. Nothing is stored."""
+"""Which releases to read for an app, their notes, and the reference-file diffs."""
 
 import difflib
 import re

@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import tarfile
 import time
@@ -50,9 +52,32 @@ def is_hook(name):
 
 # --- network -------------------------------------------------------------------------------------
 
+_token = None
+
+
+def github_token():
+    """GH_TOKEN, else GITHUB_TOKEN, else the `gh auth login` session; None when there is none."""
+    global _token
+    if _token is None:
+        _token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+        if not _token and shutil.which("gh"):
+            try:
+                out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=15)
+                _token = out.stdout.strip() if out.returncode == 0 else ""
+            except (OSError, subprocess.SubprocessError):
+                _token = ""
+    return _token or None
+
+
 def get(url, accept=None, limit=8 * 1024 * 1024):
-    """GET with a size cap. Too big raises: a truncated archive or JSON is worse than no answer."""
-    req = urllib.request.Request(url, headers={"User-Agent": "pre-install-audit/1", **({"Accept": accept} if accept else {})})
+    """GET with a size cap. Too big raises: a truncated archive or JSON is worse than no answer.
+
+    api.github.com gets the GitHub token (60 requests/hour without one); no other host ever does.
+    """
+    headers = {"User-Agent": "pre-install-audit/1", **({"Accept": accept} if accept else {})}
+    if urllib.parse.urlparse(url).hostname == "api.github.com" and github_token():
+        headers["Authorization"] = f"Bearer {github_token()}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read(limit + 1)
     if len(data) > limit:

@@ -11,8 +11,8 @@ metadata:
 Reads what the apps we follow shipped and turns it into config suggestions for this repo: what breaks or renames
 something our config uses, what is worth adopting, and questions where only the user can decide. Counterpart of
 `pre-install-audit`: that one asks "is this version safe?", this one "what does it change for our config?".
-Stores no progress: on a machine the range is **installed version → latest**; on Hermes, watchtower remembers
-what was already handled.
+On a machine the range is **installed version → latest**; on Hermes, watchtower remembers what was already
+handled.
 
 ```bash
 S=~/.claude/skills/release-review/scripts/release_review.py   # needs PyYAML: python3 $S, or uv run --script $S
@@ -37,7 +37,7 @@ with no package but a deployed config, e.g. a chezmoi external, counts as presen
 | Command | Gives |
 |---|---|
 | `status` | installed followed apps with releases newer than the installed version (`--recent 14`: also apps upgraded in the last 14 days, from the pacman log) |
-| `notes <app>` | release notes to read, oldest first (installed → latest, or `--from V` / `--to V`) + diffs of the `reference` files |
+| `notes <app>` | release notes to read, oldest first (installed → latest, or `--from V` / `--first TAG` / `--to V`) + diffs of the `reference` files |
 | `context <app>` | the default and app prompts + every config file with its real `~/...` path (20 KB per file, 80 KB per app) |
 | `inventory` | each followed app → package and version installed here |
 | `discover` | config folders in the repo whose app is not followed: star its repo, or add it to the YAML |
@@ -64,15 +64,19 @@ with no package but a deployed config, e.g. a chezmoi external, counts as presen
 
 Use the box's personal-os-setup checkout as the watchlist (`git pull --ff-only` on main, then
 `--watchlist <checkout>/src/personal_os_setup/config/release-watch.yaml`): a raw URL cannot list the config folders,
-so `context` would show no config. The Monday watchtower run writes new items to its ledger: `release_watch` items (`owner/repo@tag`, from
-`status --all --no-installed --json`) and `package_updates` items (a new catalog version, from `pre-install-audit`
-`latest`). For the items after the job's marker:
-- per app with new releases: `notes <app> --no-installed --from <last tag handled before>` and `context <app>
-  --no-installed`, then the same four groups as above;
-- per package version: run `pre-install-audit` on it with `--from <previous version>`; a saved verdict is reused;
+so `context` would show no config. The Monday watchtower run writes new items to its ledger: `release_watch` items (`owner/repo@tag`, one per
+release, from `status --no-installed --days 31 --json`) and `package_updates` items (a new catalog version, from
+`pre-install-audit` `latest`). `watchtower.py --ledger-items <marker file>` lists those after the marker. Empty
+`items`: send nothing (warnings alone are not news). Otherwise:
+- per app with new releases: `notes <app> --no-installed --first <its oldest new tag> --to <its newest new tag>`
+  and `context <app> --no-installed`, then the same four groups as above;
+- per package version: a full `pre-install-audit` of it (`audit.py <manager> <package>`, nothing installed to diff
+  from); a saved verdict is reused;
+- the `warnings` of `--ledger-items` (sources that could not read a row) at the end of the message;
 - one Telegram message grouped by app; star-list apps without config get two or three lines on what changed.
-Then add one `@claude` card per accepted change or answer to the vault board (Hermes never edits personal-os-setup),
-and move the marker only after delivery.
+Then add one `@claude` card per accepted change or answer to the vault board (Hermes never edits personal-os-setup).
+Write the marker (`until` of `--ledger-items`) as the very last step: a run that fails before it reads the same
+items next week.
 
 ## Pitfalls
 

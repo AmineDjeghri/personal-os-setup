@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Release review: what the apps we follow shipped after the version installed here. Stores nothing.
+"""Release review: what the apps we follow shipped after the version installed here.
 
 Usage:
   release_review.py status            followed apps installed here, with releases newer than the installed version
@@ -17,6 +17,7 @@ Usage:
   --recent DAYS         also start from the version before an upgrade done in the last DAYS days (pacman log)
   --days DAYS           with --all: releases published in the last DAYS days (default: only the newest)
   --from VERSION        notes: start after this version instead of the installed one (exclusive)
+  --first TAG           notes: start at this release tag (inclusive), e.g. the oldest new one of a week
   --to VERSION          notes: stop at this version (default: latest)
   --watchlist PATH|URL  default: $RELEASE_WATCH, else the personal-os-setup checkout around the cwd
   --no-stars            skip the star lists     --json  machine output (status, inventory)
@@ -137,12 +138,18 @@ def cmd_notes(a):
     if not entry.get("repo"):
         print(review.notes_text(entry, []), end="")
         return
+    releases = releases_of(entry)
     floor = version_key(a.frm) if a.frm else None
+    if a.first:
+        at = next((i for i, r in enumerate(releases) if r["tag"] == a.first), None)
+        if at is None:
+            raise ReviewError(f"{entry['name']}: no release {a.first} (check prereleases/tags in the YAML)")
+        floor = releases[at + 1]["key"] if at + 1 < len(releases) else ()  # () = from the first release ever
     if floor is None and not a.no_installed:
         pkg = find_pkg(wl, entry, inv(a))
         recent = review.recent_upgrades(a.recent) if a.recent and pkg else {}
         floor = version_key(recent.get(pkg.name) if pkg else None) or (version_key(pkg.version) if pkg else None)
-    print(review.notes_text(entry, releases_of(entry), floor, version_key(a.to), a.max_chars), end="")
+    print(review.notes_text(entry, releases, floor, version_key(a.to), a.max_chars), end="")
 
 
 def cmd_context(a):
@@ -217,6 +224,7 @@ def main():
     ap.add_argument("--recent", type=int, metavar="DAYS")
     ap.add_argument("--days", type=int, metavar="DAYS")
     ap.add_argument("--from", dest="frm", metavar="VERSION")
+    ap.add_argument("--first", metavar="TAG")
     ap.add_argument("--to", metavar="VERSION")
     ap.add_argument("--max-chars", type=int, default=40000)
     ap.add_argument("--no-stars", action="store_true")

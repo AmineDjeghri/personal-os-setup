@@ -9,12 +9,10 @@ from . import aur, brew, npm, winget
 from .core import AuditError, get_json_or_none
 
 MANAGERS = ("aur", "brew", "cask", "winget", "npm")
-ALIASES = {"paru": "aur", "yay": "aur"}
 
 
 def lookup(manager, name):
     """{"manager", "package", "version", "fingerprint"} for the newest version in the catalog."""
-    manager = ALIASES.get(manager, manager)
     if manager == "aur":
         r = aur.rpc_info([name]).get(name)
         if not r:
