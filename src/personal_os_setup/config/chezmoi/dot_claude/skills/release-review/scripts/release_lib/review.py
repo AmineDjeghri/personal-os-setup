@@ -1,14 +1,16 @@
-"""Which releases are still to review for an entry, their notes, and the reference-file diff."""
+"""Which releases to read for an app, their notes, and the reference-file diffs. Nothing is stored."""
 
 import difflib
-import json
-from datetime import UTC, datetime
+import re
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import github, inventory
+from . import github
 from .core import ReviewError, version_key
 
 MAX_DIFF_LINES = 400
+PACMAN_LOG = Path("/var/log/pacman.log")
+_UPGRADED = re.compile(r"^\[([^\]]+)\] \[ALPM\] upgraded (\S+) \((\S+) -> (\S+)\)")
 
 
 def _anchor(releases, key):
@@ -17,7 +19,7 @@ def _anchor(releases, key):
 
 
 def newer(releases, key):
-    """Releases after version `key`: by publish time when that release is listed, else by version."""
+    """Releases after version `key`: by publish time when that release is listed, else by version number."""
     when = _anchor(releases, key)
     return [r for r in releases if (r["published"] > when if when else r["key"] > key)]
 
@@ -39,26 +41,46 @@ def select(releases, floor, ceiling=None):
     return [r for r in picked if id(r) in after]
 
 
-def floor_of(releases, reviewed=None, notified=None):
-    """The later of `reviewed` and `notified`: by publish time when both are listed, else by version."""
-    keys = [k for k in (version_key(reviewed), version_key(notified)) if k is not None]
-    if len(keys) < 2:
-        return keys[0] if keys else None
-    times = [_anchor(releases, k) for k in keys]
-    if all(times):
-        return keys[0] if times[0] >= times[1] else keys[1]
-    return max(keys)
+def since(releases, days, now=None):
+    """Releases published in the last `days` days (newest first)."""
+    cutoff = ((now or datetime.now(UTC)) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return [r for r in releases if r["published"] >= cutoff]
 
 
-def assess(entry, use_installed=True, notified=None, fetch=github.releases, lookup=inventory.installed):
-    """One status row. Errors are recorded on the row so one bad upstream does not stop the rest."""
+def recent_upgrades(days, log=PACMAN_LOG, now=None):
+    """{package: version before its first upgrade in the last `days` days}, from the pacman log ({} elsewhere)."""
+    try:
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return {}
+    cutoff = (now or datetime.now(UTC)) - timedelta(days=days)
+    out = {}
+    for line in lines:
+        match = _UPGRADED.match(line)
+        if not match:
+            continue
+        try:
+            when = datetime.fromisoformat(match.group(1).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        if when >= cutoff:
+            out.setdefault(match.group(2), match.group(3))  # keep the oldest "from" in the window
+    return out
+
+
+def assess(entry, pkg=None, previous=None, all_days=None, fetch=github.releases):
+    """One status row. `pkg`: installed Pkg or None. `previous`: version before a recent upgrade (pacman log).
+
+    Installed: releases newer than `previous` or the installed version, up to latest. Not installed (`--all`):
+    releases of the last `all_days` days (default: only the newest one). Errors stay on the row.
+    """
     row = {
-        "name": entry["name"], "source": entry.get("source", "watchlist"), "repo": entry.get("repo"),
-        "notes": entry.get("notes"), "reviewed": entry.get("reviewed"), "installed": None, "manager": None,
-        "latest": None, "pending": [], "available": [], "error": None,
+        "name": entry["name"], "repo": entry.get("repo"), "source": entry["source"], "notes": entry.get("notes"),
+        "installed": pkg.version if pkg else None, "manager": pkg.manager if pkg else None,
+        "package": pkg.name if pkg else None, "previous": previous, "latest": None, "releases": [], "error": None,
     }
-    if use_installed and entry.get("package"):
-        row["manager"], row["installed"] = lookup(entry["package"])
     if not entry.get("repo"):
         return row, []
     try:
@@ -67,19 +89,23 @@ def assess(entry, use_installed=True, notified=None, fetch=github.releases, look
         row["error"] = str(e)
         return row, []
     if not releases:
-        row["error"] = ("no versioned GitHub releases: set `prereleases: true` if they are all marked prerelease, "
-                        "else `notes:` with the project's release-notes page")
+        row["error"] = ("no versioned GitHub releases: add `prereleases: true` if they are all marked prerelease, or "
+                        "move the app to not_on_github with its release-notes page")
         return row, []
     row["latest"] = releases[0]["tag"]
-    todo = select(releases, floor_of(releases, entry.get("reviewed"), notified))
-    usable = {id(r) for r in upto(releases, version_key(row["installed"]))}
-    row["pending"] = [r["tag"] for r in todo]
-    row["available"] = [r["tag"] for r in todo if id(r) in usable]
+    floor = version_key(previous) or (version_key(pkg.version) if pkg else None)
+    if floor is not None:
+        todo = select(releases, floor)
+    elif all_days:
+        todo = since(releases, all_days)
+    else:
+        todo = releases[:1]
+    row["releases"] = [{"tag": r["tag"], "published": r["published"], "url": r["url"]} for r in todo]
     return row, releases
 
 
 def reference_diff(repo, path, old_tag, new_tag, fetch=github.raw_file):
-    """Unified diff of the upstream reference file between two tags; '' when it cannot be built."""
+    """Unified diff of one upstream reference file between two tags; '' when it cannot be built."""
     old, new = fetch(repo, old_tag, path), fetch(repo, new_tag, path)
     if old is None or new is None or old == new:
         return ""
@@ -90,59 +116,37 @@ def reference_diff(repo, path, old_tag, new_tag, fetch=github.raw_file):
     return "\n".join(lines)
 
 
-def notes_text(entry, wl, releases, ceiling=None, max_chars=40000, diff=reference_diff, notified=None):
-    """Markdown the agent reads: range, config files, reference diff, then each release's notes.
+def notes_text(entry, releases, floor=None, ceiling=None, max_chars=40000, diff=reference_diff):
+    """Markdown the agent reads: the range, the reference diffs, then each release's notes (oldest first).
 
-    `notified` (scheduled digest) starts the range after what was already told, so a package not `mark`ed
-    yet does not resend its older releases every week.
+    `floor`: version key to start after (installed version, or the last tag already handled). None = newest only.
     """
     out = [f"# {entry['name']}"]
     if not entry.get("repo"):
-        out.append(f"No GitHub releases: read {entry.get('notes')} by hand.")
-    floor = floor_of(releases, entry.get("reviewed"), notified)
-    todo = list(reversed(select(releases, floor, ceiling)))  # oldest first
-    configs = [wl.config_location(c) for c in entry.get("config", [])]
-    out.append(f"repo: {entry.get('repo') or '-'} · reviewed: {entry.get('reviewed') or 'never'} · "
-               f"releases to read: {', '.join(r['tag'] for r in todo) or 'none'}")
-    out.append("config: " + (", ".join(configs) if configs else "none in this repo (digest only)"))
+        return "\n".join([*out, f"No GitHub releases: read {entry.get('notes')} by hand.", ""])
+    todo = list(reversed(select(releases, floor, ceiling)))
+    out.append(f"repo: {entry['repo']} · releases to read: {', '.join(r['tag'] for r in todo) or 'none'}")
     if not todo:
         return "\n".join(out) + "\n"
     oldest = next(i for i, r in enumerate(releases) if r is todo[0])
-    older = releases[oldest + 1:]  # newest-first list: everything after the oldest release to read
-    if entry.get("reference") and older:
-        text = diff(entry["repo"], entry["reference"], older[0]["tag"], todo[-1]["tag"])
-        out += ["", f"## Reference `{entry['reference']}`: {older[0]['tag']} -> {todo[-1]['tag']}", "",
-                f"```diff\n{text}\n```" if text else "(unchanged, or missing at one of the tags)"]
+    base = releases[oldest + 1] if oldest + 1 < len(releases) else None
+    for path in entry.get("reference") or []:
+        if not base:
+            out += ["", f"## Reference `{path}`: no older release to compare with"]
+            continue
+        text = diff(entry["repo"], path, base["tag"], todo[-1]["tag"])
+        out += ["", f"## Reference `{path}`: {base['tag']} -> {todo[-1]['tag']}", "",
+                f"```diff\n{text}\n```" if text else "(unchanged, or missing at one of the tags: check the path)"]
     budget = max_chars
-    for rel in reversed(todo):  # newest first gets the budget; older ones fall back to a link
-        rel["_shown"] = rel["body"][:budget] if budget > 0 else ""
-        budget -= len(rel["_shown"])
+    shown = {}
+    for rel in reversed(todo):  # newest first gets the budget; older ones fall back to their link
+        shown[id(rel)] = rel["body"][:budget] if budget > 0 else ""
+        budget -= len(shown[id(rel)])
     for rel in todo:
+        body = shown[id(rel)]
         out += ["", f"## {rel['tag']} ({rel['date']}) {rel['url']}", ""]
-        shown = rel.pop("_shown")
-        if not shown:
+        if not body:
             out.append("(notes not included: over --max-chars; open the link)")
         else:
-            out.append(shown + ("\n... cut: open the link for the rest" if len(shown) < len(rel["body"]) else ""))
+            out.append(body + ("\n... cut: open the link for the rest" if len(body) < len(rel["body"]) else ""))
     return "\n".join(out) + "\n"
-
-
-def load_state(path):
-    path = Path(path).expanduser()
-    if not path.is_file():
-        return {"notified": {}}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as e:
-        raise ReviewError(f"{path}: not JSON ({e})") from e
-    data.setdefault("notified", {})
-    return data
-
-
-def save_state(path, state):
-    path = Path(path).expanduser()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    state["updated"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    tmp.replace(path)

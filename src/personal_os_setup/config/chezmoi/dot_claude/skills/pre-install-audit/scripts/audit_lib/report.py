@@ -19,6 +19,19 @@ def single(v, notes, files, findings, as_json):
     return "\n".join([f"VERDICT: {v}", *("  " + n for n in notes), f"  scanned: {', '.join(files) or 'nothing'}", *findings_lines(findings)])
 
 
+
+def saved_note(rec):
+    how = f"diff from {rec['from']}" if rec.get("from") else "full audit"
+    return f"already audited {rec['at'][:10]} on {rec['host']} ({how}, {rec.get('findings', 0)} finding(s)): --force to audit again"
+
+
+def saved(rec, as_json):
+    """A saved verdict reused instead of a new audit. Findings are not stored: --force shows them."""
+    if as_json:
+        return json.dumps({"verdict": rec["verdict"], "saved": rec, "notes": [saved_note(rec)], "files": [], "findings": []}, indent=2)
+    return "\n".join([f"VERDICT: {rec['verdict']}", "  " + saved_note(rec)])
+
+
 def updates(manager, results, skipped, hints, as_json):
     worst = max((r["verdict"] for r in results), key=RANK.get, default="OK")
     ok = [r for r in results if r["verdict"] == "OK"]

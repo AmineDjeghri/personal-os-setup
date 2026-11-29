@@ -1,98 +1,97 @@
-# Upstream releases to follow, and the config in this repo each one feeds.
-# Read by the release-review skill (config/chezmoi/dot_claude/skills/release-review). Edit by hand;
-# `release_review.py mark <name>` moves `reviewed` forward once the config has caught up.
+# What to follow for the release-review skill, and how to judge what upstream ships. No progress is stored here:
+# a machine reviews from its installed version to the latest release; Hermes reviews what is new each week.
 #
-# config_root  folder (next to this file) the `config` paths below are relative to: the chezmoi source
-# star_lists   full GitHub star-list URLs. Every repo on them is followed with a release digest only
-#              (no config), unless an entry below has the same repo and adds its config.
-#              Forked this repo? Replace the URL with your own list, or empty the list.
-#              Reading a list needs a GitHub token (`gh auth login` or GH_TOKEN), even for public lists.
-# packages     one entry per upstream:
-#   repo       GitHub URL; leave it out for projects without GitHub releases and set `notes`
-#   notes      release-notes page to read by hand (listed, not fetched)
-#   package    installed package: one name, or per manager {pacman, brew, cask, winget, npm}
-#   config     files or folders under config_root that this upstream reads
-#   reference  upstream file that documents every option; diffed between two versions (optional)
-#   reviewed   last release the config has been checked against. Unset: only the newest release is shown.
-#   prereleases  true when the project marks every release as prerelease (AeroSpace's "-Beta" tags)
-#   tags       regex a release tag must match, for repos that tag several products (AIOStreams' android-v*)
+# star_lists     full GitHub star-list URLs: the main list. Star a repo into it to follow it.
+#                Forked this repo? Replace the URL with your own list. Reading a list needs a GitHub token
+#                (GH_TOKEN or `gh auth login`); the last good copy is cached and used when GitHub fails.
+# defaults       prompt: what we want from every suggestion (the LLM reads it with each app's prompt).
+# packages       only what cannot be worked out, keyed by GitHub repo (owner/repo). A repo here is followed even
+#                when it is not starred. Keys (all optional):
+#   config       files or folders under config_root this app reads. Default: dot_config/<app name>/.
+#   reference    upstream file(s) documenting every option, diffed between versions (paths in the upstream repo)
+#   prompt       what we want and do not want from this app: free text, appended to as answers come in
+#   package      installed package when it is not found from its URL or name: a name, or {manager: name}
+#                (pacman, apt, brew, cask, winget, npm). winget apps always need it.
+#   prereleases  true when every release is marked prerelease (AeroSpace)
+#   tags         regex a tag must match, for repos tagging several products (AIOStreams' android-v*)
+# not_on_github  apps without GitHub releases: `notes` (release-notes page, read by hand) + config/package/prompt
+#
+# This repo is public: prompts hold taste only, nothing private.
 
 config_root: chezmoi
 
 star_lists:
   - https://github.com/stars/AmineDjeghri/lists/follow-for-releases
 
+defaults:
+  prompt: >-
+    Flag first anything that breaks or renames something our config uses, with the exact fix. Then suggest only
+    changes with a clear benefit for how the config is already set up; no cosmetic churn, keep upstream defaults
+    unless we already override them. When a change depends on taste, ask one short question instead of guessing.
+
 packages:
-  # --- Linux desktop (CachyOS) ---------------------------------------------------------------------
-  noctalia:
-    repo: https://github.com/noctalia-dev/noctalia
-    package: noctalia
-    config: [dot_config/noctalia/config.toml]
-    reference: example.toml
-  hyprland:
-    repo: https://github.com/hyprwm/Hyprland
-    package: hyprland
+  # --- Linux desktop (CachyOS) ------------------------------------------------------------------------------
+  noctalia-dev/noctalia:
+    reference: [example.toml]
+    prompt: >-
+      Draft: shell bar and panels. We use vicinae for launcher and clipboard when present, ddcutil brightness,
+      an HDR toggle widget, UI scale 1.2. Want: multi-monitor and HDR fixes, keyboard-layout and accessibility
+      options. Avoid: widgets that duplicate vicinae, extra animations.
+  hyprwm/Hyprland:
     config: [dot_config/hypr/]
-    reference: example/hyprland.lua
-  vicinae:
-    repo: https://github.com/vicinaehq/vicinae
-    package: vicinae-bin
-    config: [dot_config/vicinae/]
-  gpu-screen-recorder:
-    notes: https://git.dec05eba.com/gpu-screen-recorder-ui/log/
-    package: gpu-screen-recorder-ui
-    config: [dot_config/gpu-screen-recorder/]
-  coolercontrol:
-    notes: https://gitlab.com/coolercontrol/coolercontrol/-/releases
-    package: coolercontrol
-    config: [dot_config/coolercontrol/]
-  openrgb:
-    notes: https://gitlab.com/CalcProgrammer1/OpenRGB/-/releases
-    package: openrgb
-    config: [dot_config/OpenRGB/]
+    reference: [example/hyprland.lua]
+    prompt: >-
+      Draft: Lua config (0.55+), modular files, two monitors (DP-1, DP-2) from nwg-displays, HDR scripts,
+      hyprbars plugin. Want: Lua API changes that affect our files, HDR and multi-monitor fixes, window-rule
+      improvements. Avoid: switching away from the Lua layout.
+  vicinaehq/vicinae:
+    prompt: "Draft: launcher and clipboard history, extensions installed by a chezmoi script. Want: clipboard and extension changes."
 
-  # --- Cross-platform apps ---------------------------------------------------------------------------
-  ghostty:
-    notes: https://ghostty.org/docs/install/release-notes
-    package: {pacman: ghostty, cask: ghostty}
-    config: [dot_config/ghostty/]
-  zed:
-    repo: https://github.com/zed-industries/zed
-    package: {pacman: zed, cask: zed, winget: ZedIndustries.Zed}
-    config: [dot_config/zed/]
-  mpv:
-    repo: https://github.com/mpv-player/mpv
-    package: {pacman: mpv}
-    config: [dot_config/mpv/]
-  uosc:
-    repo: https://github.com/tomasklaen/uosc
-    config: [dot_config/mpv/script-opts/, dot_config/mpv/input.conf]
+  # --- Cross-platform apps -------------------------------------------------------------------------------------
+  zed-industries/zed:
+    prompt: >-
+      Draft: JetBrains keymap, One Dark, Material icon theme, extensions auto-installed. Want: Python and remote
+      editing improvements, settings renamed. Avoid: AI or theme suggestions.
+  mpv-player/mpv:
+    prompt: "Draft: HDR-first format sorting, yt-dlp with browser cookies, uosc + thumbfast + sponsorblock. Want: HDR, yt-dlp and option renames."
+  tomasklaen/uosc:
+    config: [dot_config/mpv/script-opts/uosc.conf, dot_config/mpv/input.conf]
 
-  # --- Shell and dotfiles tooling --------------------------------------------------------------------
-  chezmoi:
-    repo: https://github.com/twpayne/chezmoi
-    package: {pacman: chezmoi, brew: chezmoi}
+  # --- Shell and dotfiles tooling -------------------------------------------------------------------------------
+  twpayne/chezmoi:
     config: [.chezmoiexternal.toml, .chezmoiignore]
-  zsh-autocomplete:
-    repo: https://github.com/marlonrichert/zsh-autocomplete
+    prompt: "Want: changes to externals, run_ scripts and templates we use. Avoid: secret-manager integrations."
+  marlonrichert/zsh-autocomplete:
     config: [dot_zshrc]
-  claude-code:
-    repo: https://github.com/anthropics/claude-code
-    package: {pacman: claude-code, cask: claude-code, npm: "@anthropic-ai/claude-code"}
+  anthropics/claude-code:
     config: [dot_claude/settings.json]
+    prompt: "Want: settings keys renamed or added (permissions, hooks, skills). Avoid: listing every model or UI change."
 
-  # --- macOS / Windows window managers ---------------------------------------------------------------
-  aerospace:
-    repo: https://github.com/nikitabobko/AeroSpace
+  # --- macOS / Windows -------------------------------------------------------------------------------------------
+  nikitabobko/AeroSpace:
     prereleases: true
     package: {cask: aerospace}
     config: [dot_aerospace.toml]
-  glazewm:
-    repo: https://github.com/glzr-io/glazewm
+  glzr-io/glazewm:
     package: {winget: glzr-io.glazewm}
     config: [dot_glzr/glazewm/]
 
-  # --- Star-list overrides: same repo as a star-list item, adds what the list cannot say ------------
-  aiostreams:
-    repo: https://github.com/Viren070/AIOStreams
+  # --- Star-list repos that need a filter --------------------------------------------------------------------------
+  Viren070/AIOStreams:
     tags: "^v"   # the server; android-v* tags are the Android app
+  linux-surface/linux-surface:
+    tags: "^arch-"   # one tag per distro and kernel; we run Arch
+
+not_on_github:
+  ghostty:
+    notes: https://ghostty.org/docs/install/release-notes
+    package: {pacman: ghostty, cask: ghostty}
+  coolercontrol:
+    notes: https://gitlab.com/coolercontrol/coolercontrol/-/releases
+    package: coolercontrol
+  openrgb:
+    notes: https://gitlab.com/CalcProgrammer1/OpenRGB/-/releases
+    package: openrgb
+  gpu-screen-recorder:
+    notes: https://git.dec05eba.com/gpu-screen-recorder-ui/log/
+    package: gpu-screen-recorder-ui

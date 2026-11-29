@@ -1,92 +1,129 @@
-"""Load release-watch.yaml (local file or URL), merge star lists, and move `reviewed` in place."""
+"""release-watch.yaml: the star list(s) to follow, plus exceptions, prompts and apps without GitHub releases.
 
+Nothing here records progress: the file is the same on every machine and only a person edits it.
+"""
+
+import json
 import os
 import re
 import urllib.parse
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
-from . import github
+from . import github, settings
 from .core import ReviewError, get
 
 IN_REPO = Path("src/personal_os_setup/config/release-watch.yaml")
-KEYS = {"repo", "notes", "package", "config", "reference", "reviewed", "prereleases", "tags"}
+APP_KEYS = {"config", "reference", "prereleases", "tags", "package", "prompt"}
+LINK_KEYS = {"notes", "config", "package", "prompt"}
 MANAGERS = {"pacman", "apt", "brew", "cask", "winget", "npm"}
 
 
 @dataclass
 class Watchlist:
     location: str  # path or URL
-    entries: dict = field(default_factory=dict)  # name -> entry dict
     star_lists: list = field(default_factory=list)
+    defaults_prompt: str = ""
+    apps: dict = field(default_factory=dict)  # "owner/repo" (lowercase) -> entry
+    links: dict = field(default_factory=dict)  # name -> entry (not on GitHub)
     config_root: str = "chezmoi"
+    warnings: list = field(default_factory=list)
 
     @property
     def is_url(self):
         return self.location.startswith(("http://", "https://"))
 
     def config_location(self, rel):
-        """Where a `config` path lives: a local path, or a URL next to a remote watchlist."""
-        rel = f"{self.config_root.strip('/')}/{rel.lstrip('/')}"
+        """A path under the chezmoi source: local path, or a URL next to a remote watchlist."""
+        rel = f"{self.config_root.strip('/')}/{rel.lstrip('/')}" if rel else self.config_root.strip("/")
         if self.is_url:
             return urllib.parse.urljoin(self.location, rel)
         return str(Path(self.location).parent / rel)
 
+    def entries(self):
+        return [*self.apps.values(), *self.links.values()]
+
 
 def locate(explicit=None, cwd=None):
-    """--watchlist, else $RELEASE_WATCH, else the repo checkout containing the working directory."""
+    """--watchlist, else $RELEASE_WATCH, else the personal-os-setup checkout containing the working directory."""
     if explicit or os.environ.get("RELEASE_WATCH"):
         return explicit or os.environ["RELEASE_WATCH"]
     here = Path(cwd or Path.cwd()).resolve()
     for folder in (here, *here.parents):
         if (folder / IN_REPO).is_file():
             return str(folder / IN_REPO)
-    raise ReviewError(
-        "no watchlist: run inside the personal-os-setup checkout, set RELEASE_WATCH, or pass --watchlist "
-        "(a path or a raw URL)"
-    )
+    raise ReviewError("no watchlist: run inside the personal-os-setup checkout, set RELEASE_WATCH, or pass --watchlist")
+
+
+def _strings(value, key, name):
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list) and all(isinstance(v, str) for v in value):
+        return value
+    raise ReviewError(f"{name}: `{key}` must be a path or a list of paths")
+
+
+def _check_package(package, name):
+    if isinstance(package, dict) and set(package) - MANAGERS:
+        raise ReviewError(f"{name}: package managers must be among {sorted(MANAGERS)}")
+
+
+def _app(repo, raw, source):
+    raw = dict(raw or {})
+    unknown = set(raw) - APP_KEYS
+    if unknown:
+        raise ReviewError(f"{repo}: unknown key(s) {sorted(unknown)}; allowed: {sorted(APP_KEYS)}")
+    if raw.get("tags"):
+        try:
+            re.compile(raw["tags"])
+        except re.error as e:
+            raise ReviewError(f"{repo}: tags is not a valid regex ({e})") from e
+    _check_package(raw.get("package"), repo)
+    return {
+        "name": repo.split("/")[1].lower(), "repo": repo, "source": source,
+        "config": _strings(raw.get("config"), "config", repo) or None,  # None = find the folder automatically
+        "reference": _strings(raw.get("reference"), "reference", repo),
+        "prereleases": bool(raw.get("prereleases")), "tags": raw.get("tags"),
+        "package": raw.get("package"), "prompt": (raw.get("prompt") or "").strip(),
+    }
 
 
 def parse(text, location):
-    """Validate the YAML. Raises ReviewError naming the bad entry."""
     try:
         import yaml
     except ImportError as e:
         raise ReviewError("PyYAML missing: run with `uv run --script release_review.py`") from e
     data = yaml.safe_load(text) or {}
-    if not isinstance(data, dict) or not isinstance(data.get("packages") or {}, dict):
-        raise ReviewError(f"{location}: expected a mapping with `packages:`")
+    if not isinstance(data, dict):
+        raise ReviewError(f"{location}: expected a mapping")
+    if "packages" in data and any(isinstance(v, dict) and "repo" in v for v in (data["packages"] or {}).values()):
+        raise ReviewError(f"{location}: old format (`packages: <name>: {{repo: ...}}`); key apps by owner/repo instead")
     lists = data.get("star_lists") or []
     for url in lists:
         github.parse_list_url(url)  # full URLs only: a fork must point at its own list
-    entries = {}
-    for name, entry in (data.get("packages") or {}).items():
-        entry = dict(entry or {})
-        unknown = set(entry) - KEYS
-        if unknown:
-            raise ReviewError(f"{name}: unknown key(s) {sorted(unknown)}; allowed: {sorted(KEYS)}")
-        if entry.get("repo"):
-            repo = github.parse_repo(entry["repo"])
-            if not repo:
-                raise ReviewError(f"{name}: repo must be a GitHub URL; use `notes:` for other forges")
-            entry["repo"] = repo
-        elif not entry.get("notes"):
-            raise ReviewError(f"{name}: needs `repo` (GitHub) or `notes` (release-notes page)")
-        if entry.get("tags"):
-            try:
-                re.compile(entry["tags"])
-            except re.error as e:
-                raise ReviewError(f"{name}: tags is not a valid regex ({e})") from e
-        package = entry.get("package")
-        if isinstance(package, dict) and set(package) - MANAGERS:
-            raise ReviewError(f"{name}: package managers must be among {sorted(MANAGERS)}")
-        if entry.get("reviewed") is not None:
-            entry["reviewed"] = str(entry["reviewed"])
-        entry["config"] = list(entry.get("config") or [])
-        entry["name"] = str(name)
-        entry["source"] = "watchlist"
-        entries[str(name)] = entry
-    return Watchlist(location, entries, list(lists), str(data.get("config_root") or "chezmoi"))
+    wl = Watchlist(location, list(lists), str((data.get("defaults") or {}).get("prompt") or "").strip(),
+                   config_root=str(data.get("config_root") or "chezmoi"))
+    for key, raw in (data.get("packages") or {}).items():
+        repo = github.parse_repo(key)
+        if not repo:
+            raise ReviewError(f"{key}: keys under `packages` are GitHub repos (owner/repo or URL)")
+        wl.apps[repo.lower()] = _app(repo, raw, "watchlist")
+    for name, raw in (data.get("not_on_github") or {}).items():
+        raw = dict(raw or {})
+        if set(raw) - LINK_KEYS:
+            raise ReviewError(f"{name}: unknown key(s) {sorted(set(raw) - LINK_KEYS)}; allowed: {sorted(LINK_KEYS)}")
+        if not raw.get("notes"):
+            raise ReviewError(f"{name}: `notes` (the release-notes page) is required under not_on_github")
+        _check_package(raw.get("package"), name)
+        wl.links[str(name)] = {
+            "name": str(name), "repo": None, "source": "not-on-github", "notes": raw["notes"],
+            "config": _strings(raw.get("config"), "config", name) or None, "reference": [],
+            "package": raw.get("package"), "prompt": (raw.get("prompt") or "").strip(),
+        }
+    return wl
 
 
 def load(location):
@@ -102,65 +139,60 @@ def load(location):
     return parse(text, location)
 
 
-def merge_star_lists(wl, fetch=github.star_list_repos):
-    """Add every starred repo that no entry covers, as a digest-only entry.
+def _cache_file():
+    return settings.state_dir("release-review") / "star-lists.json"
 
-    Returns (added names, errors): a list that cannot be read is reported, not fatal, so the
-    watchlist entries are still reviewed.
+
+def _read_cache():
+    try:
+        return json.loads(_cache_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_cache(cache):
+    path = _cache_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError:
+        pass  # a cache that cannot be written only costs the fallback next time
+
+
+def merge_star_lists(wl, fetch=github.star_list_repos, cache=True):
+    """Add every starred repo not already an app. A list that cannot be read falls back to its cached copy.
+
+    Returns the added repos; problems go to wl.warnings (never fatal: the YAML apps are still reviewed).
     """
-    covered = {e["repo"].lower() for e in wl.entries.values() if e.get("repo")}
-    added, errors = [], []
+    stored = _read_cache() if cache else {}
+    added = []
     for url in wl.star_lists:
         try:
             repos = fetch(url)
+            stored[url] = {"fetched": datetime.now(UTC).strftime("%Y-%m-%d"), "repos": repos}
         except ReviewError as e:
-            errors.append(str(e))
-            continue
-        for repo in repos:
-            if repo.lower() in covered:
+            if url in stored:
+                repos = stored[url]["repos"]
+                wl.warnings.append(f"{url}: {e}; using the copy from {stored[url]['fetched']}")
+            else:
+                wl.warnings.append(f"{url}: {e}; skipped (no cached copy)")
                 continue
-            covered.add(repo.lower())
-            name = repo.split("/")[1].lower()
-            if name in wl.entries:
-                name = repo.replace("/", "-").lower()
-            wl.entries[name] = {"name": name, "repo": repo, "config": [], "source": "star-list"}
-            added.append(name)
-    return added, errors
+        for repo in repos:
+            if repo.lower() not in wl.apps:
+                wl.apps[repo.lower()] = _app(repo, {}, "star-list")
+                added.append(repo)
+            elif wl.apps[repo.lower()]["source"] == "watchlist":
+                wl.apps[repo.lower()]["source"] = "star-list"  # starred, with exceptions from the YAML
+    if cache:
+        _write_cache(stored)
+    _dedupe_names(wl)
+    return added
 
 
-def set_reviewed(text, name, version):
-    """Return `text` with packages.<name>.reviewed set to `version`, keeping every comment and line."""
-    lines = text.splitlines(keepends=True)
-    start = next((i for i, l in enumerate(lines) if re.match(r"^packages:\s*(#.*)?$", l)), None)
-    if start is None:
-        raise ReviewError("no top-level `packages:` in the watchlist")
-    head = re.compile(rf"^(\s+){re.escape(name)}:\s*(#.*)?$")
-    entry_indent = None  # entries sit at the indent of the first key under `packages:`; deeper = their fields
-    for i in range(start + 1, len(lines)):
-        if lines[i].strip() and not lines[i][0].isspace():
-            break  # left the packages block
-        if lines[i].strip() and not lines[i].lstrip().startswith("#") and entry_indent is None:
-            entry_indent = len(lines[i]) - len(lines[i].lstrip())
-        match = head.match(lines[i])
-        if not match or len(match.group(1)) != entry_indent:
-            continue
-        indent = entry_indent
-        end, child = i + 1, None
-        while end < len(lines):
-            line = lines[end]
-            if line.strip() and not line.lstrip().startswith("#"):
-                if len(line) - len(line.lstrip()) <= indent:
-                    break
-                child = child or line[: len(line) - len(line.lstrip())]
-            end += 1
-        new = f'{child or " " * (indent + 2)}reviewed: "{version}"\n'
-        for j in range(i + 1, end):
-            if re.match(r"^\s+reviewed:", lines[j]):
-                lines[j] = new
-                return "".join(lines)
-        last = max((j for j in range(i, end) if lines[j].strip()), default=i)
-        if not lines[last].endswith("\n"):
-            lines[last] += "\n"
-        lines.insert(last + 1, new)
-        return "".join(lines)
-    raise ReviewError(f"{name}: no block-style entry under `packages:` (inline `{{...}}` entries cannot be marked)")
+def _dedupe_names(wl):
+    """Two repos with the same short name (a/app, b/app): the second becomes `b-app`."""
+    seen = set(wl.links)
+    for entry in sorted(wl.apps.values(), key=lambda e: e["repo"].lower()):
+        if entry["name"] in seen:
+            entry["name"] = entry["repo"].replace("/", "-").lower()
+        seen.add(entry["name"])

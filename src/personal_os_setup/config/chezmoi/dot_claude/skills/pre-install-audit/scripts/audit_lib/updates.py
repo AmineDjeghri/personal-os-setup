@@ -6,7 +6,8 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-from . import aur, brew, npm, winget
+from . import aur, brew, latest, npm, records, winget
+from .core import AuditError
 from .core import collapse, verdict
 
 MANAGERS = {"aur": aur, "brew": brew, "winget": winget, "npm": npm}
@@ -27,7 +28,18 @@ def default_prepare(items):
     return [{"base": i["name"], "names": [i["name"]], **i} for i in items], [], []
 
 
-def run(manager, source, as_json, report):
+def record_key(manager, g):
+    """(manager, package, version, fingerprint) when the pending version is the catalog's newest, else None."""
+    mgr = "cask" if g.get("cask") else manager
+    name = g["names"][0]
+    try:
+        row = latest.lookup(mgr, name)
+    except (AuditError, OSError, ValueError):
+        return None
+    return (mgr, name, row["version"], row["fingerprint"]) if row["version"] == str(g.get("new")) else None
+
+
+def run(manager, source, as_json, report, use_records=True, force=False):
     m = MANAGERS[manager]
     items = m.parse_pending(sys.stdin.read()) if source == "-" else m.pending()
     if not items:
@@ -38,9 +50,16 @@ def run(manager, source, as_json, report):
     def one(g):
         base = {k: g[k] for k in ("base", "names", "old", "new")} | ({"cask": g["cask"]} if "cask" in g else {})
         try:
+            key = record_key(manager, g) if use_records else None
+            saved = records.find(*key, previous=g.get("old")) if key and not force else None
+            if saved:
+                return base | {"verdict": saved["verdict"], "notes": [report.saved_note(saved)], "files": [], "findings": []}
             notes, findings, files = m.audit_group(g, tmp)
             findings = collapse(findings)
-            return base | {"verdict": verdict(findings), "notes": notes, "files": files, "findings": findings}
+            v = verdict(findings)
+            if key:
+                records.add(*key, v, previous=g.get("old"), findings=len(findings))
+            return base | {"verdict": v, "notes": notes, "files": files, "findings": findings}
         except Exception as e:  # noqa: BLE001 - one broken package must not hide the others
             return base | {"verdict": "ERROR", "notes": [f"{type(e).__name__}: {e}"], "files": [], "findings": []}
 

@@ -31,7 +31,8 @@ S=~/.claude/skills/pre-install-audit/scripts/audit.py
 | `git clone … && ./install.sh`, `pip install git+` | `python3 $S github <owner/repo>`          | all           |
 | A local checkout or downloaded file               | `python3 $S path <dir-or-file>`           | all           |
 
-Options: `--from <version>` diffs against the version you have (aur, npm, winget); `--json` for machine output.
+Options: `--from <version>` diffs against the version you have (aur, npm, winget); `--json` for machine output;
+`--force` / `--no-record`: see "Saved verdicts" below.
 
 ## Updates: everything pending
 
@@ -47,6 +48,19 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 - Output: one table worst first, details for non-OK rows, `OK to update` / `Hold back`, and a suggested upgrade
   command for the OK ones. **Never run that command as part of the audit.**
 - PyPI has no updates mode: audit each package with `pypi <pkg>==<new>`.
+
+## Saved verdicts and `latest`
+
+- Every audit of a catalog's newest version (aur, brew, cask, winget, npm; single target or `updates`) appends its
+  verdict to `audits.jsonl`: in `paths.shared_records` of `~/.config/personal-os-setup/settings.yaml` (the vault's
+  `home-lab/records/`, shared with the Hermes box), else in the local state folder. An identical request is then
+  answered from it (`already audited <date> on <host> … --force to audit again`), same exit code.
+- Identical = same manager, package, version and **fingerprint** (AUR `LastModified`, cask sha256, formula checksum,
+  npm integrity; winget: version only), so a PKGBUILD edited without a version bump is audited again. A full audit
+  covers any later request; a `--from X` diff only covers another diff from X. Findings are not stored: `--force`.
+- `--no-record` neither reads nor writes verdicts. ERROR (audit did not run) is never saved.
+- `python3 $S latest <manager> <package> [--json]`: newest catalog version + fingerprint, read-only (the box's
+  watchtower uses it to spot new versions). Official repos (pacman, apt) are refused, exit 3.
 
 ## Exit codes
 
@@ -102,4 +116,6 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 ## Verification
 
 `python3 $S aur no-such-pkg-xyz` exits 2; `python3 $S path /nonexistent` exits 3; `python3 $S npm left-pad` prints a
-verdict. Tests: `tests/skills/test_pre_install_audit.py`, `tests/skills/test_pre_install_audit_platforms.py`.
+verdict; `python3 $S latest aur yay` prints a version and an `aur-modified:` fingerprint. Tests:
+`tests/skills/test_pre_install_audit.py`, `tests/skills/test_pre_install_audit_platforms.py`,
+`tests/skills/test_pre_install_audit_records.py`.

@@ -57,10 +57,10 @@ Skills and the Hermes box:
 
 Packages and updates:
 
-| Skill               | Use it for                                                                                                                      |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `pre-install-audit` | Before installing or updating an AUR, brew, winget, npm or PyPI package, a GitHub repo or an install script: static audit first |
-| `release-review`    | What new releases of installed apps add that the dotfiles config could adopt (`release-watch.yaml`), and the weekly digest      |
+| Skill               | Use it for                                                                                                                                                                   |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `pre-install-audit` | Before installing or updating an AUR, brew, winget, npm or PyPI package, a GitHub repo or an install script: static audit first; verdicts saved and shared (`settings.yaml`) |
+| `release-review`    | What the apps we follow shipped after the installed version, against our config and per-app prompts (`release-watch.yaml`); the weekly update briefing                       |
 
 Media:
 
