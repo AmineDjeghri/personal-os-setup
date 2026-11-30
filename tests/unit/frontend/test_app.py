@@ -16,6 +16,7 @@ from unittest.mock import patch
 import pytest
 from textual.widgets import (
     Button,
+    Label,
     LoadingIndicator,
     ProgressBar,
     SelectionList,
@@ -163,6 +164,44 @@ async def test_install_selected_runs_worker_and_advances_progress():
         assert app.is_busy is False
         progress = app.query_one("#install-progress", ProgressBar)
         assert progress.progress == progress.total == 1
+
+
+async def test_install_failure_is_reported_not_counted_as_installed():
+    """A failed install must show in the status label and an error toast, not "N/N installed"."""
+    app = PersonalOsSetupApp()
+    failure = "nope: install failed (pacman)"
+    fake_pm = type(
+        "FakePM",
+        (),
+        {
+            "is_installed": lambda self, name: False,
+            "install": lambda self, name: InstallResult(ok=False, summary=failure),
+        },
+    )()
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.query_one("#main-tabs", TabbedContent).active = "packages"
+        await pilot.pause()
+        selection_list = app.query_one("#package-list-container").query(SelectionList).first()
+        selection_list.select(selection_list._options[0])
+        await pilot.pause()
+
+        with (
+            patch("personal_os_setup.frontend.app.get_package_manager", return_value=fake_pm),
+            patch.object(app, "notify") as notify,
+        ):
+            await pilot.click("#btn-install")
+            for _ in range(20):
+                await pilot.pause(0.1)
+                if not app.is_busy:
+                    break
+
+        status = str(app.query_one("#install-status", Label).render())
+        assert "0/1 installed" in status
+        assert "1 failed" in status
+        message, kwargs = notify.call_args.args[0], notify.call_args.kwargs
+        assert kwargs.get("severity") == "error"
+        assert failure in message
 
 
 async def test_install_selected_with_nothing_selected_notifies_and_stays_idle():

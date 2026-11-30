@@ -38,16 +38,16 @@
 
 Replace a Windows 11 + WSL workflow with a fully native Linux environment.
 
-| Before     | After                            |
-|------------|----------------------------------|
-| Windows 11 | CachyOS                          |
-| WSL        | Native Linux development         |
-| GlazeWM    | Hyprland (no KDE Plasma desktop) |
-| ShareX     | grim + slurp + satty             |
-| Raycast    | Vicinae                          |
-| —          | Noctalia (bar / control centre)  |
-| —          | Ghostty (terminal)               |
-| —          | Native Linux gaming              |
+| Before     | After                                        |
+|------------|----------------------------------------------|
+| Windows 11 | CachyOS                                      |
+| WSL        | Native Linux development                     |
+| GlazeWM    | Hyprland (no KDE Plasma desktop)             |
+| ShareX     | Noctalia screenshots + Screen Toolkit plugin |
+| Raycast    | Vicinae                                      |
+| —          | Noctalia (bar / control centre)              |
+| —          | Ghostty (terminal)                           |
+| —          | Native Linux gaming                          |
 
 KDE applications (Dolphin, Spectacle) are used where they are the best option.
 
@@ -180,8 +180,13 @@ Noctalia's own `~/.config/noctalia/config.toml`.
   plugin under `[plugins]`. No `swww`/`hyprpaper`.
 * **Night light / blue light filter** — `[nightlight]`. Note `wlsunset` is still in
   `packages.yaml` too — check which one is actually active before assuming both run.
-* **Screenshot pipeline** — `[shell.screenshot]` routes through Noctalia's own
-  screenshot action (piped to `satty`).
+* **Screenshot pipeline** — `[shell.screenshot]` uses Noctalia's native capture: every shot
+  is copied to the clipboard and saved to `~/Pictures/Screenshots`, and its built-in editor handles annotation
+  (no `satty`). Keys: `Print` monitor · `Alt+Print` region · `Shift+Print` window ·
+  `Ctrl+Print` annotate.
+* **Screen Toolkit** — the `alexander/screen-toolkit` community plugin under `[plugins]`
+  (`Alt+P`): OCR (`tesseract`), QR (`zbar`), color picker (`hyprpicker`), palette, measure,
+  Google Lens, GIF/MP4 recording (`gpu-screen-recorder`).
 * **Session menu** (lock / logout / reboot / shutdown / suspend) — `[[shell.session.actions]]`,
   each with its own shortcut inside the session menu.
 

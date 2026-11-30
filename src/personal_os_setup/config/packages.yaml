@@ -247,10 +247,13 @@ packages:
         - nwg-look # GTK theme/icon/cursor/font configuration GUI for wlroots compositors
         - xorg-xrdb # provides `xrdb`; sets Xft.dpi so XWayland apps (e.g. Steam) scale correctly under xwayland.force_zero_scaling
       Screenshots:
-        - grim
         - slurp
-        - satty
         - wl-clipboard
+        - hyprpicker # Screen Toolkit plugin: color picker
+        - tesseract # Screen Toolkit plugin: OCR
+        - tesseract-data-eng
+        - tesseract-data-fra
+        - zbar # Screen Toolkit plugin: QR/barcode scan
       Screen Recording:
         - gpu-screen-recorder-ui # fullscreen overlay UI in the style of ShadowPlay; pulls in gpu-screen-recorder + gpu-screen-recorder-notification as hard deps
       Hardware control (require reboot):

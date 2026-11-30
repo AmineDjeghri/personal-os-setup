@@ -88,8 +88,13 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 ---- UTILITIES ----
 -------------------
 
-hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"), { description = "Screenshot (fullscreen)" })
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"), { description = "Screenshot (region)" })
+-- Screenshots: Noctalia's native pipeline (copy + save, see [shell.screenshot] in noctalia/config.toml)
+hl.bind("Print",                   hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"), { description = "Screenshot (focused monitor)" })
+hl.bind(mainMod .. " + Print",     hl.dsp.exec_cmd(noctCall .. "screenshot-region"),     { description = "Screenshot (region)" })
+hl.bind("SHIFT + Print",           hl.dsp.exec_cmd(noctCall .. "screenshot-window"),     { description = "Screenshot (focused window)" })
+hl.bind("CONTROL + Print",         hl.dsp.exec_cmd(noctCall .. "screenshot-annotate"),   { description = "Screenshot + annotate" })
+-- Screen Toolkit plugin (OCR, QR, color picker, palette, measure, Lens, GIF/MP4 recording)
+hl.bind(mainMod .. " + P",         hl.dsp.exec_cmd(noctCall .. "plugin alexander/screen-toolkit:service all toggle"), { description = "Screen Toolkit" })
 
 -- Theming and Wallpaper
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"), { description = "Toggle wallpaper picker" })

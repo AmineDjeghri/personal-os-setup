@@ -1,0 +1,16 @@
+# Machine-local settings for the personal-os-setup tools (skills release-review, pre-install-audit; the vault's
+# watchtower). Copy to ~/.config/personal-os-setup/settings.yaml on each machine: that copy is never in git.
+# Every key is optional. Paths are absolute or start with ~ (the tools run from ~/.claude/skills, so a path
+# relative to a checkout would break). $POS_SETTINGS points at another file.
+
+paths:
+  # Local working state (caches), never shared. Default: ~/.local/state/personal-os-setup
+  state: ~/.local/state/personal-os-setup
+  # Folder synced between machines for shared records (audit verdicts). Unset = verdicts stay local.
+  # Laptop: the vault checkout. Box: /config/workspace/personal-notes/home-lab/records
+  shared_records: ~/Downloads/git/work-notes/home-lab/records
+
+watchtower:
+  # Folder with sources.yaml + interests.yaml (private) and watchtower's state. Box: the home the existing
+  # watchtower-weekly job uses (its WATCHTOWER_HOME), so every watchtower job shares one state.
+  config: ~/.config/personal-os-setup/watchtower
