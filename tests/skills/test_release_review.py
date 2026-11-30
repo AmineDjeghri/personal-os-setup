@@ -121,7 +121,9 @@ def test_parse_watchlist():
     assert wl.apps["viren070/aiostreams"]["config"] is None  # None = find the folder automatically
     assert wl.links["ghostty"]["notes"] == "https://ghostty.org/docs"
     assert wl.defaults_prompt == "Flag breaking changes first."
-    assert wl.config_location("dot_config/hypr") == "/repo/config/chezmoi/dot_config/hypr"
+    assert Path(wl.config_location("dot_config/hypr")) == Path(
+        "/repo/config/chezmoi/dot_config/hypr"
+    )
 
 
 @pytest.mark.parametrize(
@@ -199,6 +201,7 @@ def test_settings_defaults_and_file(tmp_path, monkeypatch):
         "paths:\n  state: ~/st  # local\n  shared_records: /v/records\n"
     )
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Path.expanduser reads this on Windows
     assert settings.state_dir("x") == tmp_path / "st/x"
     assert settings.shared_records_dir() == Path("/v/records")
 

@@ -215,6 +215,8 @@ def cmd_discover(a):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252, which cannot print "→"
+        stream.reconfigure(encoding="utf-8")
     ap = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["status", "notes", "context", "inventory", "discover"])
     ap.add_argument("name", nargs="?", help="notes/context: app name or owner/repo")
