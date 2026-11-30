@@ -76,6 +76,11 @@ Always open the PNG and look at it: `check` does not catch a wrapped title, an a
 crosses a card or a badge sitting on a label. Fix, re-render, look again. Say the PNG was
 not rendered only after searching for a browser as above.
 
+When running as root (containers, CI), Chromium refuses to start without `--no-sandbox`; `render` then reports
+"did not produce a screenshot" and an old PNG at the same path stays in place. Point `--browser` at a 2-line
+wrapper script that `exec`s the browser with `--no-sandbox "$@"`, and check the PNG's mtime changed before
+looking at it.
+
 ## Deliver
 
 Keep `index.html` and `icons/` together as the source and put the PNG where it is used.
