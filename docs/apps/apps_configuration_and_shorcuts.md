@@ -330,6 +330,16 @@ Use personal-setup-os for installing it.
   them
   in the TODO panel.
 * Commits : [doc](https://www.jetbrains.com/help/pycharm/log-tab.html)
+    * Commit email (keeps your real address out of public history):
+        * On GitHub: Settings -> Emails -> tick "Keep my email addresses private" and "Block command line pushes that
+          expose my email". The second one rejects a push if a commit carries a private address.
+        * Use the GitHub noreply address (`<id>+<login>@users.noreply.github.com`, shown on that same page) as git
+          identity: `git config --global user.name "<name>"` and `git config --global user.email "<noreply address>"`.
+          Use a repo-local `git config user.email` (or `includeIf` per folder) only for an exception, e.g. work repos.
+        * PyCharm uses the git config, it does not take the email from your GitHub sign-in. If none is set, it asks on the
+          first commit (tick "Set properties globally"). Check `git config user.email` in its terminal, and the
+          Author field of the commit panel (menu next to the commit message) must be empty.
+        * To fix an old history: see the `git-email-rewrite` skill.
     * pre-commit hooks: Just run in the interminal pre-commit install. Pycharm should detect it. After the installation,
       see in the commit panel (where you enter the commit message) (wheel button) next to the
       message if `Run git hooks` is there. If it isn't, then restart pycharm. Next time your commit, pycharm will run
