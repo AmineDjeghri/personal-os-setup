@@ -134,7 +134,7 @@ packages:
         - Pycharm
         - Ghostty
         - Zed
-        - ComfyUI
+        - Comfy
         - Docker-Desktop
 
       Utilities:
@@ -298,8 +298,7 @@ packages:
         - Zen-Team.Zen-Browser
       Messaging:
         - Discord.Discord
-        - WhatsApp.WhatsApp
-        - Viber.Viber
+        - Rakuten.Viber
         - Telegram.TelegramDesktop
       Meetings:
         - Zoom.Zoom
@@ -308,13 +307,11 @@ packages:
       Media:
         - Stremio.Stremio.Beta
         - VideoLAN.VLC
-        - Feishin.Feishin
+        - jeffvli.Feishin
         - Spotify.Spotify
-        - Apple.AppleMusic
       Gaming:
         - Valve.Steam
         - EpicGames.EpicGamesLauncher
-        - Nvidia.GeForceExperience
         - Ubisoft.Connect
         - Meta.Oculus
         - SideQuestVR.SideQuest
@@ -368,6 +365,10 @@ packages:
         - MSI Center
       AI:
         - ChatGPT
+      Media:
+        - Apple Music
+      Messaging:
+        - WhatsApp
       Utilities:
         - Wintoys
         - Raycast
