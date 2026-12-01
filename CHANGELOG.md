@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.6.1 (2026-12-01)
+
+### Bug Fixes
+
+- Update stale winget IDs and the ComfyUI cask in packages.yaml (#182)
+  ([#182](https://github.com/AmineDjeghri/personal-os-setup/pull/182),
+  [`d7a19b2`](https://github.com/AmineDjeghri/personal-os-setup/commit/d7a19b23a6c18557f2a26700d75681d56651f2f4))
+
+
 ## v1.6.0 (2026-12-01)
 
 ### Bug Fixes
