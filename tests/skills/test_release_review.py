@@ -432,6 +432,7 @@ def run_cli(*args, **env):
         [sys.executable, str(scripts / "release_review.py"), *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env={**__import__("os").environ, **env},
     )
 
