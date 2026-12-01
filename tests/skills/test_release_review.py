@@ -432,6 +432,7 @@ def run_cli(*args, **env):
         [sys.executable, str(scripts / "release_review.py"), *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",  # release_review.py prints UTF-8; the Windows default (cp1252) cannot decode "→"
         env={**__import__("os").environ, **env},
     )
 
