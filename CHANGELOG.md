@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v1.6.0 (2026-12-01)
+
+### Bug Fixes
+
+- Decode release-review CLI output as UTF-8 in tests (#181)
+  ([#181](https://github.com/AmineDjeghri/personal-os-setup/pull/181),
+  [`0519096`](https://github.com/AmineDjeghri/personal-os-setup/commit/0519096735dacf01e4d4338e44acb2129e3ecf18))
+
+### Documentation
+
+- Note that Chromium needs --no-sandbox when rendering diagrams as root (#180)
+  ([#180](https://github.com/AmineDjeghri/personal-os-setup/pull/180),
+  [`ca49325`](https://github.com/AmineDjeghri/personal-os-setup/commit/ca49325382eab52d400e4012cfdcda9cc576b5e6))
+
+### Features
+
+- Add release-review skill and rework pre-install-audit (#179)
+  ([#179](https://github.com/AmineDjeghri/personal-os-setup/pull/179),
+  [`46e024e`](https://github.com/AmineDjeghri/personal-os-setup/commit/46e024e85c5d3fbde26d4fdf14209d678404b151))
+
+
 ## v1.5.0 (2026-11-28)
 
 ### Features
