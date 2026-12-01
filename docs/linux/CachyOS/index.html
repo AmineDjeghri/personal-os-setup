@@ -3747,7 +3747,7 @@ workstation. It is updated as the setup is tested and refined.</p>
 </tr>
 <tr>
 <td>ShareX</td>
-<td>grim + slurp + satty</td>
+<td>Noctalia screenshots + Screen Toolkit plugin</td>
 </tr>
 <tr>
 <td>Raycast</td>
@@ -3862,8 +3862,13 @@ Noctalia's own <code>~/.config/noctalia/config.toml</code>.</p>
   plugin under <code>[plugins]</code>. No <code>swww</code>/<code>hyprpaper</code>.</li>
 <li><strong>Night light / blue light filter</strong> — <code>[nightlight]</code>. Note <code>wlsunset</code> is still in
   <code>packages.yaml</code> too — check which one is actually active before assuming both run.</li>
-<li><strong>Screenshot pipeline</strong> — <code>[shell.screenshot]</code> routes through Noctalia's own
-  screenshot action (piped to <code>satty</code>).</li>
+<li><strong>Screenshot pipeline</strong> — <code>[shell.screenshot]</code> uses Noctalia's native capture: every shot
+  is copied to the clipboard and saved to <code>~/Pictures/Screenshots</code>, and its built-in editor handles annotation
+  (no <code>satty</code>). Keys: <code>Print</code> monitor · <code>Alt+Print</code> region · <code>Shift+Print</code> window ·
+  <code>Ctrl+Print</code> annotate.</li>
+<li><strong>Screen Toolkit</strong> — the <code>alexander/screen-toolkit</code> community plugin under <code>[plugins]</code>
+  (<code>Alt+P</code>): OCR (<code>tesseract</code>), QR (<code>zbar</code>), color picker (<code>hyprpicker</code>), palette, measure,
+  Google Lens, GIF/MP4 recording (<code>gpu-screen-recorder</code>).</li>
 <li><strong>Session menu</strong> (lock / logout / reboot / shutdown / suspend) — <code>[[shell.session.actions]]</code>,
   each with its own shortcut inside the session menu.</li>
 </ul>

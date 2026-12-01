@@ -4739,6 +4739,18 @@ just the <code>nautilus</code> package alone:</p>
   them
   in the TODO panel.</li>
 <li>Commits : <a href="https://www.jetbrains.com/help/pycharm/log-tab.html">doc</a><ul>
+<li>Commit email (keeps your real address out of public history):<ul>
+<li>On GitHub: Settings -&gt; Emails -&gt; tick "Keep my email addresses private" and "Block command line pushes that
+  expose my email". The second one rejects a push if a commit carries a private address.</li>
+<li>Use the GitHub noreply address (<code>&lt;id&gt;+&lt;login&gt;@users.noreply.github.com</code>, shown on that same page) as git
+  identity: <code>git config --global user.name "&lt;name&gt;"</code> and <code>git config --global user.email "&lt;noreply address&gt;"</code>.
+  Use a repo-local <code>git config user.email</code> (or <code>includeIf</code> per folder) only for an exception, e.g. work repos.</li>
+<li>PyCharm uses the git config, it does not take the email from your GitHub sign-in. If none is set, it asks on the
+  first commit (tick "Set properties globally"). Check <code>git config user.email</code> in its terminal, and the
+  Author field of the commit panel (menu next to the commit message) must be empty.</li>
+<li>To fix an old history: see the <code>git-email-rewrite</code> skill.</li>
+</ul>
+</li>
 <li>pre-commit hooks: Just run in the interminal pre-commit install. Pycharm should detect it. After the installation,
   see in the commit panel (where you enter the commit message) (wheel button) next to the
   message if <code>Run git hooks</code> is there. If it isn't, then restart pycharm. Next time your commit, pycharm will run

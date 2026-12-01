@@ -312,6 +312,7 @@ class PersonalOsSetupApp(App[None]):
     def _install_packages_worker(self, selected: list[PackageRef]) -> None:
         total = len(selected)
         succeeded = 0
+        failures: list[str] = []  # one summary per failed package, in order
         progress = self.query_one("#install-progress", ProgressBar)
         status = self.query_one("#install-status", Label)
         self.call_from_thread(progress.update, total=total, progress=0)
@@ -319,31 +320,43 @@ class PersonalOsSetupApp(App[None]):
         token = commands.set_stream_sink(lambda line: self.call_from_thread(self._log, line))
         try:
             for i, p in enumerate(selected, start=1):
+                self.call_from_thread(status.update, f"Installing {p.name} ({i}/{total})…")
                 pm = get_package_manager(distro=self._distro, manager=p.manager)
                 if pm is None:
-                    self.call_from_thread(
-                        self._log,
-                        f"No installer available for {p.manager} on {self._distro} (coming soon)",
-                    )
+                    summary = f"{p.name}: no installer for {p.manager} on {self._distro}"
+                    failures.append(summary)
+                    self.call_from_thread(self._log, summary)
                 elif pm.is_installed(p.name):
                     succeeded += 1
                     self.call_from_thread(self._log, f"{p.name}: already installed")
                 else:
                     res = pm.install(p.name)
-                    succeeded += 1 if res.ok else 0
+                    if res.ok:
+                        succeeded += 1
+                    else:
+                        failures.append(res.summary)
                     self.call_from_thread(self._log, res.summary)
                     if res.details:
                         self.call_from_thread(self._log, res.details)
 
                 self.call_from_thread(progress.update, progress=i)
-                self.call_from_thread(status.update, f"{i}/{total} installed")
         finally:
             commands.reset_stream_sink(token)
-            self.call_from_thread(
-                self.notify,
-                f"Install job finished: {succeeded}/{total} packages ready",
-                severity="information" if succeeded == total else "warning",
-            )
+            final = f"{succeeded}/{total} installed"
+            if failures:
+                final += f" · {len(failures)} failed — see 📋 Logs"
+            self.call_from_thread(status.update, final)
+            if failures:
+                self.call_from_thread(
+                    self.notify,
+                    f"{len(failures)}/{total} failed. First: {failures[0]}",
+                    severity="error",
+                    timeout=15,
+                )
+            else:
+                self.call_from_thread(
+                    self.notify, f"Install job finished: {succeeded}/{total} packages ready"
+                )
             self.call_from_thread(setattr, self, "is_busy", False)
 
     # ── System actions ───────────────────────────────────────────────────────
