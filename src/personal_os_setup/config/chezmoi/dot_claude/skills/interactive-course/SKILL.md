@@ -35,14 +35,15 @@ Content is plain JS files, one per module, so adding a module = adding a file.
 5. **Write modules** following [course design](references/course-design.md); engine, helpers and the
    module shape: [engine API](references/engine-api.md). Labs: only where the idea is a *process that
    interleaves or fails* (races, retries, state machines, lifecycles); use `SITE.stepper` / `SITE.interleave`
-   from `assets/labs.js` or write a bespoke one mirroring the real algorithm.
+   from `assets/labs.js` or write a bespoke one mirroring the real algorithm. Topics about motion or change over time
+   (chemistry, physics, biology, signals, finance curves): `SITE.animate` with a canvas or SVG frame function and sliders.
 6. **Diagrams:** see below.
 7. **Verify:**
    - `python3 scripts/course.py check <dir>` loads the real content through Node. FAIL = structural (syntax, answer
      index, missing `why`, unlisted module, bad glossary link). WARN = teaching quality (no `ref`, not 6-10
      questions, no multi-select, no lab/diagram, no glossary term, no flashcards). Fix warnings; `--strict` fails on them.
    - `python3 scripts/course.py shots <dir>` saves a full-page PNG of every module and view (browser found like
-     `html-output`). LOOK at each one, and click through each lab once (`course.py serve <dir>`). Say plainly if
+     `html-output`); animations are frozen at `--still 0.5` of their loop, so look at 0.1/0.9 too for motion. LOOK at each one, and click through each lab once (`course.py serve <dir>`). Say plainly if
      nothing could be rendered.
 8. **Optional slides:** `python3 scripts/course.py deck <dir> <module-id> <deck-dir>` builds an `html-output` deck from a
    module (objectives, cards, tables, message flows, quiz recap, key terms; answers in the notes). Review every
@@ -59,6 +60,7 @@ Pick by what the diagram is, and read that skill's page first (`html-output/refe
 | Architecture / topology / pipeline / deployment with product logos | `html-output` **diagram** mode → PNG in `assets/diagrams/`, embed with `<figure class="fig"><img src="assets/diagrams/x.png" alt="…"><figcaption>…</figcaption></figure>`; keep the HTML source next to the PNG |
 | Layered boxes, before/after, comparisons | CSS classes in `style.css` (`.layers .layer .box`, `.cols2 .card.before/.after`, `.steps`) |
 | Slides for presenting the course live | `html-output` **deck** mode (separate artifact, reuse the same content) |
+| Motion over time or with a parameter (reactions, waves, orbits, growth) | `SITE.animate(root, {draw or svg, controls})`: play/pause/scrub/speed built in, see engine API |
 | Something custom (timeline, state machine) | hand-written inline `<svg class="diagram">` using theme variables (`var(--blue)` …) so dark mode works |
 
 Never draw a product logo; fetch via `html-output`'s `diagram.py icons` or use a neutral line icon.

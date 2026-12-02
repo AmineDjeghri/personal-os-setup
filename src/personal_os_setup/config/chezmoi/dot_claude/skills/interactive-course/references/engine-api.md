@@ -35,6 +35,15 @@ The final exam draws evenly from every module; search covers sections, quiz opti
 - `SITE.stepper(root, {intro, steps:[{title, note, state}]})`.
 - `SITE.interleave(root, {scenarios:[{name, desc, init, actors:[{name, tag, run: function*(store, say){ … yield 'label' … }}], view, check}]})`.
   `say(cls, html)`: `a` blue, `b` amber, `x` red/bold, `g` green/bold.
+- `SITE.animate(root, spec)` time-based animation: play/pause, restart, timeline scrubber, speed menu, optional sliders.
+  `spec`: `intro`, `label` (aria text), `height` (300), `width` (640, SVG only), `duration` (8 s per loop), `loop` (true),
+  `controls: [{key, label, min, max, step, value, unit}]`, and **one** renderer: `draw(ctx, f)` for a canvas, or
+  `svg(f)` returning SVG markup. Optional `caption(f)` returns HTML shown under the stage.
+  `f = {t, p, w, h, params, c}`: seconds, 0..1 progress, size, slider values, theme colours (`c.blue`, `c.red`…).
+  A frame must be a **pure function of `f.t` and `f.params`**, no state between frames: that is what makes the
+  scrubber, `course.py shots` and `?still=0.5` reproducible. Do not use `Math.random()`; use `SITE.rng(seed)`.
+  Starts paused under `prefers-reduced-motion`; stops itself when the learner leaves the page.
+- `SITE.rng(seed)` seeded generator returning numbers in [0, 1): create the particles once, outside `draw`.
 - `SITE.esc(s)` HTML-escape.
 
 ## CSS building blocks

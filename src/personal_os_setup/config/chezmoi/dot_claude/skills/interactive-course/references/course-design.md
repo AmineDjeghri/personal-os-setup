@@ -40,6 +40,11 @@ enough. Mirror the real algorithm in a few dozen lines so the learner cannot rea
 - `SITE.interleave`: actors as generators; the learner picks who steps next. Provide a **naive** scenario that
   visibly breaks and a **safe** one that cannot; add `check` pills ("exactly once"). This pair is the most effective
   teaching device in the reference course.
+- `SITE.animate`: continuous motion over time (particles, waves, orbits, reactions, signals, growth). Use it where
+  the idea is about **how something changes with time or with a parameter**, and give the learner one or two
+  sliders to change that parameter. Pure-function frames only (see engine API); keep it to what the real model says,
+  and label simplifications ("not to scale", "schematic") in the caption. Pair it with a question that asks the
+  learner to predict the result of a slider move.
 - Always add a "Things to try" callout with a concrete click sequence that triggers the interesting case.
 
 ## Mapping source → course (learn mode)

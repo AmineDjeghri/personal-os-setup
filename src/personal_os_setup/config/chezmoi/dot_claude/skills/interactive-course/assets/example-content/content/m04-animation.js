@@ -13,8 +13,8 @@ SITE.add({
       <p>Particles collide constantly, yet most collisions change nothing. A reaction happens only when two particles meet with at least the <b>activation energy</b> and a workable orientation.</p>
       <div class="callout"><b class="t">Two filters</b>Enough energy <b>and</b> the right orientation. Heat helps the first one only.</div>` },
     { id: 'lab', title: 'Animation: raise the temperature', search: 'particle animation temperature slider effective collisions', html: function (root) {
-        root.innerHTML = `<p>Red particles are <b>fast enough to react</b>. Drag the temperature up and watch more of them turn red and more collisions count. Use the timeline to scrub.</p><div class="dyn-anim"></div>
-          <div class="callout green"><b class="t">Things to try</b>Set 200 K and watch for one effective collision; set 600 K and count again. Pause and scrub back: the frame is identical.</div>`;
+        root.innerHTML = `<p>Red particles are <b>fast enough to react</b>. Drag the temperature up and watch more of them turn red. Use the timeline to scrub.</p><div class="dyn-anim"></div>
+          <div class="callout green"><b class="t">Things to try</b>Set 200 K and note the “fast enough” count; set 600 K and read it again. Pause and scrub back: the frame is identical.</div>`;
         const N = 60, seeds = Array.from({ length: N }, (_, i) => { const r = SITE.rng(i + 1); return { x: r(), y: r(), a: r() * 6.283, s: 0.6 + r() * 0.8, e: r() }; });
         const tri = (v) => { v = ((v % 2) + 2) % 2; return v < 1 ? v : 2 - v; }; // bounce between 0 and 1
         SITE.animate(root.querySelector('.dyn-anim'), {
@@ -28,7 +28,7 @@ SITE.add({
               const fast = s.e * s.s > cut * 0.8; if (fast) hot++;
               ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fillStyle = fast ? f.c.red : f.c.blue; ctx.globalAlpha = 0.85; ctx.fill();
             });
-            ctx.globalAlpha = 1; ctx.fillStyle = f.c.ink; ctx.font = '13px system-ui,sans-serif'; ctx.fillText('fast enough to react: ' + hot + ' / ' + N, 12, 20);
+            ctx.globalAlpha = 1; ctx.fillStyle = f.c.card; ctx.fillRect(6, 6, 210, 24); ctx.fillStyle = f.c.ink; ctx.font = '13px system-ui,sans-serif'; ctx.fillText('fast enough to react: ' + hot + ' / ' + N, 12, 23);
           },
           caption: (f) => 'T = ' + f.params.T + ' K · t = ' + f.t.toFixed(1) + ' s'
         });
