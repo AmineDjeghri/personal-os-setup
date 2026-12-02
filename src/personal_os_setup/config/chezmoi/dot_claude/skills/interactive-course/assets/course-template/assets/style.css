@@ -165,3 +165,12 @@ select,input[type=text]{padding:7px 10px;border:1px solid var(--line);border-rad
 .lab{overflow:auto}
 
 .flash:focus-visible,.opt:focus-within,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* animations (SITE.animate) */
+.anim .stage{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.anim canvas{display:block;width:100%}
+.anim-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.anim-bar input[type=range]{flex:1;min-width:140px}
+.anim-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin-top:10px}
+.anim-ctl label{font-size:14px}.anim-ctl input{display:block;width:100%}
+@media(prefers-reduced-motion:reduce){.flash .in,.pbar>i,#side{transition:none}}

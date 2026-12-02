@@ -3,7 +3,7 @@
 
     course.py new   <dir> --title "Title" [--short T] [--slug my-course] [--example]
     course.py check <dir> [--strict]
-    course.py shots <dir> [--out DIR] [--browser PATH] [--width 1300]
+    course.py shots <dir> [--out DIR] [--browser PATH] [--width 1300] [--still 0.5]
     course.py deck  <dir> <module-id> <deck-dir> [--team NAME]
     course.py serve <dir> [--port 8000]
 
@@ -73,7 +73,7 @@ def new(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------- check
-LAB_HINTS = ("SITE.interleave", "SITE.stepper", "SITE.lab")
+LAB_HINTS = ("SITE.interleave", "SITE.stepper", "SITE.animate", "SITE.lab")
 VISUAL_HINTS = ("<svg", "<img", 'class="steps"', 'class="layers"', "<figure")
 
 
@@ -240,7 +240,7 @@ def shots(args: argparse.Namespace) -> int:
     base = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=4000", "--disable-extensions"]
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         base.append("--no-sandbox")
-    url0 = (root / "index.html").as_uri()
+    url0 = (root / "index.html").as_uri() + f"?still={args.still}"  # freezes SITE.animate at that point of its loop
     with tempfile.TemporaryDirectory() as profile:
         base.append(f"--user-data-dir={profile}")
         for name, hash_ in routes:
@@ -406,6 +406,7 @@ def main() -> int:
     p.add_argument("--out")
     p.add_argument("--browser")
     p.add_argument("--width", type=int, default=1300)
+    p.add_argument("--still", type=float, default=0.5, help="freeze animations at this fraction (0-1) of their loop")
     p.set_defaults(fn=shots)
     p = sub.add_parser("deck")
     p.add_argument("dir")

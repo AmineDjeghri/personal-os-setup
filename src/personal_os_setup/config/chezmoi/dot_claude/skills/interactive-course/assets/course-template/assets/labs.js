@@ -52,4 +52,73 @@
     q('data-r').onclick = () => { let g = 0; while (hs.some((h) => !h.done) && g++ < 500) { const live = hs.filter((h) => !h.done); step(live[Math.floor(Math.random() * live.length)]); } };
     reset();
   };
+
+  /* Seeded random numbers (mulberry32): `const rnd = SITE.rng(7); rnd()` -> [0, 1). Use it inside animations so a frame
+     is the same every time it is drawn (scrubbing back must not reshuffle particles). */
+  SITE.rng = function (seed) {
+    let a = seed >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  };
+
+  /* Time-based animation with play / pause / restart, a timeline scrubber, a speed menu and optional parameter sliders.
+     spec: { intro, label (aria text), height: 300, width: 640 (svg only), duration: 8 (seconds per loop), loop: true,
+             controls: [{ key, label, min, max, step, value, unit }],
+             draw(ctx, f)  -> canvas mode, draws one frame;   OR   svg(f) -> string of SVG markup for one frame,
+             caption(f)    -> optional HTML shown under the stage }
+     f = { t (seconds), p (0..1 progress), w, h, params, c (theme colours: blue red green amber ink muted paper card line) }.
+     A frame must be a PURE function of f.t and f.params (no state kept between frames, use SITE.rng for randomness):
+     that is what makes the scrubber, the screenshots and `?still=0.5` work. */
+  SITE.animate = function (root, spec) {
+    const W = spec.width || 640, H = spec.height || 300, dur = spec.duration || 8, loop = spec.loop !== false;
+    const ctl = spec.controls || [], params = {};
+    ctl.forEach((c) => (params[c.key] = c.value));
+    root.innerHTML = `<div class="lab anim">${spec.intro ? `<p class="ref" style="margin:0 0 10px">${spec.intro}</p>` : ''}
+      <div class="stage" data-stage></div>
+      <div class="anim-bar"><button class="btn" data-pp>Pause</button><button class="btn alt" data-rs aria-label="Restart">↺</button>
+        <input type="range" data-sc min="0" max="1000" value="0" aria-label="Timeline">
+        <label>Speed <select data-sp><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+      <div class="anim-ctl" data-ctl></div><div class="ref" data-cap style="margin-top:8px"></div></div>`;
+    const q = (a) => root.querySelector(`[${a}]`), stage = q('data-stage');
+    const color = () => { const cs = getComputedStyle(document.documentElement), o = {}; ['blue', 'red', 'green', 'amber', 'ink', 'muted', 'paper', 'card', 'line'].forEach((k) => (o[k] = cs.getPropertyValue('--' + k).trim())); return o; };
+    let cv, cx, svg;
+    if (spec.draw) { cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', spec.label || 'Animation'); cv.style.height = H + 'px'; stage.appendChild(cv); cx = cv.getContext('2d'); }
+    else { stage.innerHTML = `<svg class="diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spec.label || 'Animation')}"></svg>`; svg = stage.firstChild; }
+    ctl.forEach((c) => {
+      const l = document.createElement('label');
+      l.innerHTML = `${esc(c.label)}: <b data-o></b>${c.unit ? ' ' + esc(c.unit) : ''}<input type="range" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${c.value}">`;
+      const inp = l.querySelector('input'), o = l.querySelector('[data-o]');
+      inp.oninput = () => { params[c.key] = +inp.value; o.textContent = inp.value; dirty = true; };
+      o.textContent = c.value; q('data-ctl').appendChild(l);
+    });
+    const still = new URLSearchParams(location.search).get('still');
+    const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let p = still !== null ? Math.min(Math.max(+still || 0, 0), 1) : 0, playing = still === null && !reduced, speed = 1, last = 0, dirty = true, seen = false, idle = 0;
+    const pp = q('data-pp'), sc = q('data-sc');
+    const label = () => { pp.textContent = playing ? 'Pause' : (p >= 1 && !loop ? 'Replay' : 'Play'); };
+    const frame = () => {
+      const f = { t: p * dur, p, w: W, h: H, params, c: color() };
+      if (cv) {
+        const dpr = window.devicePixelRatio || 1, w = Math.max(stage.clientWidth, 200); f.w = w;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, H); spec.draw(cx, f);
+      } else svg.innerHTML = spec.svg(f);
+      if (spec.caption) q('data-cap').innerHTML = spec.caption(f);
+      sc.value = Math.round(p * 1000); dirty = false;
+    };
+    const tick = (ts) => {
+      if (root.isConnected) seen = true; else if (seen || ++idle > 120) return;
+      const dt = last ? Math.min((ts - last) / 1000, 0.1) : 0; last = ts;
+      if (playing) {
+        p += dt * speed / dur; dirty = true;
+        if (p >= 1) { if (loop) p -= 1; else { p = 1; playing = false; label(); } }
+      }
+      if (dirty && seen) frame();
+      requestAnimationFrame(tick);
+    };
+    pp.onclick = () => { if (!playing && p >= 1) p = 0; playing = !playing; dirty = true; label(); };
+    q('data-rs').onclick = () => { p = 0; playing = true; dirty = true; label(); };
+    q('data-sp').onchange = (e) => (speed = +e.target.value);
+    sc.oninput = () => { p = sc.value / 1000; playing = false; dirty = true; label(); };
+    label(); requestAnimationFrame(tick);
+  };
 })();

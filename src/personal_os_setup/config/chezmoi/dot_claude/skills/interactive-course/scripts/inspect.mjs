@@ -13,7 +13,8 @@ SITE.page = (p) => SITE.items.push(Object.assign({ kind: 'p' }, p));
 SITE.term = (term, def, mod) => SITE.glossary.push({ term, def, mod });
 SITE.seq = (actors, steps) => { SITE.seqCalls.push({ actors, steps }); return ''; };
 SITE.flow = (nodes) => { SITE.seqCalls.push({ flow: nodes }); return ''; };
-SITE.stepper = SITE.interleave = () => {};
+SITE.stepper = SITE.interleave = SITE.animate = () => {};
+SITE.rng = () => () => 0.5;
 SITE.esc = (s) => String(s);
 
 const ctx = vm.createContext({ SITE, console, window: { addEventListener() {} }, document: { addEventListener() {} }, localStorage: {}, setTimeout, location: {}, matchMedia: () => ({}) });
