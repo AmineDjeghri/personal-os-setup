@@ -95,7 +95,6 @@ def test_replay_and_authored_deployment(tmp_path):
         STRICT="1",
         SMOKE_CALLS=str(tmp / "calls"),
     )
-    env.pop("AGENT", None)
     env.pop("AGENTS", None)
 
     def replay(**updates):
@@ -132,7 +131,7 @@ def test_replay_and_authored_deployment(tmp_path):
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert claude_entry.is_symlink() and len(calls()) == 3
     # Selecting one agent installs only it and leaves the other agent's link alone.
-    result = replay(AGENT="codex", FORCE="1")
+    result = replay(AGENTS="codex", FORCE="1")
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert calls()[-1] == "codex" and claude_entry.is_symlink()
     result = replay(FORCE="1", SMOKE_FAIL="codex")
@@ -203,7 +202,6 @@ def test_fresh_chezmoi_folder_apply(tmp_path):
         LOCK=str(repo / "third-party-skills.lock.json"),
         STRICT="1",
     )
-    env.pop("AGENT", None)
     env.pop("AGENTS", None)
     args = [
         "chezmoi",

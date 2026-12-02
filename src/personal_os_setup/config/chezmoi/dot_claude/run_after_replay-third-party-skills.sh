@@ -40,18 +40,11 @@ if [ -z "${LOCK:-}" ]; then
 fi
 PYTHON=${SKILLS_PYTHON:-python3}
 command -v "$PYTHON" >/dev/null 2>&1 || fail_or_skip "python3 is required"
-agents=$("$PYTHON" "$helper" agents --agents "${AGENT:-${AGENTS:-claude-code codex}}")
+agents=$("$PYTHON" "$helper" agents --agents "${AGENTS:-claude-code codex}")
 claude=${SKILLS_DST:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills}
 codex=${SKILLS_CODEX_DST:-$HOME/.agents/skills}
 state=${XDG_STATE_HOME:-$HOME/.local/state}
-find_live() {
-    live=${LIVE_SKILLS_LOCK:-}
-    if [ -z "$live" ]; then
-        live=$state/skills/.skill-lock.json
-        [ -f "$live" ] || live=$HOME/.agents/.skill-lock.json
-    fi
-}
-find_live
+live=${LIVE_SKILLS_LOCK:-$state/skills/.skill-lock.json}
 helper_run() {
     command=$1; shift
     "$PYTHON" "$helper" "$command" --lock "$LOCK" --live-lock "$live" \
@@ -83,8 +76,6 @@ while IFS=$'\t' read -r name src; do
     fi
 done <<< "$pending"
 [ "$rc" -eq 0 ] || exit "$rc"
-# The CLI writes its live lock during install; locate it again on a fresh machine.
-[ -n "${LIVE_SKILLS_LOCK:-}" ] || find_live
 rc=0
 helper_run verify || rc=$?
 if [ "$rc" -eq 2 ] && [ "${STRICT:-0}" != 1 ]; then

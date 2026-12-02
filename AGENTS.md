@@ -93,8 +93,8 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
 - **Third-party, skills-only:** `npx skills add <owner>/<repo> -s <skill> -a <agent> -g -y`;
   npx keeps one canonical copy in `~/.agents/skills`; the `~/.claude/skills` entry is a **symlink** to it (`make skills-status` checks both)
   (Linux/macOS only; Windows is not a target for third-party skills); the
-  lock (`$XDG_STATE_HOME/skills/.skill-lock.json`, older CLIs `~/.agents/.skill-lock.json`) is copied into the repo (`make skills-thirdparty-live-to-repo`;
-  `make skills-thirdparty-repo-to-live` installs only what is missing, unlinked or out of step, `FORCE=1` reinstalls everything). Use `AGENT=codex` for Codex only.
+  lock (`$XDG_STATE_HOME/skills/.skill-lock.json`) is copied into the repo (`make skills-thirdparty-live-to-repo`;
+  `make skills-thirdparty-repo-to-live` installs only what is missing, unlinked or out of step, `FORCE=1` reinstalls everything). Use `AGENTS=codex` for Codex only.
 - **Never vendored:** agent-shipped (bundled / official optional) skills, plugin packs (that harness's
   own channel, one install per harness), and the Claude account sync — disabled by `syncClaudeAiSkills: false`
   in `dot_claude/settings.json`, so `~/.claude/skills/synced/` must not exist.
