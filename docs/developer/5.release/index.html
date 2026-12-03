@@ -3321,22 +3321,7 @@ token. Never print credentials.</p>
 </ol>
 <p>Never edit a version, the changelog or a tag by hand. The wheel and sdist versions equal
 <code>project.version</code>; tags keep <code>vX.Y.Z-rc.N</code> spelling, Python artifact names use <code>X.Y.ZrcN</code>.</p>
-<pre class="mermaid"><code>flowchart TD
-    PUSH["push to main/dev · dispatch"] --&gt; SKIP{"[skip ci] in&lt;br/&gt;head commit?"}
-    SKIP -- yes --&gt; SUM["summary job (always)&lt;br/&gt;reports outcome, fails the run"]
-    SKIP -- no --&gt; QC["quality-checks&lt;br/&gt;pre-commit · self-contained matrix&lt;br/&gt;integration matrix · validation"]
-    QC -- fail --&gt; SUM
-    QC -- pass --&gt; REL["make release&lt;br/&gt;scripts/release.sh release"]
-    REL --&gt; VER["version&lt;br/&gt;main/dev · clean · in sync&lt;br/&gt;release-source check + tag recovery"]
-    VER --&gt; NEW{"releasable?"}
-    NEW -- no --&gt; SUM
-    NEW -- yes --&gt; TAG["semantic-release&lt;br/&gt;hook: uv lock + make test-installation&lt;br/&gt;commit + tag + push"]
-    TAG --&gt; ASSETS["assets&lt;br/&gt;check_artifacts.py · test-wheel"]
-    ASSETS --&gt; PUB["create the release if missing&lt;br/&gt;upload wheel+sdist · --clobber"]
-    PUB --&gt; MAIN{"main?"}
-    MAIN -- "dev (rc)" --&gt; SUM
-    MAIN -- yes --&gt; DOCS["docs job: checkout vVERSION&lt;br/&gt;make deploy-doc-gh"]
-    DOCS --&gt; SUM</code></pre>
+<p><img alt="On a push or dispatch to main or dev, quality-checks (pre-commit, then the self-contained and integration tests) gates the release job, make release (version, assets check, publish to the GitHub release); on main only, deploy-doc-gh publishes the docs from the release tag; a summary job reports every job." src="../../images/release-flow.png" /></p>
 <h2 id="automatic-release-ci">Automatic release (CI)<a class="headerlink" href="#automatic-release-ci" title="Permanent link">&para;</a></h2>
 <p><code>main-release.yml</code> runs on every push to <code>main</code> or <code>dev</code>, and on manual dispatch (dispatch always runs
 the checks):</p>

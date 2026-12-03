@@ -631,10 +631,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#authored-skills-11" class="md-nav__link">
+  <a href="#authored-skills-12" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authored skills (11)
+        Authored skills (12)
       
     </span>
   </a>
@@ -3235,10 +3235,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#authored-skills-11" class="md-nav__link">
+  <a href="#authored-skills-12" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authored skills (11)
+        Authored skills (12)
       
     </span>
   </a>
@@ -3583,7 +3583,7 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <p>The Claude account skill sync is turned off: <code>dot_claude/settings.json</code> sets <code>syncClaudeAiSkills: false</code>, so
 <code>~/.claude/skills/synced/</code> must not exist.</p>
 <h2 id="skill-catalog">Skill catalog<a class="headerlink" href="#skill-catalog" title="Permanent link">&para;</a></h2>
-<h3 id="authored-skills-11">Authored skills (11)<a class="headerlink" href="#authored-skills-11" title="Permanent link">&para;</a></h3>
+<h3 id="authored-skills-12">Authored skills (12)<a class="headerlink" href="#authored-skills-12" title="Permanent link">&para;</a></h3>
 <p>General workflow:</p>
 <table>
 <thead>
@@ -3680,6 +3680,10 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <tr>
 <td><code>html-output</code></td>
 <td>Reports (PDF/HTML/PNG from one JSON spec), architecture diagrams with real logos (PNG) and offline HTML slide decks</td>
+</tr>
+<tr>
+<td><code>interactive-course</code></td>
+<td>Learn or teach a topic as an offline course site: lessons, labs, quizzes, exam; lint, screenshots, slides; diagrams via <code>html-output</code></td>
 </tr>
 </tbody>
 </table>
@@ -3986,7 +3990,7 @@ not.</p>
 </tr>
 <tr>
 <td><code>make skills-thirdparty-repo-to-live</code></td>
-<td>Install and verify third-party skills for Claude Code and Codex (<code>AGENT=codex</code> selects only Codex); no-op when unchanged, refuses hand-edited installs (<code>FORCE=1</code> reinstalls anyway)</td>
+<td>Install and verify third-party skills for Claude Code and Codex (<code>AGENTS=codex</code> selects only Codex); no-op when unchanged, refuses hand-edited installs (<code>FORCE=1</code> reinstalls anyway)</td>
 </tr>
 <tr>
 <td><code>make skills-all-repo-to-live</code></td>
@@ -4011,7 +4015,7 @@ not.</p>
 single call is what makes npx keep one canonical copy in <code>~/.agents/skills</code> (read by Codex) and link
 <code>~/.claude/skills/&lt;name&gt;</code> (read by Claude Code and Hermes) to it; a call naming one agent writes an independent copy and
 replaces an existing link. This setup targets Linux and macOS.
-Use <code>AGENT=codex</code> or <code>AGENTS="claude-code codex"</code> to select the agents explicitly. Hermes is never a
+Use <code>AGENTS=codex</code> or <code>AGENTS="claude-code codex"</code> to select the agents explicitly. Hermes is never a
 separate target. Python 3 and Node (<code>npx</code>) are required; explicit Make replay fails when a tool
 is missing. A packaged chezmoi source without the repository lock still links authored skills,
 and optional third-party replay reports <code>SKIPPED</code>; set <code>LOCK</code> to a reviewed lock to enable replay.
@@ -4021,8 +4025,8 @@ Windows Git Bash follows the same path and reports failures instead of silently 
 whose live-lock entry differs from the committed one; <code>FORCE=1</code> reinstalls everything.
 After each install it checks the result, because <code>npx</code> exits 0 even when it cancels. Verification (<code>make skills-status</code>)
 checks the lock identities, that each agent has a usable <code>SKILL.md</code> and, when both agents
-are selected, that the Claude entry links to the Codex-side copy (<code>UNLINKED</code> otherwise). With <code>AGENT=codex</code> or
-<code>AGENT=claude-code</code> only that agent is installed and no link is expected.</p>
+are selected, that the Claude entry links to the Codex-side copy (<code>UNLINKED</code> otherwise). With <code>AGENTS=codex</code> or
+<code>AGENTS=claude-code</code> only that agent is installed and no link is expected.</p>
 <p>Hand edits are detected without any extra state file: the npx lock records when each skill was installed
 (<code>updatedAt</code>), so installed files that are newer than that are reported as <code>DIFFERS</code>, with both dates.
 <code>make skills-thirdparty-repo-to-live</code> refuses to run over such edits unless <code>FORCE=1</code> is given, like the
@@ -4033,9 +4037,8 @@ The Make target treats missing tooling as an error.</p>
 review the update, run <code>make skills-thirdparty-live-to-repo</code>, then replay again.
 The committed lock remains an inventory and drift reference, not an immutable source pin.</p>
 <h3 id="where-the-npx-skills-lock-lives">Where the <code>npx skills</code> lock lives<a class="headerlink" href="#where-the-npx-skills-lock-lives" title="Permanent link">&para;</a></h3>
-<p>The CLI keeps its own live lock outside the repo: <code>$XDG_STATE_HOME/skills/.skill-lock.json</code> on current versions
-(<code>~/.local/state/skills/</code> by default), <code>~/.agents/.skill-lock.json</code> on older ones. The Makefile checks both. The
-repo never shares that file with chezmoi, so a sync can't overwrite the CLI's live lock with a stale one.</p>
+<p>The CLI keeps its own live lock outside the repo: <code>$XDG_STATE_HOME/skills/.skill-lock.json</code>
+(<code>~/.local/state/skills/</code> by default). The repo never shares that file with chezmoi, so a sync can't overwrite the CLI's live lock with a stale one.</p>
 <h3 id="deployment-regression-tests">Deployment regression tests<a class="headerlink" href="#deployment-regression-tests" title="Permanent link">&para;</a></h3>
 <p><code>make test-local</code> includes <code>tests/skills/</code>: isolated Make and chezmoi applies with a fixture <code>npx</code>,
 plus the unit checks for links, manifests, conflicts and edit detection. These never install
