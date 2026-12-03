@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <noscript>This course needs JavaScript (it runs fully offline, no network).</noscript>
+  <script src="assets/engine.js"></script>
+  <!-- Configure the course BEFORE the content files. -->
+  <script>
+    Object.assign(SITE.config, {
+      title: 'Course title', short: 'C', storageKey: 'my-course-v1', examSize: 20,
+      eyebrow: 'Interactive course', heroTitle: 'Understand<br>the topic',
+      intro: 'One sentence: what the learner will be able to do, and what the course is built from.',
+      background: 'what the learner should already know',
+      fastTrack: 'modules 1, 3, then the cheat sheet.',
+      mastered: 'you can explain this topic and apply it to a new case'
+    });
+  </script>
+  <script src="assets/labs.js"></script>
+  <!-- Content: order = learning path. Add a module by adding a file here. -->
+  <script src="content/m01-example.js"></script>
+  <script src="content/p-tools.js"></script>
+</body>
+</html>

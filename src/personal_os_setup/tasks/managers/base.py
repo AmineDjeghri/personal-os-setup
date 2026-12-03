@@ -23,24 +23,6 @@ class InstallResult(BaseModel):
     details: str = ""
 
 
-class Installer(Protocol):
-    """Protocol for a package installer backend.
-
-    Concrete managers wrap one package manager (apt, brew, winget, etc.) and
-    should be written to be as idempotent as possible.
-
-    Note:
-        This protocol is kept for backward compatibility. Prefer
-        `PackageManager` for new code.
-    """
-
-    name: str
-
-    def is_installed(self, package: str) -> bool: ...
-
-    def install(self, package: str) -> InstallResult: ...
-
-
 class PackageManager(Protocol):
     """Protocol for a system package manager backend.
 

@@ -44,21 +44,9 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
 plugins:
-  - mkdocstrings:
-      default_handler: python
-      handlers:
-        python:
-          paths: [src, docs]
-  - gen-files:
-      scripts:
-        - scripts/gen_doc_stubs.py
-        - scripts/gen_example_pages.py
-  - search
-  - same-dir
-  - literate-nav:
-      nav_file: SUMMARY.md
-  - exclude:
+  - exclude: # first: gen-files and same-dir would otherwise scan every file of the repo
       glob:
+        - .git/**
         - node_modules/**
         - .venv/**
         - venv/**
@@ -81,6 +69,19 @@ plugins:
         - AGENTS.md
         - CLAUDE.md
         - docs/examples/data/sample.*
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src, docs]
+  - gen-files:
+      scripts:
+        - scripts/gen_doc_stubs.py
+        - scripts/gen_example_pages.py
+  - search
+  - same-dir
+  - literate-nav:
+      nav_file: SUMMARY.md
 
 markdown_extensions:
   - admonition

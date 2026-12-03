@@ -60,11 +60,9 @@ def repo_root() -> Path | None:
 
 
 def live_lock_path() -> Path:
-    """The npx lock: XDG state first, the older `~/.agents` location second."""
+    """The npx lock, under XDG state."""
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
-    modern = state / "skills" / ".skill-lock.json"
-    legacy = Path.home() / ".agents" / ".skill-lock.json"
-    return legacy if not modern.is_file() and legacy.is_file() else modern
+    return state / "skills" / ".skill-lock.json"
 
 
 def _support(*args: str, extra_env: dict[str, str] | None = None) -> CommandResult:

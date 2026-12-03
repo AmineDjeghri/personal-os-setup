@@ -30,7 +30,7 @@ The Claude account skill sync is turned off: `dot_claude/settings.json` sets `sy
 
 ## Skill catalog
 
-### Authored skills (11)
+### Authored skills (12)
 
 General workflow:
 
@@ -67,6 +67,7 @@ Media:
 | Skill                         | Use it for                                                                                                                                          |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `html-output`                 | Reports (PDF/HTML/PNG from one JSON spec), architecture diagrams with real logos (PNG) and offline HTML slide decks                                 |
+| `interactive-course`          | Learn or teach a topic as an offline course site: lessons, labs, quizzes, exam; lint, screenshots, slides; diagrams via `html-output`               |
 
 ### Third-party skills (18)
 
@@ -208,7 +209,7 @@ not.
 | `make skills-personal-repo-to-live`      | Copy the personal (authored/modified) skills repo → `~/.claude/skills` and link them into `~/.agents/skills`; refuses drift or link conflicts (`FORCE=1` overrides)                                                                  |
 | `make skills-personal-live-to-repo`      | Save live personal skills into the repo and add them to `skills.keep`: `NAME=<name>` for one, `ALL=1` for every live skill not yet listed (third-party names are skipped)                                                            |
 | `make skills-thirdparty-live-to-repo`    | Copy the live `npx skills` lock into the repo as `third-party-skills.lock.json`                                                                                                                                                      |
-| `make skills-thirdparty-repo-to-live`    | Install and verify third-party skills for Claude Code and Codex (`AGENT=codex` selects only Codex); no-op when unchanged, refuses hand-edited installs (`FORCE=1` reinstalls anyway)                                                 |
+| `make skills-thirdparty-repo-to-live`    | Install and verify third-party skills for Claude Code and Codex (`AGENTS=codex` selects only Codex); no-op when unchanged, refuses hand-edited installs (`FORCE=1` reinstalls anyway)                                                |
 | `make skills-all-repo-to-live`           | Both classes outward, in one shot: personal tree + Codex links + third-party replay, then `skills-check` and `skills-status`. Keeps going after a failed step and exits non-zero at the end                                          |
 | `make skills-all-live-to-repo`           | Both classes inward, in one shot: every unlisted live skill into the repo (`ALL=1`) + the npx lock when one exists, then `skills-status`                                                                                             |
 | `make skills-link` / `make skills-check` | Create / verify the `.agents/skills` symlinks for repo-local skills                                                                                                                                                                  |
@@ -222,7 +223,7 @@ The replay installs each locked skill with ONE `npx skills add … -a claude-cod
 single call is what makes npx keep one canonical copy in `~/.agents/skills` (read by Codex) and link
 `~/.claude/skills/<name>` (read by Claude Code and Hermes) to it; a call naming one agent writes an independent copy and
 replaces an existing link. This setup targets Linux and macOS.
-Use `AGENT=codex` or `AGENTS="claude-code codex"` to select the agents explicitly. Hermes is never a
+Use `AGENTS=codex` or `AGENTS="claude-code codex"` to select the agents explicitly. Hermes is never a
 separate target. Python 3 and Node (`npx`) are required; explicit Make replay fails when a tool
 is missing. A packaged chezmoi source without the repository lock still links authored skills,
 and optional third-party replay reports `SKIPPED`; set `LOCK` to a reviewed lock to enable replay.
@@ -233,8 +234,8 @@ The replay is idempotent. It installs only the skills that are missing, broken (
 whose live-lock entry differs from the committed one; `FORCE=1` reinstalls everything.
 After each install it checks the result, because `npx` exits 0 even when it cancels. Verification (`make skills-status`)
 checks the lock identities, that each agent has a usable `SKILL.md` and, when both agents
-are selected, that the Claude entry links to the Codex-side copy (`UNLINKED` otherwise). With `AGENT=codex` or
-`AGENT=claude-code` only that agent is installed and no link is expected.
+are selected, that the Claude entry links to the Codex-side copy (`UNLINKED` otherwise). With `AGENTS=codex` or
+`AGENTS=claude-code` only that agent is installed and no link is expected.
 
 Hand edits are detected without any extra state file: the npx lock records when each skill was installed
 (`updatedAt`), so installed files that are newer than that are reported as `DIFFERS`, with both dates.
@@ -250,9 +251,8 @@ The committed lock remains an inventory and drift reference, not an immutable so
 
 ### Where the `npx skills` lock lives
 
-The CLI keeps its own live lock outside the repo: `$XDG_STATE_HOME/skills/.skill-lock.json` on current versions
-(`~/.local/state/skills/` by default), `~/.agents/.skill-lock.json` on older ones. The Makefile checks both. The
-repo never shares that file with chezmoi, so a sync can't overwrite the CLI's live lock with a stale one.
+The CLI keeps its own live lock outside the repo: `$XDG_STATE_HOME/skills/.skill-lock.json`
+(`~/.local/state/skills/` by default). The repo never shares that file with chezmoi, so a sync can't overwrite the CLI's live lock with a stale one.
 
 ### Deployment regression tests
 

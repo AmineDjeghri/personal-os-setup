@@ -160,17 +160,14 @@ skills-all-live-to-repo: ## Capture EVERYTHING back: unlisted live skills + the 
 
 # ── Third-party skills (npx skills) ────────────────────────────────────────────────────────────
 # `npx skills` is the mechanism for third-party SKILLS-ONLY packs. Its lock lives OUTSIDE any repo
-# (a global install: $(XDG_STATE_HOME)/skills/.skill-lock.json on current CLIs, $(HOME)/.agents/.skill-lock.json
-# on older ones)
+# (a global install: $(XDG_STATE_HOME)/skills/.skill-lock.json)
 THIRD_PARTY_LOCK := third-party-skills.lock.json
 XDG_STATE := $(or $(XDG_STATE_HOME),$(HOME)/.local/state)
-# First existing wins (XDG first); if neither exists, point at the XDG path so the error names where it should be.
-LIVE_SKILLS_LOCK ?= $(firstword $(wildcard $(XDG_STATE)/skills/.skill-lock.json $(HOME)/.agents/.skill-lock.json) $(XDG_STATE)/skills/.skill-lock.json)
+LIVE_SKILLS_LOCK ?= $(XDG_STATE)/skills/.skill-lock.json
 JQ_TP_NAMES := .skills | keys[]
 
 AGENTS ?= claude-code codex
-# AGENT remains a compatible single-agent override.
-TARGET_AGENTS = $(if $(strip $(AGENT)),$(AGENT),$(AGENTS))
+TARGET_AGENTS = $(AGENTS)
 
 skills-thirdparty-live-to-repo: ## Copy the live npx lock into the repo (the record we ship)
 	@test -f "$(LIVE_SKILLS_LOCK)" || { printf '$(RED)no live lock$(NC) at %s\n' "$(LIVE_SKILLS_LOCK)"; exit 1; }

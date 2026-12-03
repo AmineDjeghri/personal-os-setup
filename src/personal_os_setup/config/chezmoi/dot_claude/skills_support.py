@@ -228,7 +228,7 @@ def main():
     )
     parser.add_argument("--codex", type=Path, default=Path.home() / ".agents/skills")
     parser.add_argument(
-        "--agents", default=os.environ.get("AGENT") or os.environ.get("AGENTS", "claude-code codex")
+        "--agents", default=os.environ.get("AGENTS", "claude-code codex")
     )
     parser.add_argument("--lock", type=Path)
     parser.add_argument("--live-lock", type=Path)
