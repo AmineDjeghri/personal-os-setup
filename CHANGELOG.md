@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.7.0 (2026-12-03)
+
+### Features
+
+- Add skill course (#183) ([#183](https://github.com/AmineDjeghri/personal-os-setup/pull/183),
+  [`4da0dfc`](https://github.com/AmineDjeghri/personal-os-setup/commit/4da0dfc836854a14f80d90cbe81919880086599f))
+
+
 ## v1.6.1 (2026-12-01)
 
 ### Bug Fixes
