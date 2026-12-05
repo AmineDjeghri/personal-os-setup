@@ -55,5 +55,13 @@ not requirements: use only those the story needs.
   before adding a bend. A long dashed lookup may run along the bottom, behind a chip.
 - Do not add a node, color or arrow kind that the story does not need. One diagram tells one
   flow.
+- One card per thing. When two triggers use the same script, skill or store, draw that card once
+  and give it one arrow per trigger (make it taller and centre the arrows); never repeat the same
+  card in a second row or band. A column whose cards only restate the next column (a wrapper named
+  after its script) is noise: fold it into the subtitle of the card it wraps.
+- Overview of many jobs (cron, pipelines): group rows into bands (for example scheduled, agent,
+  by hand), keep trigger / what runs / state as the columns, and write the grid from a small
+  generator script that computes `top` and the edges, so adding a row shifts everything
+  consistently instead of hand-editing coordinates.
 - Text: node names 27 to 34 px, technology 22 px, zone titles 24 px. A name that wraps means the
   card is too narrow: widen it.

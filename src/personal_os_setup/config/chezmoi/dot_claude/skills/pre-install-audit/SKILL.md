@@ -112,6 +112,10 @@ Options: `--from <version>` diffs against the version you have (aur, npm, winget
 - GitHub API calls use `GH_TOKEN`, else the `gh auth login` session (5000/h; sent to api.github.com only).
   Without either the limit is 60/h: repo metadata drops out and `winget` can stop (exit 3).
 - AUR: keep paru's own PKGBUILD review on (`SkipReview` off); this skill pre-digests, it does not replace it.
+- A "not found" warning from the weekly package check means the catalog entry is stale, not the audit: verify the real id
+  before editing the list. winget: `gh api repos/microsoft/winget-pkgs/contents/manifests/<first-letter>/<Publisher>` (a
+  missing publisher folder = not in winget; Store-only apps belong under `msstore`). Cask: `curl
+  https://formulae.brew.sh/api/cask/<token>.json` (`old_tokens` shows a rename). Then re-run `latest <manager> <id>`.
 - Pin what you audited (commit, version, sha256) and install exactly that: sources change after review.
 
 ## Verification

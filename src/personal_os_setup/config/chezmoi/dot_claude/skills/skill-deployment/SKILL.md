@@ -78,7 +78,7 @@ copy-only: it overwrites whatever is live and deletes nothing.
   (e.g. a `docs/...`-hosted one): `cp -R` follows the symlink and writes through it into the
   tracked source. Keep the symlink, don't duplicate the directory.
 
-**Drift:** `make skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `make skills-personal-repo-to-live FORCE=1` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. Save a live skill: `make skills-personal-live-to-repo NAME=<name>`.
+**Drift:** `make skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `make skills-personal-repo-to-live FORCE=1` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. A `DIFFERS` whose only detail is `Only in <live>: __pycache__` is bytecode, not drift. To deploy an unmerged branch, run the make target from a clean `git worktree add --detach <scratch> origin/<branch>`, never from a worktree another session is editing (its uncommitted edits would ship), and diff each `DIFFERS` skill first: a live-only lesson is overwritten and must be ported into the repo. Save a live skill: `make skills-personal-live-to-repo NAME=<name>`.
 
 ## Third-party skills — `npx skills` (skills-only packs)
 
