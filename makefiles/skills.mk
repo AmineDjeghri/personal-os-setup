@@ -80,8 +80,8 @@ _skills-scan:
 		[ -d "$$d" ] || continue; name=$$(basename "$$d"); \
 		if [ ! -e "$(SKILLS_DST)/$$name" ]; then \
 			[ "$$SKILLS_SCAN_MODE" = "all" ] && { printf "  $(YELLOW)MISSING$(NC)  $$name\n"; rc=1; }; \
-		elif ! diff -rq --exclude=.DS_Store "$$d" "$(SKILLS_DST)/$$name" >/dev/null 2>&1; then \
-			printf "  $(RED)DIFFERS$(NC)  $$name  ($$($(SKILLS_NEWER) "$$d" "$(SKILLS_DST)/$$name" "$(GREEN)" "$(YELLOW)" "$(NC)"))\n"; diff -rq --exclude=.DS_Store "$$d" "$(SKILLS_DST)/$$name" | sed 's/^/           /'; rc=1; \
+		elif ! diff -rq --exclude=.DS_Store --exclude=__pycache__ "$$d" "$(SKILLS_DST)/$$name" >/dev/null 2>&1; then \
+			printf "  $(RED)DIFFERS$(NC)  $$name  ($$($(SKILLS_NEWER) "$$d" "$(SKILLS_DST)/$$name" "$(GREEN)" "$(YELLOW)" "$(NC)"))\n"; diff -rq --exclude=.DS_Store --exclude=__pycache__ "$$d" "$(SKILLS_DST)/$$name" | sed 's/^/           /'; rc=1; \
 		elif [ "$$SKILLS_SCAN_MODE" = "all" ]; then printf "  $(GREEN)OK$(NC)       $$name\n"; fi; \
 	done; \
 	if [ "$$SKILLS_SCAN_MODE" = "drift" ]; then \

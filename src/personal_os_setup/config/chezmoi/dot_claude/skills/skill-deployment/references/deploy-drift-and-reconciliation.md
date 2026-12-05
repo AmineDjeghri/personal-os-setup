@@ -15,6 +15,7 @@
   is usually mixed). Live strictly newer → port live→source (sanitized). Source strictly newer → port nothing, the
   deploy is the fix. A blanket "reconcile live→git" DELETES the newer source content; a blanket deploy reverts the
   newer live content.
+- **In a fresh worktree every source file carries the checkout time**, so the report says "repo is NEWER" for all of them and the mtime test above is useless. Decide by content instead: for each `DIFFERS` file, compare the live bytes against `git show <rev>:<path>` for each revision from `git log -- <path>`. A live file equal to some older revision is stale (the deploy is the fix); one equal to no revision is a live-only edit that must be ported first.
 - **When the gate ABORTS, attribute the drift and SHOW the delta before acting on it.** `hermes curator ledger` names
   the pass that patched the live copy and when — a curator/background-review patch minutes after your own deploy is
   the signature, and it means that live content is knowledge, not noise. Then render the delta per drifted skill with
@@ -34,5 +35,6 @@
   verify as unverified instead of merging it on tone.
 - **A `DIFFERS` whose only detail is `Only in <live path>: __pycache__` is benign** (a skill script was run from the live tree and left bytecode; the report then even says "live is NEWER"). Ignore it; it never means unported content. Read the per-file lines before reacting.
 - **Deploying a branch before it is merged: use a clean detached worktree, never an existing one.** `git worktree add --detach <scratch>/pos-deploy origin/<branch>` then run `make skills-personal-repo-to-live` from there (the make target copies from its own checkout). A branch can be checked out in one worktree only, and another session's worktree for it may hold uncommitted edits that a deploy would ship. Remove the worktree afterwards; after the merge, redeploy from `main` so the live copy matches git.
-- Port a live-only paragraph into the worktree source BEFORE `FORCE=1`, keep the diff as a patch file, and land it in the repo by its own branch + PR — otherwise the next deploy removes it.
+- Port a live-only paragraph into the worktree source BEFORE `FORCE=1`, keep the diff as a patch file, and land it in the repo by its own branch + PR — otherwise the next deploy removes it. `make skills-personal-live-to-repo NAME=<skill>` does the copy; read `git diff` for deletions and grep the added lines for hostnames/tokens first (the repo is public). After the port, `FORCE=1` is justified only for `DIFFERS` you have each explained (own pending edit, `__pycache__`).
+- A fresh worktree has no docs environment, so the `properdocs` commit hook fails with "No such file": run `uv sync --frozen --group docs --no-install-project` in it. Never route around the hook with a disabled hooks path; if one commit slipped through that way, run `pre-commit run --from-ref origin/main --to-ref HEAD` over the range and say so in the PR body.
 - Re-run `skills-status` after the deploy — a clean report is the proof, not the deploy's own output.
