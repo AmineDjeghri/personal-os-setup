@@ -4,7 +4,7 @@ These tests run on a real Windows system (GitHub Actions runner or local).
 They are deliberately read-only: no installs, no reboots, no WSL/system state changes,
 because the hosted Windows runner has no winget and no WSL distro to play with.
 
-Run with: make test-integration  (or: uv run pytest tests/integration -v)
+Run with: just test-integration  (or: uv run pytest tests/integration -v)
 """
 
 from __future__ import annotations

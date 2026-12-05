@@ -1,4 +1,4 @@
-"""Report whether `make release` can run. Read-only: nothing here changes the repository."""
+"""Report whether `just release` can run. Read-only: nothing here changes the repository."""
 
 import json
 from pathlib import Path
@@ -29,7 +29,7 @@ def release_state(tag: str) -> str:
 
 
 def main() -> None:
-    """Print the guard conditions of `make release`, the tag state and the verdict."""
+    """Print the guard conditions of `just release`, the tag state and the verdict."""
     project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
     tag = f"v{project['version']}"
     branch = git("rev-parse", "--abbrev-ref", "HEAD") or "detached"

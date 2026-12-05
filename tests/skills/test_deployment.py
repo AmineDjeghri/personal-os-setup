@@ -9,8 +9,11 @@ import sys
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    os.name == "nt" or not shutil.which("bash") or not shutil.which("jq"),
-    reason="requires POSIX bash and jq; never installs host packages",
+    os.name == "nt"
+    or not shutil.which("bash")
+    or not shutil.which("jq")
+    or not shutil.which("just"),
+    reason="requires POSIX bash, jq and just; never installs host packages",
 )
 
 repo = Path(__file__).resolve().parents[2]
@@ -152,16 +155,18 @@ def test_replay_and_authored_deployment(tmp_path):
     result = replay(FORCE="1")
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert len(calls()) == count + 1
-    args = [
-        "make",
-        f"SKILLS_DST={tmp}/authored",
-        f"SKILLS_CODEX_DST={tmp}/authored-codex",
-        f"SKILLS_PYTHON={sys.executable}",
-        f"HERMES_SKILLS_LIVE={tmp}/hermes",
-        f"LIVE_SKILLS_LOCK={tmp}/no-live-lock.json",
-    ]
+    just_env = dict(
+        env,
+        SKILLS_DST=f"{tmp}/authored",
+        SKILLS_CODEX_DST=f"{tmp}/authored-codex",
+        SKILLS_PYTHON=sys.executable,
+        HERMES_SKILLS_LIVE=f"{tmp}/hermes",
+        LIVE_SKILLS_LOCK=f"{tmp}/no-live-lock.json",
+    )
     for target in ["skills-personal-repo-to-live", "skills-personal-repo-to-live", "skills-status"]:
-        result = subprocess.run(args + [target], cwd=repo, text=True, capture_output=True)
+        result = subprocess.run(
+            [shutil.which("just"), target], cwd=repo, env=just_env, text=True, capture_output=True
+        )
         assert result.returncode == 0, (target, result.stdout, result.stderr)
     source = repo / "src/personal_os_setup/config/chezmoi/dot_claude/skills"
     assert {p.parent.name for p in (tmp / "authored-codex").glob("*/SKILL.md")} == {

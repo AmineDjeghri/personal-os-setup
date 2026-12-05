@@ -8,7 +8,7 @@ FROM archlinux:base
 RUN pacman -Sy --noconfirm --needed \
     base-devel \
     git \
-    make \
+    just \
     sudo \
     python \
     python-pip \

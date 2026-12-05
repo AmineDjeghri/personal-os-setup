@@ -1,9 +1,9 @@
-"""Agent-skills management for the TUI "Skills" tab (the `make skills-*` targets, in Python).
+"""Agent-skills management for the TUI "Skills" tab (the `just skills-*` targets, in Python).
 
 Authored skills live in the chezmoi source (`dot_claude/skills`) and are deployed to
 `~/.claude/skills`; third-party skills are installed by `npx skills` and recorded in a lock file
 that is copied into the repo. The shared `skills_support.py` helper (stdlib only, also used by
-chezmoi and Make) does the link/verify/drift work; this module orchestrates it and reports
+chezmoi and just) does the link/verify/drift work; this module orchestrates it and reports
 `TaskResult`s the TUI can show.
 """
 

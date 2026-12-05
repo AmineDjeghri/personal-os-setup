@@ -3,7 +3,7 @@ packages:
     apt:
       Dev_tools:
         - docker-compose
-        # `make vm-*` deps (KVM/QEMU + libvirt for local VM testing):
+        # `just vm-*` deps (KVM/QEMU + libvirt for local VM testing):
         - qemu-system
         - qemu-utils
         - libvirt-daemon-system # provides libvirtd
@@ -14,13 +14,14 @@ packages:
         - dnsmasq-base # provides dnsmasq for libvirt networking
         - ovmf # provides UEFI firmware for VMs
         - cloud-image-utils # provides cloud-localds for creating cloud-init seed images
-        - swtpm # emulated TPM 2.0 for the Windows 11 VM (`make vm-windows`)
+        - swtpm # emulated TPM 2.0 for the Windows 11 VM (`just vm-windows`)
         - swtpm-tools # provides swtpm_setup, used by libvirt to initialise the TPM
       terminal_tools:
         - git
         - curl
         - zsh
         - wget
+        - just # task runner for the repo recipes (`just --list`), needs 1.40+
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
         - btop # resource monitor (CPU/RAM/disk/net)
@@ -37,7 +38,7 @@ packages:
     webinstall:
       Dev_tools:
         - '[Docker](https://doc.ubuntu-fr.org/docker#depot_apt_docker)'
-        - '[Quickemu](https://github.com/quickemu-project/quickemu#installation)' # runs the macOS guest for `make vm-macos` (plain QEMU, not libvirt)
+        - '[Quickemu](https://github.com/quickemu-project/quickemu#installation)' # runs the macOS guest for `just vm-macos` (plain QEMU, not libvirt)
       Media:
         - '[Nuvio](https://github.com/NuvioMedia/NuvioDesktop/releases)'
 
@@ -49,7 +50,7 @@ packages:
     apt:
       Dev_tools:
         - docker-compose
-        # `make vm-*` deps (KVM/QEMU + libvirt for local VM testing):
+        # `just vm-*` deps (KVM/QEMU + libvirt for local VM testing):
         - qemu-system
         - qemu-utils
         - libvirt-daemon-system # provides libvirtd
@@ -60,13 +61,14 @@ packages:
         - dnsmasq-base # provides dnsmasq for libvirt networking
         - ovmf # provides UEFI firmware for VMs
         - cloud-image-utils # provides cloud-localds for creating cloud-init seed images
-        - swtpm # emulated TPM 2.0 for the Windows 11 VM (`make vm-windows`)
+        - swtpm # emulated TPM 2.0 for the Windows 11 VM (`just vm-windows`)
         - swtpm-tools # provides swtpm_setup, used by libvirt to initialise the TPM
       terminal_tools:
         - git
         - curl
         - zsh
         - wget
+        - just # task runner for the repo recipes (`just --list`), needs 1.40+
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
         - btop # resource monitor (CPU/RAM/disk/net)
@@ -85,6 +87,7 @@ packages:
         - zsh
         - curl
         - chezmoi # dotfile manager
+        - just # task runner for the repo recipes (`just --list`)
         - bat # cat clone with syntax highlighting
         - btop # resource monitor (CPU/RAM/disk/net)
         - duf # disk usage/free utility, nicer than `df`
@@ -168,7 +171,7 @@ packages:
         - zed
         - ghostty
         - neovim # modernized vim
-        # `make vm-*` deps (KVM/QEMU + libvirt for local VM testing):
+        # `just vm-*` deps (KVM/QEMU + libvirt for local VM testing):
         - qemu-full
         - libvirt
         - virt-manager
@@ -176,7 +179,7 @@ packages:
         - dnsmasq
         - edk2-ovmf
         - cloud-image-utils
-        - swtpm # emulated TPM 2.0 (+ swtpm_setup) for the Windows 11 VM (`make vm-windows`)
+        - swtpm # emulated TPM 2.0 (+ swtpm_setup) for the Windows 11 VM (`just vm-windows`)
 
       terminal_tools:
         - git
@@ -186,6 +189,7 @@ packages:
         - base-devel
         - chezmoi # dotfile manager
         - make
+        - just # task runner for the repo recipes (`just --list`)
         - cmake
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
@@ -275,7 +279,7 @@ packages:
         - nordvpn-bin
       Dev_tools:
         - pycharm # Unified edition
-        - quickemu # runs the macOS guest for `make vm-macos` (plain QEMU, not libvirt)
+        - quickemu # runs the macOS guest for `just vm-macos` (plain QEMU, not libvirt)
       Media:
         - mpv-uosc-git
         - mpv-thumbfast-git
@@ -336,6 +340,7 @@ packages:
         - MongoDB.Compass.Full
         - ZedIndustries.Zed
         - GnuWin32.Make
+        - Casey.Just # task runner for the repo recipes (`just --list`)
       Devices Software:
         - Logitech.GHUB
         - Brother.iPrintScan

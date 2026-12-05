@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: $/.github/actions/install-python-deps
-      - run: make pre-commit
+      - run: just pre-commit
       - uses: $/.github/actions/cleanup-artifacts
         if: always()
 
@@ -38,10 +38,10 @@ jobs:
       - uses: $/.github/actions/install-python-deps
       - name: Safe software checks with separate coverage reporting
         if: runner.os == 'Linux'
-        run: make test-coverage
+        run: just test-coverage
       - name: Safe software checks
         if: runner.os != 'Linux'
-        run: make test-all
+        run: just test-all
       - name: Upload self-contained coverage
         if: runner.os == 'Linux' && always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -72,13 +72,68 @@ jobs:
       # Linux/macOS mutate only these disposable runners. Windows tests are read-only.
       - name: Run platform integration and require executed passing tests
         shell: bash
-        run: make test-integration
+        run: just test-integration
       - uses: $/.github/actions/cleanup-artifacts
         if: always()
 
+  installers:
+    name: "Installer (${{ matrix.os }})"
+    needs: pre-commit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, macos-26, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PERSONAL_OS_SETUP_SKIP_RUN: "1" # install, but do not start the interactive app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The installer pulls with --ff-only, which a detached CI checkout cannot do: track a local branch.
+      - name: Check out a branch the installer can pull
+        shell: bash
+        run: |
+          git switch -c installer-smoke
+          git config branch.installer-smoke.remote .
+          git config branch.installer-smoke.merge refs/heads/installer-smoke
+      - name: Run install_unix.sh (bootstraps uv and just)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          pin=$(sed -n 's/^JUST_VERSION="\(.*\)"/\1/p' install_unix.sh)
+          preinstalled=$(command -v just || true)
+          [ -z "$preinstalled" ] || echo "::notice::just is preinstalled on this runner ($preinstalled): the pin is not asserted"
+          sh ./install_unix.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          just --version
+          [ -n "$preinstalled" ] || [ "$(just --version)" = "just $pin" ]
+          uv --version
+          just --list > /dev/null
+          test -x .venv/bin/personal-os-setup
+          test -L "$HOME/.local/bin/personal-os-setup"
+      - name: Run install_windows.ps1 (bootstraps uv and just)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $pin = [regex]::Match((Get-Content install_windows.ps1 -Raw), "JustVersion = '([0-9.]+)'").Groups[1].Value
+          $pre = Get-Command just -ErrorAction SilentlyContinue
+          if ($pre) { Write-Host "::notice::just is preinstalled on this runner ($($pre.Source)): the pin is not asserted" }
+          ./install_windows.ps1
+          just --version
+          if (-not $pre -and ((just --version) -ne "just $pin")) { throw "unexpected just version" }
+          uv --version
+          just --list | Out-Null
+          if (-not (Test-Path .venv\Scripts\personal-os-setup.exe)) { throw "personal-os-setup.exe missing" }
+      - name: Show the installer log on failure
+        if: failure() && runner.os != 'Windows'
+        shell: bash
+        run: cat .logs/*.log 2>/dev/null || true
+
   validation:
     name: Required platform validation
-    needs: [pre-commit, tests, integration]
+    needs: [pre-commit, tests, integration, installers]
     if: always()
     runs-on: ubuntu-26.04
     steps:
@@ -88,10 +143,11 @@ jobs:
           CHECKS: ${{ needs.pre-commit.result }}
           TESTS: ${{ needs.tests.result }}
           INTEGRATION: ${{ needs.integration.result }}
+          INSTALLERS: ${{ needs.installers.result }}
         run: |
           echo 'CachyOS integration is not exercised by this hosted matrix. The Arch container is a manual sandbox.' >> "$GITHUB_STEP_SUMMARY"
-          if [ "$CHECKS" = success ] && [ "$TESTS" = success ] && [ "$INTEGRATION" = success ]; then
-            echo 'Required hosted platform validation passed: static/docs hooks, self-contained checks and executed Ubuntu/macOS/Windows integration.' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CHECKS" = success ] && [ "$TESTS" = success ] && [ "$INTEGRATION" = success ] && [ "$INSTALLERS" = success ]; then
+            echo 'Required hosted platform validation passed: static/docs hooks, self-contained checks, executed Ubuntu/macOS/Windows integration and the installers.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Required platform validation is incomplete. A local pass or a partially green run is insufficient.' >> "$GITHUB_STEP_SUMMARY"
             exit 1

@@ -1,4 +1,4 @@
-"""Run release control flow with explicit Git, uv, Make and GitHub stubs; no remote mutations."""
+"""Run release control flow with explicit Git, uv, just and GitHub stubs; no remote mutations."""
 
 import json
 import os
@@ -102,9 +102,8 @@ elif name == 'uv':
         subprocess.run(['git', 'push', 'origin', os.environ.get('STUB_BRANCH', 'main')], check=True)
         subprocess.run(['git', 'push', 'origin', 'refs/tags/v' + state['version']], check=True)
     else: raise AssertionError(args)
-elif name == 'make':
-    assert args in (['--no-print-directory', 'build-package'], ['--no-print-directory', 'test-wheel'],
-                    ['--no-print-directory', 'test-installation']), args
+elif name == 'just':
+    assert args in (['build-package'], ['test-wheel'], ['test-installation']), args
     if os.environ.get('STUB_VALIDATION_FAILURE'): sys.exit(1)
 elif name == 'gh':
     assert args[0] == 'release', args
@@ -131,7 +130,7 @@ def release_shell(tmp_path, artifacts, request):
     _, _, wheel, sdist = artifacts()
     bins = tmp_path / "bin"
     bins.mkdir()
-    for name in ("git", "uv", "make", "gh"):
+    for name in ("git", "uv", "just", "gh"):
         path = bins / name
         path.write_text(f"#!{sys.executable}\n" + STUB)
         path.chmod(0o755)
@@ -227,7 +226,7 @@ def test_release_source_defaults_to_head_only_for_local_runs(release_shell, sett
 def test_git_errors_stop_before_validation_or_publication(release_shell, action, failure):
     result, calls = release_shell.run(action, **{failure: "1"})
     assert result.returncode != 0, result.stdout + result.stderr
-    assert not any(name in ("make", "gh") or "semantic-release" in args for name, args in calls)
+    assert not any(name in ("just", "gh") or "semantic-release" in args for name, args in calls)
     assert not any(name == "git" and args[0] in ("push", "tag") for name, args in calls)
 
 
@@ -265,7 +264,7 @@ def test_retry_finishes_tag_push_without_another_version_bump(release_shell, fre
     assert result.returncode == 0, result.stderr
     assert "version=2.21.0" in release_shell.outputs.read_text()
     assert not any("semantic-release" in args for _, args in calls)
-    validation = calls.index(["make", ["--no-print-directory", "test-installation"]])
+    validation = calls.index(["just", ["test-installation"]])
     push = calls.index(["git", ["push", "origin", "refs/tags/v2.21.0"]])
     assert validation < push
     assert not any(args == ["push", "origin", release_shell.branch] for _, args in calls)
@@ -295,12 +294,10 @@ def test_branch_only_publication_can_finish_the_verified_asset_pair(release_shel
     result, calls = release_shell.run("release")
     assert result.returncode == 0, result.stdout + result.stderr
     assert not any("semantic-release" in args for _, args in calls)
-    assert calls.index(["make", ["--no-print-directory", "test-installation"]]) < calls.index(
+    assert calls.index(["just", ["test-installation"]]) < calls.index(
         ["git", ["push", "origin", "refs/tags/v2.21.0"]]
     )
-    assert [args for name, args in calls if name == "make"] == [
-        ["--no-print-directory", "test-installation"]
-    ]
+    assert [args for name, args in calls if name == "just"] == [["test-installation"]]
     for archive in (wheel, sdist):
         assert (release_shell.remote / archive.name).read_bytes() == archive.read_bytes()
 
@@ -314,7 +311,7 @@ def test_failed_recovery_tag_push_stops_before_assets_and_can_retry(release_shel
     assert not any(name == "gh" for name, _ in calls)
     result, calls = release_shell.run("release")
     assert result.returncode == 0, result.stderr
-    assert any(name == "make" and args[-1] == "test-installation" for name, args in calls)
+    assert any(name == "just" and args[-1] == "test-installation" for name, args in calls)
     assert not any("semantic-release" in args for _, args in calls)
 
 
@@ -380,7 +377,7 @@ def test_retry_reuploads_the_pair_with_clobber(release_shell):
     shutil.copyfile(release_shell.wheel, release_shell.remote / release_shell.wheel.name)
     result, calls = release_shell.run("release")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert any(name == "make" for name, _ in calls), "retry must rerun artifact/runtime validation"
+    assert any(name == "just" for name, _ in calls), "retry must rerun artifact/runtime validation"
     assert not any(name == "gh" and args[1] == "create" for name, args in calls)
     uploads = [args[3:] for name, args in calls if name == "gh" and args[1] == "upload"]
     assert len(uploads) == 1 and "--clobber" in uploads[0]

@@ -138,8 +138,6 @@ Most of the packages below are managed by this project — run the app and insta
 them from the UI rather than by hand:
 
 ```bash
-sudo pacman -S make
-
 ./install_unix.sh
 ```
 
@@ -417,20 +415,20 @@ Try the setup in a disposable KVM/QEMU VM on any Linux host first (host setup, c
 
 | Command           | Guest                                                                  |
 |-------------------|------------------------------------------------------------------------|
-| `make vm-deps`    | Run once first (then log out/in for the `libvirt`/`kvm` groups)        |
-| `make vm-cachyos` | CachyOS, manual ISO install; downloads the ISO and opens a GUI console |
+| `just vm-deps`    | Run once first (then log out/in for the `libvirt`/`kvm` groups)        |
+| `just vm-cachyos` | CachyOS, manual ISO install; downloads the ISO and opens a GUI console |
 
 Manage the VM:
 
 | Command              | What it does                                                                         |
 |----------------------|--------------------------------------------------------------------------------------|
-| `make vm-list`       | List this project's libvirt VMs and their state                                      |
-| `make vm-clean`      | Destroy and undefine all this project's VMs and wipe their disks (keeps cached ISOs) |
-| `make vm-clean-isos` | Delete cached install ISOs too (re-downloaded on the next `make vm-*`)               |
+| `just vm-list`       | List this project's libvirt VMs and their state                                      |
+| `just vm-clean`      | Destroy and undefine all this project's VMs and wipe their disks (keeps cached ISOs) |
+| `just vm-clean-isos` | Delete cached install ISOs too (re-downloaded on the next `just vm-*`)               |
 
 The ISO URL is scraped from SourceForge and is **not checksum-verified**; if that breaks, the script tells you to download
 the ISO yourself from [cachyos.org](https://cachyos.org/download/). Inside the guest, run the
-[Linux one-liner](../../README.md#linux-and-wsl2-and-macos), then `personal-os-setup`. Re-running `make vm-cachyos` starts the
+[Linux one-liner](../../README.md#linux-and-wsl2-and-macos), then `personal-os-setup`. Re-running `just vm-cachyos` starts the
 existing VM again.
 
 ## Apps shortcuts

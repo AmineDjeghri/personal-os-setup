@@ -8,7 +8,7 @@ fails when ANY of these holds:
 * any integration case was deselected, or the run only collected tests;
 * a test failed.
 
-Enabled by ``make test-integration``. Diagnostic collection cannot pass this validation gate.
+Enabled by ``just test-integration``. Diagnostic collection cannot pass this validation gate.
 """
 
 import os

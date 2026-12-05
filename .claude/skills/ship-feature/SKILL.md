@@ -35,17 +35,17 @@ Full type/emoji table and scopes: `docs/developer/3.conventions.md`, “Commit c
 
 **Never manually bump the version in `pyproject.toml`** — semantic-release does it on merge. **Never create tags manually.**
 
-⚠️ `commitizen`'s commit-message check only runs at git's `commit-msg` hook stage — `make pre-commit` does **not** exercise it, so a passing `make pre-commit` says nothing about whether your commit message is well-formed; only a real `git commit` does. See [[run-tests]].
+⚠️ `commitizen`'s commit-message check only runs at git's `commit-msg` hook stage — `just pre-commit` does **not** exercise it, so a passing `just pre-commit` says nothing about whether your commit message is well-formed; only a real `git commit` does. See [[run-tests]].
 
 ## Before opening a PR
 
-1. `make check` — static/docs hooks, full safe unit/skills suites and artifact/runtime checks.
-   Dependencies/hooks must already be installed. For new files, pass explicit paths through
-   `FILES="<paths>"`; the default covers tracked files.
-2. Use `make test-local ARGS="..."` for focused debugging. Full validation targets reject
-   `ARGS` and `PYTEST_ADDOPTS`. See [[run-tests]] for isolation and platform boundaries.
+1. `just check` — static/docs hooks, full safe unit/skills suites and artifact/runtime checks.
+   Dependencies/hooks must already be installed. For new files, pass explicit paths with
+   `just pre-commit --files <paths>`; the default covers tracked files.
+2. Use `just test-local -k ...` for focused debugging. Full validation recipes reject
+   extra arguments and `PYTEST_ADDOPTS`. See [[run-tests]] for isolation and platform boundaries.
 3. If the branch is behind `dev`: `git merge dev` (if already pushed) or `git rebase dev`
-   (if only local). Re-run `make check` after syncing.
+   (if only local). Re-run `just check` after syncing.
 
 ## Opening the PR
 
@@ -58,7 +58,7 @@ Full type/emoji table and scopes: `docs/developer/3.conventions.md`, “Commit c
 ## What happens after merge
 
 - Merging to `main` → `🚀 Release — Main / Dev` runs semantic-release: it bumps the version from the conventional commit(s), tags, cuts the GitHub Release *if the merged commits were releasable*, and deploys docs **only if a release actually happened** (an all-`docs:`/`chore:` PR triggers neither — see [[docs-site]]). A non-releasable merge is a normal outcome, not a failure.
-- Merging releasable changes to `dev` publishes an `rc` prerelease without deploying docs. GitHub Actions automatically binds both release branches to the tested `GITHUB_SHA`. Locally, run `make release` from clean, synchronized `main` or `dev`; it uses `HEAD`. Both paths verify artifacts before publication and resume interrupted uploads.
+- Merging releasable changes to `dev` publishes an `rc` prerelease without deploying docs. GitHub Actions automatically binds both release branches to the tested `GITHUB_SHA`. Locally, run `just release` from clean, synchronized `main` or `dev`; it uses `HEAD`. Both paths verify artifacts before publication and resume interrupted uploads.
 
 Branch/PR flow: `docs/developer/3.conventions.md`, “Branches and pull requests”.
 

@@ -34,7 +34,7 @@ the design branch by branch until nothing is left open.
 ## 3. Work in reviewable steps
 
 - One concern per change; keep diffs small enough to read.
-- Run the repo's own gates before proposing a PR: its `make test` / `make pre-commit` (or the documented
+- Run the repo's own gates before proposing a PR: its `just test` / `just pre-commit` (or the documented
   CI-equivalent) — a local pass is the only signal before CI.
 - Review your own diff against the base branch before pushing.
 - If the repo has an auto-commit/sync cron on its checkout, do branch work in a `git worktree` next to it (`git worktree add -b <branch> ../<repo>-<topic> origin/main`): a branch switch in the synced checkout gets swept up or blocks the sync.

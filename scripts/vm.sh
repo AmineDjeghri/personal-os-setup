@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# KVM/QEMU/libvirt VM helper for `make vm-*` targets. Linux host only.
+# KVM/QEMU/libvirt VM helper for `just vm-*` targets. Linux host only.
 #
 # Usage: scripts/vm.sh {cachyos|ubuntu-server-auto|ubuntu-server-manual|ubuntu-desktop|windows|macos|list|clean}
 set -euo pipefail
@@ -26,18 +26,18 @@ DISK_GB=40
 NAME_PREFIX="pos-"
 
 # Generic throwaway default — the VM is an ephemeral local dev box, never network-exposed.
-# Override with: AUTOINSTALL_USER=foo AUTOINSTALL_PASSWORD=bar make vm-ubuntu-server
+# Override with: AUTOINSTALL_USER=foo AUTOINSTALL_PASSWORD=bar just vm-ubuntu-server
 # (password falls back to the resolved user value when left unset)
 AUTOINSTALL_USER="${AUTOINSTALL_USER:-pos-dev}"
 AUTOINSTALL_PASSWORD="${AUTOINSTALL_PASSWORD:-$AUTOINSTALL_USER}"
 
-# `make vm-windows` knobs: WIN_ISO (required), WIN_ISO_SHA256 (verified when set), WIN_VERSION 11|10, WIN_DISK_GB.
+# `just vm-windows` knobs: WIN_ISO (required), WIN_ISO_SHA256 (verified when set), WIN_VERSION 11|10, WIN_DISK_GB.
 WIN_ISO="${WIN_ISO:-}"
 WIN_ISO_SHA256="${WIN_ISO_SHA256:-}"
 WIN_VERSION="${WIN_VERSION:-11}"
 WIN_DISK_GB="${WIN_DISK_GB:-80}"
 
-# `make vm-macos`: the default release tracks what `macos-26` runs in CI (macOS 26 = tahoe).
+# `just vm-macos`: the default release tracks what `macos-26` runs in CI (macOS 26 = tahoe).
 MACOS_VERSION="${MACOS_VERSION:-tahoe}"
 MACOS_DIR="$VM_DIR/macos"
 
@@ -91,7 +91,7 @@ ensure_hypervisor_access() {
 }
 
 require_bin() {
-    command -v "$1" >/dev/null 2>&1 || die "$1 not found -- run 'make vm-deps' first"
+    command -v "$1" >/dev/null 2>&1 || die "$1 not found -- run 'just vm-deps' first"
 }
 
 # Download $1 (url) to $2 (dest) if not already present, resuming partial downloads.
@@ -308,7 +308,7 @@ cmd_windows() {
     11 | 10) ;;
     *) die "WIN_VERSION must be 11 or 10 (got '$WIN_VERSION')" ;;
     esac
-    [ -n "$WIN_ISO" ] || die "WIN_ISO is not set. Windows ISOs can't be downloaded automatically (Microsoft licensing) -- download one from https://www.microsoft.com/software-download/ and re-run with: WIN_ISO=/path/to/windows.iso make vm-windows"
+    [ -n "$WIN_ISO" ] || die "WIN_ISO is not set. Windows ISOs can't be downloaded automatically (Microsoft licensing) -- download one from https://www.microsoft.com/software-download/ and re-run with: WIN_ISO=/path/to/windows.iso just vm-windows"
     [ -f "$WIN_ISO" ] || die "WIN_ISO='$WIN_ISO' is not a file -- download a Windows ISO from https://www.microsoft.com/software-download/ and point WIN_ISO at it"
 
     if [ -n "$WIN_ISO_SHA256" ]; then
@@ -366,9 +366,9 @@ require_quickemu() {
     for bin in quickemu quickget; do
         command -v "$bin" >/dev/null 2>&1 && continue
         if command -v pacman >/dev/null 2>&1; then
-            die "$bin not found -- Quickemu isn't part of 'make vm-deps'; install it from the AUR with: paru -S quickemu"
+            die "$bin not found -- Quickemu isn't part of 'just vm-deps'; install it from the AUR with: paru -S quickemu"
         fi
-        die "$bin not found -- Quickemu isn't part of 'make vm-deps'; install it for your distro by following the install section of https://github.com/quickemu-project/quickemu"
+        die "$bin not found -- Quickemu isn't part of 'just vm-deps'; install it for your distro by following the install section of https://github.com/quickemu-project/quickemu"
     done
 }
 
@@ -400,7 +400,7 @@ cmd_macos() {
         log "Ventura+ hangs on some AMD Ryzen mobile CPUs (unstable TSC) -- see the macOS page of the Quickemu wiki"
     fi
 
-    log "starting macOS $MACOS_VERSION with quickemu (a window opens; this is not listed by 'make vm-list')"
+    log "starting macOS $MACOS_VERSION with quickemu (a window opens; this is not listed by 'just vm-list')"
     quickemu --vm "$conf"
 }
 
@@ -464,7 +464,7 @@ cmd_ufw_allow() {
     sudo ufw route allow out on virbr0
     sudo ufw allow in on virbr0
     sudo ufw reload
-    ok "Applied. Undo later with: make vm-ufw-revert"
+    ok "Applied. Undo later with: just vm-ufw-revert"
 }
 
 cmd_ufw_revert() {

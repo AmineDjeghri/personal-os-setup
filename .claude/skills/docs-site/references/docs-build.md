@@ -1,6 +1,6 @@
 # Docs build & deploy (properdocs/mkdocs)
 
-Pipeline: `make deploy-doc-gh` → `properdocs gh-deploy -f properdocs.yml --strict` (CI Release workflow on
+Pipeline: `just deploy-doc-gh` → `properdocs gh-deploy -f properdocs.yml --strict` (CI Release workflow on
 main; `deploy-doc-local` builds + serves). Docs build breaking on main = Release workflow fails.
 
 ## How the site is assembled (`docs_dir: .`)
@@ -25,8 +25,8 @@ it from the mkdocs crawl — or the deploy breaks on merge, not locally.
 ## Local verification (reproduce CI before pushing)
 
 ```bash
-make install-dev  # once, locked dev/docs tools in .venv
-make docs-build   # strict build into a cleaned temporary directory
+just install-dev  # once, locked dev/docs tools in .venv
+just docs-build   # strict build into a cleaned temporary directory
 ```
 
 - Material's native Mermaid integration uses the SuperFences `fence_code_format` formatter.

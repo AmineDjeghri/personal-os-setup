@@ -46,23 +46,29 @@ personal-os-setup
 Installation uses `~/.personal-os-setup` on Unix or `%USERPROFILE%\.personal-os-setup` on Windows.
 Running the installer inside an existing clone updates that checkout instead.
 
+The installers install uv with its official installer when missing, then just with
+`uv tool install rust-just==1.59.0`, and run `just install-prod` and `just run`. If installing just fails, they
+stop and point to the [manual install options](https://just.systems/man/en/packages.html).
+
 For a checkout installed in a virtual environment, the launcher pulls updates, synchronizes runtime
 dependencies and restarts after a code update. A failed dependency sync stops startup; rerun the installer.
 System changes require confirmation in the TUI.
 
 ## Develop
 
-With Make, Bash, Git and uv available:
+With [just](https://just.systems), Bash, Git and uv available (the installers above set up uv and just
+for you; to install just yourself: `uv tool install rust-just`, `brew install just` or
+`winget install --id Casey.Just --exact`):
 
 ```bash
 git clone https://github.com/AmineDjeghri/personal-os-setup.git
 cd personal-os-setup
-make install-dev
-make check
-make run
+just install-dev
+just check
+just run
 ```
 
-`make check` runs static/docs checks, safe tests and isolated package installation.
+`just check` runs static/docs checks, safe tests and isolated package installation.
 CI also runs OS integration on disposable hosts. To link the launcher to your clone,
 run `./install_unix.sh` or `./install_windows.ps1` from that clone.
 
@@ -75,7 +81,7 @@ run `./install_unix.sh` or `./install_windows.ps1` from that clone.
 | Publish a release            | [Release](docs/developer/5.release.md)                                             |
 | Try system changes in a VM   | [VM lab](docs/vm/README.md)                                                        |
 
-Run `make help` for all targets. Agent instructions are in `AGENTS.md`; project skills are in
+Run `just help` for all recipes. Agent instructions are in `AGENTS.md`; project skills are in
 `.claude/skills/`.
 
 ## Platform guides
