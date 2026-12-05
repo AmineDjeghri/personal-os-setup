@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GIT_COMMIT_AUTHOR: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
-        run: make release
+        run: just release
       - uses: $/.github/actions/cleanup-artifacts
         if: always()
 
@@ -62,7 +62,7 @@ jobs:
           fetch-depth: 0
           ref: v${{ needs.release.outputs.version }}
       - uses: $/.github/actions/install-python-deps
-      - run: make deploy-doc-gh
+      - run: just deploy-doc-gh
       - uses: $/.github/actions/cleanup-artifacts
         if: always()
 

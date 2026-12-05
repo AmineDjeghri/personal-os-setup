@@ -329,16 +329,16 @@ Linux guests are tested. Windows ISOs can't be downloaded automatically (Microso
 
 | Command                                      | Guest                                                                                               |
 |----------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `make vm-deps`                               | Run once first (installs `swtpm`, the emulated TPM; then log out/in for the `libvirt`/`kvm` groups) |
-| `WIN_ISO=/path/to/win11.iso make vm-windows` | Windows 11, UEFI + Secure Boot + TPM 2.0, manual install from your ISO                              |
+| `just vm-deps`                               | Run once first (installs `swtpm`, the emulated TPM; then log out/in for the `libvirt`/`kvm` groups) |
+| `WIN_ISO=/path/to/win11.iso just vm-windows` | Windows 11, UEFI + Secure Boot + TPM 2.0, manual install from your ISO                              |
 
 Manage the VM:
 
 | Command              | What it does                                                                                       |
 |----------------------|----------------------------------------------------------------------------------------------------|
-| `make vm-list`       | List this project's libvirt VMs and their state                                                    |
-| `make vm-clean`      | Destroy and undefine all this project's VMs and wipe their disks and TPM state (keeps cached ISOs) |
-| `make vm-clean-isos` | Delete the cached copy of your ISO under `.vm/isos/` (your original file is untouched)             |
+| `just vm-list`       | List this project's libvirt VMs and their state                                                    |
+| `just vm-clean`      | Destroy and undefine all this project's VMs and wipe their disks and TPM state (keeps cached ISOs) |
+| `just vm-clean-isos` | Delete the cached copy of your ISO under `.vm/isos/` (your original file is untouched)             |
 
 1. Download a Windows 11 ISO from [Microsoft's download page](https://www.microsoft.com/software-download/) (the checksum
    shown there can be passed as `WIN_ISO_SHA256` to have it verified).
@@ -346,25 +346,25 @@ Manage the VM:
    and back in for the libvirt/kvm groups:
 
    ```bash
-   make vm-deps
+   just vm-deps
    ```
 
 3. Boot the VM from your ISO (a GUI console opens; click into it and press a key at *Press any key to boot from CD or
    DVD*, then click through Windows setup):
 
    ```bash
-   WIN_ISO=/path/to/win11.iso make vm-windows
+   WIN_ISO=/path/to/win11.iso just vm-windows
    ```
 
    It uses UEFI + Secure Boot + an emulated TPM 2.0 (so no setup bypass is needed), a SATA disk and an e1000e NIC
    (Windows' inbox drivers — no driver ISO). `WIN_VERSION=10` is a no-TPM fallback; `WIN_ISO_SHA256` verifies the ISO and `WIN_DISK_GB` sets the disk size (default 80, Windows 11 needs ≥ 64). If the VM has no internet, see
-   `make vm-ufw-allow` in [the VM section](../vm/README.md).
+   `just vm-ufw-allow` in [the VM section](../vm/README.md).
 4. Inside Windows, open PowerShell **as administrator** and run the one-liner from the
-   [Windows 11 install section](../../README.md#windows-11) (it runs `install_windows.ps1`: installs git/make/chezmoi
-   via winget, clones the repo, runs `make install-prod` and `make run`).
+   [Windows 11 install section](../../README.md#windows-11) (it runs `install_windows.ps1`: installs git and chezmoi via winget,
+   uv and just via uv's installer, clones the repo, runs `just install-prod` and `just run`).
 5. The TUI then starts — exercise the Packages tab, the WSL tab, etc. (WSL2 inside the VM additionally needs nested
    virtualization enabled on the host, plus a reboot; the VM is a throwaway so that is fine.)
-6. Re-run `make vm-windows` to reopen/restart the VM; use the table above to list or clean it up.
+6. Re-run `just vm-windows` to reopen/restart the VM; use the table above to list or clean it up.
 
 The automated half of this lives in CI: the `🪟 Integration Tests (Windows latest)` job runs
 `tests/integration/test_windows_tasks.py` (read-only checks of the winget/MS Store managers and WSL helpers) on a hosted

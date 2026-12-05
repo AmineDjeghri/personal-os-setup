@@ -71,7 +71,7 @@ def link_authored(source, claude, codex, *, check=False, preflight=False):
         elif link.exists() or link.is_symlink():
             raise ValueError(f"CONFLICT {link}: expected a link to {target}; reconcile manually")
         elif check:
-            raise ValueError(f"MISSING {link}: run make skills-personal-repo-to-live")
+            raise ValueError(f"MISSING {link}: run just skills-personal-repo-to-live")
         if not preflight and not (target / "SKILL.md").is_file():
             raise ValueError(f"MISSING {target}/SKILL.md: deploy authored files first")
     if not check and not preflight:
@@ -111,7 +111,7 @@ def check_linked(roots, name):
     if not (link.is_symlink() and link.resolve() == canonical.resolve()):
         raise ValueError(
             f"UNLINKED {link}: expected a link to {canonical}; "
-            "run make skills-thirdparty-repo-to-live"
+            "run just skills-thirdparty-repo-to-live"
         )
 
 
@@ -203,7 +203,7 @@ def verify_installations(lock, live_lock, agents, roots):
             break
     if drift is None and set(live) - set(expected):
         drift = DriftError(
-            "EXTRA skills in live lock: review and run make skills-thirdparty-live-to-repo"
+            "EXTRA skills in live lock: review and run just skills-thirdparty-live-to-repo"
         )
     # A broken installation is a real failure and outranks advisory drift.
     for name in expected:
@@ -214,7 +214,7 @@ def verify_installations(lock, live_lock, agents, roots):
 
 
 def main():
-    """Run the shared Make/chezmoi helpers."""
+    """Run the shared just/chezmoi helpers."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",

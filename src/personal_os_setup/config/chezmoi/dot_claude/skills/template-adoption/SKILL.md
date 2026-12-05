@@ -65,8 +65,9 @@ Ask before planning commits — these change which files are adopted:
   paths and every other open branch. Recommend keeping the repo's names as a documented deviation.
 - **Lint/format thresholds** (e.g. line length 100 vs 120): adopting the template's value reformats source,
   collides with other branches and buries the real diff. Keep the repo's value and say so.
-- **Task runner** (`make` vs `just`): a genuine fork in the road — it decides which files are adopted, what CI
-  calls, and the remaining conflicts. Get the decision first.
+- **Task runner** (`make` vs `just`): decides which files are adopted, what CI calls, and the remaining
+  conflicts. House repos are on `just`; when the target repo still uses make, get the
+  decision first.
 - **Docs tool** (mkdocs / properdocs / none): check whether the release workflow already calls a docs target — a
   job running `deploy-doc-gh` against a repo with no docs config is broken today, which is itself a finding.
 - **Governance files** (`CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT`, `CHANGELOG` stub): adopt adapted, never
@@ -115,7 +116,7 @@ Every in-repo edit belongs to the coding delegate; this skill plans and verifies
   Renovate opt-ins, gates that pass having run nothing, porting between the three repos):
   `references/tooling-stack-repair.md`. Scripts: `scripts/align_md_tables.py` (pad tables by display width,
   `--check` to report), `scripts/cross_repo_drift.py` (read-only blob-SHA drift table across the sibling clones).
-  A shared actions repo or helper package was decided against: CI is a thin wrapper over per-repo `make` targets,
+  A shared actions repo or helper package was decided against: CI is a thin wrapper over per-repo `just` recipes,
   the templates must stay forkable standalone, and Renovate already handles version drift. Don't re-propose it.
 
 ## 6. Line endings (CRLF/LF churn)

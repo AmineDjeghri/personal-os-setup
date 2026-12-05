@@ -2,7 +2,7 @@
 
 These tests run on a real CachyOS system.
 
-Run with: make test-integration
+Run with: just test-integration
 """
 
 from __future__ import annotations

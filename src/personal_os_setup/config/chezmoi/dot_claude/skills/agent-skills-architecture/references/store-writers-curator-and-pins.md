@@ -23,13 +23,13 @@ facts rather than guessing ownership.
 **One authored tree, no Hermes-only placement.** `dot_claude/skills` → `/config/.claude/skills` is read by BOTH
 agents, so every authored skill is visible to both; a Hermes-only intent is stated in the skill's `description`
 (e.g. "Hermes-only: …"), not by placement. Never copy an authored name into `~/.hermes/skills` — two roots, one name
-is unloadable; `make skills-status` flags it. Keep the curated set disjoint from bundled/hub names — one namespace,
+is unloadable; `just skills-status` flags it. Keep the curated set disjoint from bundled/hub names — one namespace,
 so a collision silently overwrites — and keep the promoted names distinct enough to be recognisable as curated.
 
 **The Curator edits this store in place** (`curator:` in `config.yaml` — interval, `stale_after_days`,
 `archive_after_days`, `prune_builtins`, backups in `.curator_backups/`). Anything you deploy into the store from git
 is therefore in a two-writer situation: the Curator — and the autonomous background-review pass — rewrites or
-archives it, and the next `make skills-personal-repo-to-live` overwrites it. **The deploy is one-way and copy-only**: it replaces
+archives it, and the next `just skills-personal-repo-to-live` overwrites it. **The deploy is one-way and copy-only**: it replaces
 files and DELETES NOTHING, so an in-place edit to a live skill is silently reverted by the next deploy (copy it back
 into the source tree first) and a skill dropped in the repo keeps living in the store (rm the deployed dir by hand —
 the audit is not finished while an orphan is still indexed).

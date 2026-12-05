@@ -15,10 +15,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-@pytest.mark.parametrize("failure", ["uv", "git", "make", ""])
+@pytest.mark.parametrize("failure", ["uv", "git", "just", ""])
 def test_release_build_stops_at_first_failure(tmp_path, failure):
     log = tmp_path / "calls"
-    for name in ("uv", "git", "make"):
+    for name in ("uv", "git", "just"):
         command = tmp_path / name
         command.write_text(
             f"#!{sys.executable}\n"
@@ -42,6 +42,6 @@ def test_release_build_stops_at_first_failure(tmp_path, failure):
         capture_output=True,
         text=True,
     )
-    order = ["uv", "git", "make"]
+    order = ["uv", "git", "just"]
     assert result.returncode == (23 if failure else 0), result.stderr
     assert log.read_text().splitlines() == (order[: order.index(failure) + 1] if failure else order)

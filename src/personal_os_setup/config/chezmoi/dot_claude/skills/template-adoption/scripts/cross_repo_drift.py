@@ -12,7 +12,7 @@ Usage:
       --repo python-package-template
 
   # narrower run
-  python3 cross_repo_drift.py --ref origin/main --path makefiles/test.mk
+  python3 cross_repo_drift.py --ref origin/main --path justfile
 
 Exit code: 0 when every listed path is identical in every repo, 1 otherwise
 (so it can later be wired into a gate).
@@ -30,12 +30,7 @@ DEFAULT_PATHS = [
     ".github/actions/install-python-deps/action.yml",
     ".github/workflows/ci.yml",
     ".github/workflows/quality-and-tests.yml",
-    "makefiles/common.mk",
-    "makefiles/build.mk",
-    "makefiles/check_format.mk",
-    "makefiles/install.mk",
-    "makefiles/test.mk",
-    "makefiles/release.mk",
+    "justfile",
     "scripts/emoji_commit_parser.py",
     "scripts/gen_doc_stubs.py",
     "scripts/gen_example_pages.py",

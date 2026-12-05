@@ -12,8 +12,8 @@ indent_size = 4
 [*.{yml,yaml,json,toml}]
 indent_size = 2
 
-[{Makefile,*.mk}]
-indent_style = tab
+[{justfile,*.just}]
+indent_size = 4
 
 # Windows-runtime files are CRLF on checkout (.gitattributes).
 [*.{bat,ps1,reg}]

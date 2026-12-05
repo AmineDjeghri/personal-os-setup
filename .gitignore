@@ -171,7 +171,7 @@ bin
 
 *tmp.*
 
-# VM images/ISOs for `make vm-*` targets (scripts/vm.sh)
+# VM images/ISOs for `just vm-*` recipes (scripts/vm.sh)
 .vm/
 
 # macOS Finder metadata

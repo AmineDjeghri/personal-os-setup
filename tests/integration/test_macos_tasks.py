@@ -2,7 +2,7 @@
 
 These tests run on a real macOS system (GitHub Actions runner or local).
 
-Run with: make test-integration
+Run with: just test-integration
 """
 
 from __future__ import annotations
