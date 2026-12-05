@@ -30,7 +30,7 @@ The Claude account skill sync is turned off: `dot_claude/settings.json` sets `sy
 
 ## Skill catalog
 
-### Authored skills (12)
+### Authored skills (13)
 
 General workflow:
 
@@ -68,6 +68,7 @@ Media:
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `html-output`                 | Reports (PDF/HTML/PNG from one JSON spec), architecture diagrams with real logos (PNG) and offline HTML slide decks                                 |
 | `interactive-course`          | Learn or teach a topic as an offline course site: lessons, labs, quizzes, exam; lint, screenshots, slides; diagrams via `html-output`               |
+| `ffmpeg-video-editing`        | Cut time ranges out of a video and burn timed captions into it with ffmpeg; `ffedit.py` does the maths and checks the length                        |
 
 ### Third-party skills (18)
 
