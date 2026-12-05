@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v1.8.0 (2026-12-05)
+
+### Documentation
+
+- **skills**: Pin is not a lock; port live-only lessons (#184)
+  ([#184](https://github.com/AmineDjeghri/personal-os-setup/pull/184),
+  [`f91c795`](https://github.com/AmineDjeghri/personal-os-setup/commit/f91c795b1fcae620c1fab940002199e9397baf21))
+
+### Features
+
+- Add interactive course skill for offline learning
+  ([`573a8d6`](https://github.com/AmineDjeghri/personal-os-setup/commit/573a8d6c316b6559b0d08fb392e27ed2990637e6))
+
+
 ## v1.7.0 (2026-12-03)
 
 ### Features
