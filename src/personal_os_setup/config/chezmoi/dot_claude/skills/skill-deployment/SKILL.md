@@ -30,7 +30,7 @@ Loading internals: `agent-skills-architecture` → "What actually loads".
 **No chezmoi (HA container/CLI):** `cd <repo> && just skills-personal-repo-to-live` — copies the same source
 to `~/.claude/skills` and links each authored name into `~/.agents/skills`. Existing Codex
 destinations that point elsewhere are conflicts; reconcile them manually. `just skills-status`
-verifies the links. Python 3 is required for the shared helper. The make target lives in `makefiles/skills.mk` (same file as
+verifies the links. Python 3 is required for the shared helper. The recipe lives in the `justfile` (next to
 `skills-link`/`skills-check`).
 
 Rules: `--source` = repo **ROOT** (git-backed, `.chezmoiroot` points at the nested dir — never the nested dir); run from **HOME** (targets resolve against CWD).
@@ -78,7 +78,7 @@ copy-only: it overwrites whatever is live and deletes nothing.
   (e.g. a `docs/...`-hosted one): `cp -R` follows the symlink and writes through it into the
   tracked source. Keep the symlink, don't duplicate the directory.
 
-**Drift:** `just skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `just skills-personal-repo-to-live FORCE=1` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. A `DIFFERS` whose only detail is `Only in <live>: __pycache__` or `Files …/__pycache__/*.pyc differ` is bytecode, not drift (confirm with `diff -rq -x __pycache__ <repo-skill> <live-skill>`; empty output = identical). To deploy an unmerged branch, run the make target from a clean `git worktree add --detach <scratch> origin/<branch>`, never from a worktree another session is editing (its uncommitted edits would ship), and diff each `DIFFERS` skill first: a live-only lesson is overwritten and must be ported into the repo. Save a live skill: `just skills-personal-live-to-repo NAME=<name>`.
+**Drift:** `just skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `FORCE=1 just skills-personal-repo-to-live` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. A `DIFFERS` whose only detail is `Only in <live>: __pycache__` or `Files …/__pycache__/*.pyc differ` is bytecode, not drift (confirm with `diff -rq -x __pycache__ <repo-skill> <live-skill>`; empty output = identical). To deploy an unmerged branch, run the just recipe from a clean `git worktree add --detach <scratch> origin/<branch>`, never from a worktree another session is editing (its uncommitted edits would ship), and diff each `DIFFERS` skill first: a live-only lesson is overwritten and must be ported into the repo. Save a live skill: `just skills-personal-live-to-repo <name>`.
 
 ## Third-party skills — `npx skills` (skills-only packs)
 
@@ -86,12 +86,12 @@ copy-only: it overwrites whatever is live and deletes nothing.
 
 - **Authored tree** → chezmoi. `dot_claude/skills/` is ordinary managed files, so `chezmoi apply` writes
   them; there is deliberately **no `run_` script for the copy** (`just skills-personal-repo-to-live` is the no-chezmoi twin).
-  `run_after_zz-link-authored-skills.sh` only creates Codex links using the same helper as Make.
+  `run_after_zz-link-authored-skills.sh` only creates Codex links using the same helper as `just`.
 - **npx replay** → the one thing chezmoi cannot do. Script:
   `src/personal_os_setup/config/chezmoi/dot_claude/run_after_replay-third-party-skills.sh`
   (plain shell, no template vars). It replays every entry of `third-party-skills.lock.json` with
   `npx -y skills add <source> -s <name> -a claude-code -a codex -g -y` (ONE call per skill naming every selected agent — that is what makes npx link the Claude entry to the canonical copy; a single-agent call writes a copy and replaces a link), only for entries that are missing, broken, unlinked or stale.
-- **make** → `just skills-thirdparty-repo-to-live` installs for both agents. `AGENT=codex` selects only
+- **just** → `just skills-thirdparty-repo-to-live` installs for both agents. `AGENT=codex` selects only
   Codex; `AGENTS="claude-code codex"` selects both explicitly. It sets `STRICT=1` (`FORCE=1` reinstalls
   everything and skips the edit gate) and fails if Python 3 or npx is missing. Optional chezmoi replay logs `SKIPPED` and writes no success stamp.
 - **Verification** → `just skills-status` checks lock identities and each agent's manifest, and reports `DIFFERS` for installed files

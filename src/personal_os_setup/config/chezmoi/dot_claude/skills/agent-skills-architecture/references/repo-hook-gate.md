@@ -5,10 +5,10 @@ seen. Expect failures on the first pass and fix them before committing.
 
 ## Running the hooks
 
-- Run the repo's gate on the staged files: `pre-commit run --files <files>` or the repo's own make target.
+- Run the repo's gate on the staged files: `pre-commit run --files <files>` or the repo's own just recipe.
 - `pre-commit` may not be on PATH in the agent container: `uv run --no-project --with pre-commit pre-commit run
   --files <files>` works without a project; bare `uvx` may be absent.
-- A plain `pre-commit` is installed per repo as `.venv/bin/pre-commit` (POS: `make install-dev`; run it with `--files` from the worktree whose config you want — the CLI resolves `.pre-commit-config.yaml` from the CWD).
+- A plain `pre-commit` is installed per repo as `.venv/bin/pre-commit` (POS: `just install-dev`; run it with `--files` from the worktree whose config you want — the CLI resolves `.pre-commit-config.yaml` from the CWD).
 - Auto-fixers (ruff format, end-of-file, trailing whitespace) rewrite files and make the pass fail by design:
   `git add` again and re-run until a pass is green, then commit.
 - Commit hooks also validate the message (conventional commits) — keep the subject conventional or the commit is

@@ -7,7 +7,7 @@ side is where the lost knowledge is, and a rewrite can only be called lossless a
    `git log --oneline HEAD..origin/<branch>`, `git log --diff-filter=D --name-only <range>`,
    `git show HEAD~N:<path>`. Read the removed files before judging anything gone.
 2. **Cross-reference sweep, by NAME, over every surface:** other skills' bodies, frontmatter `related_skills`,
-   the repo `AGENTS.md` index rows, README/nav lists, and `make help`-style blocks that grep a file by name. The
+   the repo `AGENTS.md` index rows, README/nav lists, and `just --list`-style blocks that grep a file by name. The
    name of each deleted or renamed skill is the highest-yield grep in the whole pass.
 3. **Structural checks:** frontmatter `name` equals the directory name; every skill dir holds a SKILL.md; the
    `.agents/skills` symlinks resolve (`find .agents/skills -type l ! -exec test -e {} \; -print`); every
@@ -29,7 +29,7 @@ judge what survives, never what was lost. Two tool behaviours to design around:
 - **A goal or context containing angle-bracket placeholders is refused outright** ("unexpanded template marker"):
   write literal absolute paths and real values, never `<path>`/`<operation name>`-style hints.
 - **Fan out one child per FILE, never per step**, and give every child the SAME machine-checkable invariant
-  (e.g. "the count of moved commands must be identical before and after"). Children must not run `git`, `make`, or
+  (e.g. "the count of moved commands must be identical before and after"). Children must not run `git`, `just`, or
   any deploy; the parent re-runs the invariant itself, and any deploy waits until every child has reported — a child
   still writing while the deploy runs publishes a half-edited skill. Judge the invariant on counts the child
   controls, and settle a flagged loss by READING the file, never by grepping its prose: a rewrite rewords the

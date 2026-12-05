@@ -57,7 +57,7 @@ sync). Meaning of each value: `references/zones-and-provenance.md`.
 
 ## Deploying the shared dir (chezmoi / container)
 
-Deploy mechanics — the chezmoi `--source` = repo-root and run-from-HOME rules, `make skills-personal-repo-to-live` and its
+Deploy mechanics — the chezmoi `--source` = repo-root and run-from-HOME rules, `just skills-personal-repo-to-live` and its
 `FORCE=1` escape hatch, and the Deploying-from-a-container variant — live in the `skill-deployment` skill;
 don't restate them here. The container-specific debugging trail (a nested `.chezmoiroot` breaking the TUI's
 `--source`) and the file-level `--source-path` fallback are in `skill-deployment`.
@@ -65,11 +65,11 @@ don't restate them here. The container-specific debugging trail (a nested `.chez
 ## Reconciling the two trees — the deploy gate
 
 `MISSING` = the deploy has not landed, never "redundant"; `DIFFERS` → check per FILE which side is newer; re-run
-`make skills-status` after the deploy. Decision tree and per-file checks: `skill-deployment` → `references/deploy-drift-and-reconciliation.md`.
+`just skills-status` after the deploy. Decision tree and per-file checks: `skill-deployment` → `references/deploy-drift-and-reconciliation.md`.
 
 ## Repo-local skills + AGENTS.md ↔ CLAUDE.md
 
-Layout (`.claude/skills` canonical, `.agents/skills` git symlinks, `make skills-link` / `skills-check`), keeping runbooks out of `docs/`, AGENTS.md/CLAUDE.md split, tier choice: `references/repo-local-skills-and-agents-md.md`. Rules not to miss: never edit through a symlink; a repo-bound runbook is a skill, not a `docs/` page (docs are published publicly).
+Layout (`.claude/skills` canonical, `.agents/skills` git symlinks, `just skills-link` / `skills-check`), keeping runbooks out of `docs/`, AGENTS.md/CLAUDE.md split, tier choice: `references/repo-local-skills-and-agents-md.md`. Rules not to miss: never edit through a symlink; a repo-bound runbook is a skill, not a `docs/` page (docs are published publicly).
 
 ## What actually loads
 

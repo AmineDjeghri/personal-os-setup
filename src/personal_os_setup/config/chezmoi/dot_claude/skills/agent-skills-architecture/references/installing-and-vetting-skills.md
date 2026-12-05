@@ -130,10 +130,10 @@ npx skills add <owner>/<repo> -a claude-code -a codex -g -y                     
   name in `~/.hermes/skills` AND under `~/.claude/skills` → two roots, one name, and Hermes refuses
   that name (`Ambiguous skill name … across your local skills dir and external_dirs`).
 - **Lands as one canonical copy plus a symlink** (Linux/macOS) — only when ONE call names both agents (`-a claude-code -a codex`); a call naming one agent writes a copy and replaces an existing link: `~/.agents/skills/<name>` is real, `~/.claude/skills/<name>` links to it; check the filesystem, not the CLI's success message. Flat placement, so the entry shows a blank category in `hermes skills list`.
-- **The lock is OUTSIDE any repo:** `$XDG_STATE_HOME/skills/.skill-lock.json` (older CLIs: `~/.agents/.skill-lock.json`; the Makefile checks both) (v3: `source`, `sourceType`,
+- **The lock is OUTSIDE any repo:** `$XDG_STATE_HOME/skills/.skill-lock.json` (older CLIs: `~/.agents/.skill-lock.json`; the justfile checks both) (v3: `source`, `sourceType`,
   `sourceUrl`, `skillPath`, `skillFolderHash`). Portability = commit a COPY plus a replay command;
-  the live lock is never the record we ship. Replay/drift: `make skills-thirdparty-repo-to-live` / `make skills-status` in
-  `makefiles/skills.mk`.
+  the live lock is never the record we ship. Replay/drift: `just skills-thirdparty-repo-to-live` / `just skills-status` in
+  the `justfile`.
 - **Updating:** `npx skills update` is broken (vercel-labs/skills#484 — reports "up to date" while
   upstream moved). Re-add is the update path: `-s <name> -y` refetches and bumps the hash; diff the
   lock to see what moved. Renovate has no skills.sh manager yet (discussion #41841), so automation =

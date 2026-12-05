@@ -17,12 +17,12 @@
   skill reached through a `.agents/skills` symlink, so an empty result is not "the skill vanished").
 - **Copied scripts and templates must pass the target repo's hooks before the commit** — a verbatim copy routinely
   fails lint/format/YAML hooks (`references/repo-hook-gate.md`), and the staged copy is a SNAPSHOT, and live moves while you port: an edit after staging is not in the port,
-  so re-copy if the live file moved on and re-run `make skills-status` immediately before committing.
+  so re-copy if the live file moved on and re-run `just skills-status` immediately before committing.
 - **Check BOTH path bases before calling a supporting-file reference broken.** `references/…`/`scripts/…` written
   with a slash are skill-relative; a bare `scripts/<name>.py` in prose is usually the REPO root's own directory —
   test `<skill-dir>/<rel>` and `<repo-root>/<rel>` before calling one broken.
 - The webui container has NO Node.js by design — `npx skills` and node CLIs do not exist there (the AGENT container
-  does). Deploy authored skills via chezmoi/`make skills-personal-repo-to-live` or install plugin packs with `claude plugin`; do not install Node for this.
+  does). Deploy authored skills via chezmoi/`just skills-personal-repo-to-live` or install plugin packs with `claude plugin`; do not install Node for this.
 - Do not adopt a skill manager that keeps its own library or sync (a second source of truth parallel to the repo → `.claude/skills` flow).
 - **A lesson such a pass produces for a deployed skill is SOURCE work.** Repo-deployed names carry `created_by:
   agent`, so its write to the live copy goes through — and then the next deploy either ABORTS on the fresh
