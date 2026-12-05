@@ -32,4 +32,7 @@
   code actually has. A claim can be directionally right and still wrong in scope — a refusal list that omits
   `external_dirs` and an actor gate both send the next session to the wrong place. Report anything you could not
   verify as unverified instead of merging it on tone.
+- **A `DIFFERS` whose only detail is `Only in <live path>: __pycache__` is benign** (a skill script was run from the live tree and left bytecode; the report then even says "live is NEWER"). Ignore it; it never means unported content. Read the per-file lines before reacting.
+- **Deploying a branch before it is merged: use a clean detached worktree, never an existing one.** `git worktree add --detach <scratch>/pos-deploy origin/<branch>` then run `make skills-personal-repo-to-live` from there (the make target copies from its own checkout). A branch can be checked out in one worktree only, and another session's worktree for it may hold uncommitted edits that a deploy would ship. Remove the worktree afterwards; after the merge, redeploy from `main` so the live copy matches git.
+- Port a live-only paragraph into the worktree source BEFORE `FORCE=1`, keep the diff as a patch file, and land it in the repo by its own branch + PR — otherwise the next deploy removes it.
 - Re-run `skills-status` after the deploy — a clean report is the proof, not the deploy's own output.

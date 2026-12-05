@@ -28,6 +28,8 @@ the design branch by branch until nothing is left open.
 - Never fold `git commit`/`git push` into a compound command — the gate becomes the scanner, not the user. Ask
   in chat, wait for the yes, run the git action as its own command.
 - Never bypass a tool's own confirmation dialog.
+- Ask for the git actions in ONE message that names each action and the exact commit message / PR title and base; a reply that names those actions is the approval for exactly them. A prompt that times out means stop, not proceed.
+- When a built-in approval gate times out on a command (heredocs, `python -c`, `rm`), do not rephrase the same outcome: write a script file and run it, or choose a non-destructive equivalent (overwrite instead of delete), and say so in the report.
 
 ## 3. Work in reviewable steps
 
@@ -35,6 +37,10 @@ the design branch by branch until nothing is left open.
 - Run the repo's own gates before proposing a PR: its `make test` / `make pre-commit` (or the documented
   CI-equivalent) — a local pass is the only signal before CI.
 - Review your own diff against the base branch before pushing.
+- If the repo has an auto-commit/sync cron on its checkout, do branch work in a `git worktree` next to it (`git worktree add -b <branch> ../<repo>-<topic> origin/main`): a branch switch in the synced checkout gets swept up or blocks the sync.
+- Splitting a big file into modules: do it mechanically (script slices by AST node ranges, auto-generates imports, `ruff --select F` finds the leftovers) and prove equivalence with golden output, old entry point vs new on the same input, before adding behaviour.
+- Run the formatter only on files you own: a repo-wide `ruff format` reflows untouched scripts and buries the real diff; revert those files and reapply the intended edit.
+- A tool that guards overwrites ("read the whole file first") is satisfied by reading every page, or avoided by `patch` for small edits; do not work around it by deleting the file.
 - Never commit secrets; follow the repo's convention for suppression (inline allowlist comments, never
   whole-file excludes).
 
@@ -43,6 +49,8 @@ the design branch by branch until nothing is left open.
 - Branch from the repo's base branch (`main` unless the repo says otherwise); conventional commit and PR
   title — most repos squash-merge, so the PR title becomes the released commit message.
 - Verify the real artifact, not the summary: the diff, the CI run status, the PR state.
+- Triage a red CI run from its log, not the summary: `gh run view <run-id> --log-failed`, grep `FAILED|Error|Traceback`. An aggregate job ("required validation") fails only because another job did — fix the first red job. A failure on an OS you cannot run (Windows from Linux) gets a root cause read from the log, a fix reasoned from it, and a PR note that CI is the proof.
+- Tests that run a CLI via `subprocess.run(text=True)` need `encoding="utf-8"` when it prints non-ASCII: the Windows default is cp1252, the reader thread dies and `stdout` is `None`, which surfaces as a misleading `TypeError`.
 
 ## 5. Repo conventions and the pre-push checklist
 
@@ -73,6 +81,7 @@ Never assume a repo follows another repo's flow. Before committing/pushing/openi
 2. Read its project skills: `.claude/skills/` (e.g. ship-feature, run-tests) and `.agents/skills/`
 3. If conventions files are **missing** → flag it and offer to create them; do NOT silently apply defaults from memory
 4. Fallbacks when docs are silent: branch from the default branch; conventional PR title; check whether CI is path-scoped (some repos only test a subdirectory)
+5. A PR template or doc can name a base branch that is not on the remote (e.g. `dev`): check `git ls-remote --heads origin <name>`, target the default branch, and say so on that checklist line instead of ticking it as written.
 
 ### Global rules (all repos)
 

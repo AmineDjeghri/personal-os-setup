@@ -39,15 +39,19 @@ The protection mechanism is the curator CLI, per machine, after the deploy:
 
 ```bash
 hermes curator status                  # what it manages + activity per skill
-hermes curator pin <skill>             # hands off: never rewritten, pruned or archived (unpin to release)
+hermes curator pin <skill>             # never archived/pruned, refused by the background-review pass, not deletable by skill_manage (unpin to release)
+hermes curator lock <skill>            # the agent may not change it at all; still readable and loadable (unlock to release)
 hermes curator usage                   # activity telemetry for ALL skills, with provenance
 hermes curator {run,pause,resume,list-unmanaged,adopt,restore,ledger,backup,rollback}
 ```
 - Bundled and hub-installed skills are **never touched** by the Curator — it only reviews agent-created ones, which is
 exactly the promoted set, so pin every promoted name.
-- A pin blocks CONTENT edits, not just lifecycle transitions: the Curator skips pinned names, and the autonomous
-  background-review pass treats them as protected ("only the user, in a foreground session, can change a pinned
-  skill"). Unpinned, a promoted skill gets rewritten in place and the next deploy silently wins the round.
+- A pin is NOT a lock. It stops lifecycle transitions (archive/prune), `skill_manage` delete, and the autonomous
+  background-review pass; foreground `skill_manage` edits and patches still go through (documented, and tested on
+  `youtube-download-automation`: pinned, patch succeeded). `hermes curator lock` is the flag that stops the agent
+  changing a skill at all (`.usage.json` `locked`); neither flag guards the user's own editor. Unpinned, a promoted
+  skill gets rewritten in place by the background pass and the next deploy silently wins the round, so pin every
+  promoted name; lock only what must not change even in a foreground session.
 - Promoted names need no defence against `hermes update`: the bundled sync only touches names in `.bundled_manifest`,
   and when a bundled name collides with an existing local skill it keeps YOUR copy and warns — swapping in the
   bundled version takes a deliberate `hermes skills reset <name>`.
