@@ -23,15 +23,29 @@ button{font:inherit}
 /* layout */
 #app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
 #side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:18px 16px 40px}
-#main{min-width:0}
+#main{min-width:0;display:flex;flex-direction:column;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:12px 32px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #topbar .grow{flex:1}
+/* Same rule as the deck's language picker (html-output deck theme), on the course theme variables. */
+.lang-switch{appearance:none;-webkit-appearance:none;width:56px;height:42px;text-align:center;text-align-last:center;font:24px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0!important;cursor:pointer}
+.lang-switch:hover{background:var(--blue-soft)}
+.lang-switch:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* Deck-style chapter strip (tracks) and footer (progress track, current track, module counter). */
+.chapters{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.chapters a{padding:7px 13px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.chapters a:hover,.chapters a[aria-current]{background:var(--blue-soft);color:var(--blue)}
+#foot{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 32px 12px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);color:var(--muted);font-size:14px}
+#foot .track{position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}
+#foot .track b{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+#foot .chapter{flex:1;text-align:center;font-weight:600;letter-spacing:.3px}
+#foot .page{font-weight:700;font-size:17px;color:var(--blue);min-width:70px;text-align:right}
+#foot .page span{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
 .pbar{height:8px;width:180px;background:var(--line);border-radius:6px;overflow:hidden}
 .pbar>i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
 .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 11px;cursor:pointer}
 .iconbtn:hover{border-color:var(--blue)}
 #menu{display:none}
-#content{max-width:980px;margin:0 auto;padding:34px 32px 90px}
+#content{flex:1;width:100%;max-width:980px;margin:0 auto;padding:34px 32px 60px}
 
 /* sidebar */
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.4px;margin-bottom:14px;cursor:pointer}
@@ -158,10 +172,10 @@ select,input[type=text]{padding:7px 10px;border:1px solid var(--line);border-rad
   #side.open{left:0}
   #menu{display:inline-block}
   .g2,.g3,.cols2{grid-template-columns:1fr}
-  #content{padding:22px 18px 80px}#topbar{padding:10px 14px}.pbar{width:90px}
+  #content{padding:22px 18px 60px}#topbar{padding:10px 14px}#foot{padding:13px 14px 10px;gap:12px}#foot .chapter{display:none}#foot .page{margin-left:auto}
   h1{font-size:30px}.hero h1{font-size:34px}
 }
-@media print{#side,#topbar,.pager,.acts,.copy{display:none}#app{display:block}.why{display:block}body{background:#fff}}
+@media print{#side,#topbar,#foot,.pager,.acts,.copy{display:none}#app{display:block}.why{display:block}body{background:#fff}}
 .lab{overflow:auto}
 
 .flash:focus-visible,.opt:focus-within,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}

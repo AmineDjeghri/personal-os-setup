@@ -21,7 +21,10 @@ h1{font-size:58px;line-height:1.08;letter-spacing:-2px;margin:0 0 22px;font-weig
 h2{font-size:30px;line-height:1.2;margin:0 0 14px;letter-spacing:-.5px}
 p{margin:0;font-size:25px;line-height:1.5}
 .subtitle{font-size:25px;color:var(--muted);margin:0 0 24px;max-width:1400px}
-footer{position:absolute;bottom:30px;left:80px;right:80px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:17px;color:var(--muted);font-size:17px}
+footer{position:absolute;bottom:30px;left:80px;right:80px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:17px;color:var(--muted);font-size:17px}
+footer .track{position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px;background:var(--line)}
+footer .track b{display:block;height:100%;border-radius:2px;background:var(--blue)}
+footer .chapter{flex:1;text-align:center;font-weight:600;letter-spacing:.3px}
 footer .page{font-weight:700;font-size:21px;color:var(--blue)}
 footer .page span{font-weight:400;color:var(--muted);font-size:17px;margin-left:7px}
 .icon{width:44px;height:44px;object-fit:contain;flex-shrink:0}
@@ -50,6 +53,8 @@ footer .page span{font-weight:400;color:var(--muted);font-size:17px;margin-left:
 .cover h1{font-size:98px;line-height:1.02;letter-spacing:-4px;margin-top:25px}
 .cover .lead{font-size:30px;line-height:1.45;color:#d4dafa;margin-top:33px}
 .cover footer,.cover footer .page,.cover footer .page span{color:#b7c1f4;border-color:#ffffff29}
+.cover footer .track{background:#ffffff29}
+.cover footer .track b{background:#fff}
 .cover .brand:after{background:#ffffff3a}
 .cover-track{position:absolute;right:0;top:90px;display:flex;align-items:center;gap:26px}
 .cover-track>div{display:flex;flex-direction:column;align-items:center;gap:20px;font-size:23px}
@@ -185,3 +190,16 @@ section.slide:last-child{page-break-after:auto;break-after:auto}
   #toolbar .nav>*{flex-shrink:0}
   #toolbar .nav::-webkit-scrollbar{display:none}
 }
+.topright{position:absolute;top:30px;right:80px;display:flex;align-items:center;gap:14px}
+.chapters{display:flex;gap:4px}
+.chapters a{padding:7px 13px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:17px;font-weight:600}
+.chapters a:hover{background:#e9ecf8;color:var(--blue)}
+.chapters a[aria-current]{background:#e4e9fb;color:var(--blue)}
+.lang-switch{appearance:none;-webkit-appearance:none;width:56px;height:42px;text-align:center;text-align-last:center;font:24px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0;cursor:pointer}
+.lang-switch:hover{background:#eceefa}
+.lang-switch:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cover .chapters a{color:#cfd8ff}
+.cover .chapters a:hover,.cover .chapters a[aria-current]{background:#ffffff26;color:#fff}
+#overview h3{grid-column:1/-1;margin:14px 0 -6px;font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue)}
+#overview h3:first-child{margin-top:0}
+@media print{.lang-switch{display:none!important}}

@@ -14,7 +14,8 @@ python3 scripts/deck.py new /path/to/new-deck --title "Presentation title"
 ```
 
 The destination must not exist. The default team label is **Presentation**.
-Optional `--team`, `--footer` and `--logo` flags customize branding. The output is portable: HTML, CSS, JavaScript and local assets,
+Optional `--team`, `--footer`, `--logo` and `--lang` flags customize branding and the language
+the slides are written in (default `en`). The output is portable: HTML, CSS, JavaScript and local assets,
 with no build step or CDN. Copy the complete output directory when sharing.
 
 Edit the new deck's slide sections and `deck.css`. Choose examples from the
@@ -28,10 +29,41 @@ transitions. Show the overall flow and highlight the segment being discussed,
 with the other stages de-emphasized. Add these only when they help orientation,
 and respect requested positions. See [section dividers](deck-layouts.md#section-dividers).
 
-Set shared branding once on `#deck`: `data-team`, `data-logo`, `data-logo-alt`,
+Set shared branding once on `#deck`: `data-lang`, `data-team`, `data-logo`, `data-logo-alt`,
 `data-footer`, and `data-min-scale`. The player creates logos, footers, accessible
 slide labels, overview entries and page totals. Do not repeat those in each slide.
 Give slides unique stable ids so shared links keep working after reordering.
+
+## Language: one at the start, more later
+
+Ask the user which language the deck is written in and pass it as `--lang` (`en`, `fr`, ...). Write
+every slide in that one language only. The player chrome (Overview, Notes, shortcuts) follows the
+language, with built-in `en` and `fr` strings; other codes fall back to English.
+
+To add a language later, only when asked:
+
+```bash
+python3 scripts/deck.py translate /path/to/deck --to es
+```
+
+This puts a stable `data-i18n="<slide-id>.<n>"` key on every text element of the slides (existing
+keys are kept, so run it again after edits), writes `i18n/es.js` and loads it from `index.html`.
+Fill each `null` in `"strings"` with the translation (HTML such as `<br>` and `<b>` is allowed;
+`"_source"` shows the text to translate); keep names, commands and numbers as they are. Keys that
+stay `null` show the source text. Re-running `translate --to es` keeps finished translations, adds
+new keys and reports source text that changed since it was translated. Code in `<pre>` is never
+keyed. `deck.py check` fails on missing keys and warns on untranslated or stale ones.
+
+A flag picker appears in each slide header once a second language exists, and the choice is
+remembered. After translating, render and look at each language: text length changes the fit.
+
+## Chapters
+
+Add `data-group="Chapter name"` on the slide sections to get a chapter strip in the header (the
+active chapter highlighted, click to jump), the chapter name in the footer and a chapter-grouped
+overview. Use it for decks of roughly 8+ slides with 2 or more chapters; the strip appears only with
+2 or more distinct groups. Group names are translated through `_group:<name>` keys. The footer also
+shows a progress track filled to the current slide.
 
 ## Shared code and assets
 

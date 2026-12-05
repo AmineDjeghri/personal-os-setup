@@ -23,13 +23,14 @@ Content is plain JS files, one per module, so adding a module = adding a file.
 
 ## Workflow
 1. **Scope (ask only what is missing):** topic, audience and assumed background, source material (repo,
-   docs, URLs; otherwise write from knowledge and say so), target length. Default: 6-12 modules, 8-14 min each.
+   docs, URLs; otherwise write from knowledge and say so), target length, and **the language** (one only:
+   write the whole course in it; more languages come later, step 10). Default: 6-12 modules, 8-14 min each.
 2. **Study the source first**, read-only, and keep a list of file/section references: every quiz question gets a `ref`.
    Never invent behaviour; if the source does not say it, mark it "not verified" in the lesson.
 3. **Plan the path** as tracks (foundations → mechanism → the hard part → compare/apply → capstone). Show the
    user the module list with one line each and get a go before writing 100+ KB of content. See
    [course design](references/course-design.md).
-4. **Scaffold:** `python3 scripts/course.py new <dir> --title "…"` (destination must not exist; add `--example` to
+4. **Scaffold:** `python3 scripts/course.py new <dir> --title "…" --lang <code>` (destination must not exist; add `--example` to
    start from the finished 3-module worked example, handy to copy patterns from). Edit the `SITE.config` block in
    `index.html`, replace the sample modules, list each module in `index.html`.
 5. **Write modules** following [course design](references/course-design.md); engine, helpers and the
@@ -49,6 +50,14 @@ Content is plain JS files, one per module, so adding a module = adding a file.
    module (objectives, cards, tables, message flows, quiz recap, key terms; answers in the notes). Review every
    slide: it is a first draft, split what the player flags as crowded.
 9. Hand over the path to `index.html` and how to run it. Do not publish, commit or deploy unless asked.
+10. **More languages, only when asked:** `python3 scripts/course.py translate <dir> --to fr` writes one sibling file per
+    content file (`content/m01-x.fr.js`, plus `content/_site.fr.js` for the course title, intro and track names) and lists
+    each in `index.html`. Every string starts as `null`, with `_source` beside it. Fill the `null`s, keeping tags,
+    entities, code and `ref` paths; options keep their order (answers are positions). Re-run it after editing the
+    source: finished translations stay, new keys appear, changed source text is reported. A flag picker appears in the
+    top bar once a second language exists. Interactive labs and the diagrams drawn by `after()` stay in the source
+    language: say so. `check` warns on missing, untranslated and stale strings.
+    `course.py deck <dir> <module> <deck-dir> --lang fr` builds the slides in that language (labels and translated text).
 
 ## Diagrams: use `html-output`
 Pick by what the diagram is, and read that skill's page first (`html-output/references/diagram.md`, `design-rules.md`):

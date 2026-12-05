@@ -22,6 +22,8 @@ build step, Python standard library only (plus Node for the optional deck render
 | slides to present in a browser | deck | [references/deck.md](references/deck.md), then [layouts](references/deck-layouts.md) | `scripts/deck.py`, `scripts/render.mjs` |
 
 A deck slide that needs a schema uses the diagram design rules and `scripts/diagram.py icons`.
+A deck is written in one language chosen up front (`deck.py new --lang`); offer more later with
+`deck.py translate`, see the deck page.
 Resolve every path relative to this skill directory.
 
 ## Browser (shared)

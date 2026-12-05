@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Scaffold, lint, screenshot and turn into slides an offline interactive course.
 
-    course.py new   <dir> --title "Title" [--short T] [--slug my-course] [--example]
+    course.py new   <dir> --title "Title" [--short T] [--slug my-course] [--example] [--lang en]
+    course.py translate <dir> --to fr
     course.py check <dir> [--strict]
     course.py shots <dir> [--out DIR] [--browser PATH] [--width 1300] [--still 0.5]
-    course.py deck  <dir> <module-id> <deck-dir> [--team NAME]
+    course.py deck  <dir> <module-id> <deck-dir> [--team NAME] [--lang fr]
     course.py serve <dir> [--port 8000]
 
 Python standard library only. `check`, `shots` and `deck` read the real content through
@@ -30,6 +31,8 @@ SKILL = HERE.parent
 TEMPLATE = SKILL / "assets" / "course-template"
 EXAMPLE = SKILL / "assets" / "example-content"
 HTML_OUTPUT = SKILL.parent / "html-output" / "scripts"
+LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
+CONFIG_TEXT = ("title", "short", "eyebrow", "heroTitle", "intro", "background", "fastTrack", "mastered")
 
 
 # ---------------------------------------------------------------- shared helpers
@@ -67,6 +70,11 @@ def new(args: argparse.Namespace) -> int:
     text = text.replace("heroTitle: 'Understand<br>the topic'", f"heroTitle: {html.escape(args.title)!r}")
     text = text.replace("title: 'Course title', short: 'C', storageKey: 'my-course-v1'",
                         f"title: {args.title!r}, short: {short!r}, storageKey: '{slug}-v1'")
+    if not LANGUAGE_CODE.match(args.lang):
+        print("error: --lang must be a language code such as en, fr or pt-BR", file=sys.stderr)
+        return 1
+    text = text.replace('<html lang="en">', f'<html lang="{args.lang}">', 1)
+    text = text.replace("lang: 'en',", f"lang: '{args.lang}',", 1)
     index.write_text(text, encoding="utf-8")
     print(f"created {dest}; edit the config in index.html, replace the sample modules, then: course.py check {dest}")
     return 0
@@ -81,6 +89,8 @@ def _regex_check(root: Path, html_text: str, fails: list[str]) -> int:
     """Weak fallback when Node is missing: the quiz objects must sit one per line."""
     n_q = 0
     for f in sorted((root / "content").glob("m*.js")):
+        if TRANSLATION_FILE.match(f.name):
+            continue
         src = f.read_text(encoding="utf-8")
         if f"content/{f.name}" not in html_text:
             fails.append(f"{f.name} is not listed in index.html")
@@ -132,7 +142,7 @@ def check(args: argparse.Namespace) -> int:
     if data is None:
         n_q = _regex_check(root, html_text, fails)
         warns.append("Node not found (or syntax errors above): only the basic lint ran, quality rules skipped")
-        n_mod = len(list((root / "content").glob("m*.js")))
+        n_mod = len([f for f in (root / "content").glob("m*.js") if not TRANSLATION_FILE.match(f.name)])
     else:
         fails += data["errors"]
         mods = data["modules"]
@@ -198,12 +208,177 @@ def check(args: argparse.Namespace) -> int:
                 warns.append(f"{mid}: defines no glossary term (SITE.term)")
         if sum(len(m["quiz"]) for m in mods) < 8 and mods:
             warns.append("fewer than 8 quiz questions in total: the final exam will be trivial")
+    if data is not None:
+        _check_languages(root, data, fails, warns)
     for p in fails:
         print("FAIL", p)
     for p in warns:
         print("WARN", p)
     print(f"{n_mod} module(s), {n_q} quiz question(s), {len(fails)} failure(s), {len(warns)} warning(s)")
     return 1 if fails or (args.strict and warns) else 0
+
+
+# ---------------------------------------------------------------- languages
+SITE_FILE = "_site"  # owner of the strings that belong to no content file: config and track names
+TRANSLATION_FILE = re.compile(r"^(?P<stem>.+)\.(?P<code>[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?)\.js$")
+
+
+def stem_of(file: str | None) -> str:
+    """content/m01-x.js -> m01-x (the name a sibling translation file is built from)."""
+    return Path(file).stem if file else SITE_FILE
+
+
+def collect(data: dict) -> list[tuple[str, str, str]]:
+    """Every translatable string as (key, text, owner stem), under the keys engine.js `localize()` reads."""
+    out: list[tuple[str, str, str]] = []
+
+    def put(key: str, value, owner: str) -> None:
+        if isinstance(value, str) and value.strip():
+            out.append((key, value, owner))
+
+    for name in CONFIG_TEXT:
+        put(f"config.{name}", data["config"].get(name), SITE_FILE)
+    owner_of = {m["id"]: stem_of(m.get("file")) for m in data["modules"]}
+    for m in data["modules"]:
+        i, own = m["id"], owner_of[m["id"]]
+        put(f"track:{m['track']}", m["track"], SITE_FILE)
+        for field in ("title", "short", "summary"):
+            put(f"{i}.{field}", m.get(field), own)
+        for n, text in enumerate(m["objectives"]):
+            put(f"{i}.obj.{n}", text, own)
+        for sec in m["sections"]:
+            put(f"{i}.s.{sec['id']}.title", sec["title"], own)
+            put(f"{i}.s.{sec['id']}.html", sec["html"], own)
+            put(f"{i}.s.{sec['id']}.search", sec["search"], own)
+        for n, q in enumerate(m["quiz"]):
+            put(f"{i}.q.{n}.q", q["q"], own)
+            for k, option in enumerate(q["options"]):
+                put(f"{i}.q.{n}.o.{k}", option, own)
+            put(f"{i}.q.{n}.why", q.get("why"), own)
+        for n, (front, back) in enumerate(m["flash"]):
+            put(f"{i}.f.{n}.0", front, own)
+            put(f"{i}.f.{n}.1", back, own)
+    for pg in data["pages"]:
+        for field in ("title", "short", "summary"):
+            put(f"page:{pg['id']}.{field}", pg.get(field), stem_of(pg.get("file")))
+    for term in data["terms"]:
+        own = stem_of(term.get("file")) if term.get("file") else owner_of.get(term["mod"], SITE_FILE)
+        put(f"term:{term['term']}", term["term"], own)
+        put(f"term:{term['term']}.def", term["def"], own)
+    return out
+
+
+def source_strings(data: dict) -> dict[str, str]:
+    return {key: text for key, text, _ in collect(data)}
+
+
+def localize_data(data: dict, code: str) -> dict:
+    """Apply a language's strings to the inspected modules and terms (mirrors engine.js `localize()`)."""
+    strings = (data["i18n"].get(code) or {}).get("strings", {})
+
+    def g(key: str, value):
+        return strings.get(key) or value
+
+    out = json.loads(json.dumps(data))
+    for m in out["modules"]:
+        i = m["id"]
+        m["track"] = g(f"track:{m['track']}", m["track"])
+        for field in ("title", "short", "summary"):
+            m[field] = g(f"{i}.{field}", m.get(field))
+        m["objectives"] = [g(f"{i}.obj.{n}", o) for n, o in enumerate(m["objectives"])]
+        for sec in m["sections"]:
+            sec["title"] = g(f"{i}.s.{sec['id']}.title", sec["title"])
+            if sec["html"] is not None:
+                sec["html"] = g(f"{i}.s.{sec['id']}.html", sec["html"])
+            sec["search"] = g(f"{i}.s.{sec['id']}.search", sec["search"])
+        for n, q in enumerate(m["quiz"]):
+            q["q"] = g(f"{i}.q.{n}.q", q["q"])
+            q["options"] = [g(f"{i}.q.{n}.o.{k}", o) for k, o in enumerate(q["options"])]
+            q["why"] = g(f"{i}.q.{n}.why", q.get("why"))
+    for term in out["terms"]:
+        key = f"term:{term['term']}"
+        term["def"] = g(key + ".def", term["def"])
+        term["term"] = g(key, term["term"])
+    return out
+
+
+def _check_languages(root: Path, data: dict, fails: list[str], warns: list[str]) -> None:
+    """Translation files: registered, complete, filled in and not outdated."""
+    content = root / "content"
+    codes = set(data["i18n"])
+    for f in sorted(content.glob("*.js")) if content.is_dir() else []:
+        found = TRANSLATION_FILE.match(f.name)
+        if found and found["code"] not in codes:
+            fails.append(f"{f.name} does not call SITE.translate({found['code']!r}, ...)")
+    if not codes:
+        return
+    source = source_strings(data)
+    for code in sorted(codes):
+        entry = data["i18n"][code]
+        strings, was = entry.get("strings", {}), entry.get("_source", {})
+        missing = sorted(set(source) - set(strings))
+        if missing:
+            warns.append(f"{code}: {len(missing)} keys missing, run course.py translate {root} --to {code} ({', '.join(missing[:3])})")
+        empty = [k for k in source if k in strings and strings[k] is None]
+        if empty:
+            warns.append(f"{code}: {len(empty)} of {len(source)} strings untranslated (they show the source language)")
+        stale = [k for k in source if strings.get(k) is not None and was.get(k) not in (None, source[k])]
+        if stale:
+            warns.append(f"{code}: source changed since translation for {len(stale)} strings ({', '.join(stale[:3])}); re-translate and run translate")
+        unknown = sorted(set(strings) - set(source))
+        if unknown:
+            warns.append(f"{code}: {len(unknown)} keys match nothing in the course ({', '.join(unknown[:3])})")
+
+
+def translate(args: argparse.Namespace) -> int:
+    """Create or refresh content/<name>.<code>.js next to each content file; new keys are null, finished ones stay."""
+    root = Path(args.dir).resolve()
+    code = args.to
+    if not LANGUAGE_CODE.match(code):
+        print("error: --to must be a language code such as fr, es or pt-BR", file=sys.stderr)
+        return 1
+    data = inspect_course(root)
+    if data is None:
+        raise SystemExit("translate needs Node (to read the content)")
+    if data["errors"]:
+        raise SystemExit("fix content errors first (course.py check)")
+    if code == (data["config"].get("lang") or "en"):
+        raise SystemExit(f"{code} is the language the course is written in")
+    items = collect(data)
+    source = {key: text for key, text, _ in items}
+    old = data["i18n"].get(code, {})
+    old_strings, old_source = old.get("strings") or {}, old.get("_source") or {}
+    changed = [k for k in source if old_strings.get(k) is not None and old_source.get(k) not in (None, source[k])]
+    owners: dict[str, list[str]] = {}
+    for key, _, owner in items:
+        owners.setdefault(owner, []).append(key)
+    index = root / "index.html"
+    page = index.read_text(encoding="utf-8")
+    written = 0
+    for owner, keys in owners.items():
+        strings = {k: old_strings.get(k) for k in keys}
+        target = root / "content" / f"{owner}.{code}.js"
+        body = json.dumps({"strings": strings, "_source": {k: source[k] for k in keys}}, ensure_ascii=False, indent=1)
+        target.write_text(
+            f"// Translation ({code}) of {owner}. Fill each null in \"strings\" (HTML allowed, keep tags and entities);\n"
+            f"// \"_source\" shows the text to translate. A null falls back to the source language.\n"
+            f"// Keep code, identifiers and refs as they are. Answers are positions: never reorder options.\n"
+            f"SITE.translate({json.dumps(code)}, {body});\n", encoding="utf-8")
+        tag = f'<script src="content/{owner}.{code}.js"></script>'
+        if tag not in page:
+            own_tag = re.search(rf'<script src="content/{re.escape(owner)}\.js"></script>', page)
+            scripts = list(re.finditer(r'<script src="content/[^"]+"></script>', page))
+            if not scripts:
+                raise SystemExit("index.html lists no content script to place the language files after")
+            end = own_tag.end() if own_tag else scripts[-1].end()
+            page = page[:end] + "\n  " + tag + page[end:]
+        written += 1
+    index.write_text(page, encoding="utf-8")
+    todo = sum(1 for k in source if old_strings.get(k) is None)
+    print(f"wrote {written} file(s) content/*.{code}.js: {len(source)} strings, {todo} to translate, {len(changed)} changed at the source")
+    if changed:
+        print("changed at the source, review:", ", ".join(changed[:10]))
+    return 0
 
 
 # ---------------------------------------------------------------- shots
@@ -276,28 +451,45 @@ def _table(h: str) -> tuple[list[str], list[list[str]]] | None:
     return (heads, rows) if heads and rows else None
 
 
-def _slide(n: int, eyebrow: str, title: str, subtitle: str, content: str, notes: str, cover: bool = False) -> str:
+LABELS = {
+    "en": {
+        "notes": "Presenter notes", "module_note": "Course module", "module_note_tail": "Read the module for the full explanation and the labs.",
+        "min": "min", "after": "After this you can…", "lab": "Interactive lab", "lab_blurb": "An interactive lab: run it in the course page.",
+        "lab_open": "Open module {id} in the course to try it.", "cont": "cont.", "keep": "Keep in mind", "flow": "Flow",
+        "messages": "Message flow", "check": "Check yourself", "answers": "Answers", "terms": "Key terms", "module": "Module",
+    },
+    "fr": {
+        "notes": "Notes du présentateur", "module_note": "Module du cours", "module_note_tail": "Lisez le module pour l’explication complète et les labs.",
+        "min": "min", "after": "Après cela, vous saurez…", "lab": "Lab interactif", "lab_blurb": "Un lab interactif : à lancer dans la page du cours.",
+        "lab_open": "Ouvrez le module {id} dans le cours pour l’essayer.", "cont": "suite", "keep": "À retenir", "flow": "Flux",
+        "messages": "Échange de messages", "check": "Vérifiez-vous", "answers": "Réponses", "terms": "Termes clés", "module": "Module",
+    },
+}  # other languages fall back to English; add a dict here to cover one
+
+
+def _slide(n: int, eyebrow: str, title: str, subtitle: str, content: str, notes: str, cover: bool = False, notes_title: str = "Presenter notes") -> str:
     e = html.escape
     cls = "slide cover active" if cover else "slide"
     sub = f'<p class="subtitle">{e(subtitle)}</p>' if subtitle else ""
     return (f'<section class="{cls}" id="slide-{n}">\n  <main>\n    <p class="eyebrow">{e(eyebrow)}</p>\n    <h1>{e(title)}</h1>\n    {sub}\n'
-            f'    <div class="content">{content}</div>\n  </main>\n  <aside class="notes"><h3>Presenter notes</h3>{notes}</aside>\n</section>\n')
+            f'    <div class="content">{content}</div>\n  </main>\n  <aside class="notes"><h3>{e(notes_title)}</h3>{notes}</aside>\n</section>\n')
 
 
-def build_slides(m: dict, terms: list[dict], index: int) -> str:
+def build_slides(m: dict, terms: list[dict], index: int, lang: str = "en") -> str:
     """Turn one inspected module into deck slide sections (objectives, sections, flows, quiz, terms)."""
     e = html.escape
+    L = LABELS.get(lang.split("-")[0], LABELS["en"])
     slides: list[tuple] = []
-    note = f"<p>Course module: <code>#/m/{e(m['id'])}</code>. Read the module for the full explanation and the labs.</p>"
-    slides.append((m["title"], "", f'<p class="lead">{e(m["summary"] or "")}</p><p class="cover-meta">{e(m["track"])} · {m.get("minutes", 8)} min</p>', note, True))
+    note = f"<p>{e(L['module_note'])}: <code>#/m/{e(m['id'])}</code>. {e(L['module_note_tail'])}</p>"
+    slides.append((m["title"], "", f'<p class="lead">{e(m["summary"] or "")}</p><p class="cover-meta">{e(m["track"])} · {m.get("minutes", 8)} {e(L["min"])}</p>', note, True))
     obj = "".join(f"<li>{e(text_of(o))}</li>" for o in m["objectives"])
     if obj:
-        slides.append(("After this you can…", "", f'<ol class="steps">{obj}</ol>', note, False))
+        slides.append((L["after"], "", f'<ol class="steps">{obj}</ol>', note, False))
     for s in m["sections"]:
         h = s["html"]
         if h is None:
-            blurb = text_of(s.get("search") or "") or "An interactive lab: run it in the course page."
-            slides.append((s["title"], "Interactive lab", f'<p class="takeaway">{e(blurb)} Open module <code>{e(m["id"])}</code> in the course to try it.</p>', note, False))
+            blurb = text_of(s.get("search") or "") or L["lab_blurb"]
+            slides.append((s["title"], L["lab"], f'<p class="takeaway">{e(blurb)} {e(L["lab_open"].format(id=m["id"]))}</p>', note, False))
             continue
         cards, table = _cards(h), _table(h)
         callout = re.search(r'<div class="callout[^"]*"[^>]*>(.*?)(?:<pre|</div>)', h, re.S)
@@ -305,16 +497,16 @@ def build_slides(m: dict, terms: list[dict], index: int) -> str:
         if cards:
             for k in range(0, len(cards), 4):
                 art = "".join(f"<article><div><h2>{e(a)}</h2><p>{e(b)}</p></div></article>" for a, b in cards[k:k + 4])
-                slides.append((s["title"] + (" (cont.)" if k else ""), "", f'<div class="definitions">{art}</div>', note, False))
+                slides.append((s["title"] + (f" ({L['cont']})" if k else ""), "", f'<div class="definitions">{art}</div>', note, False))
         elif table:
             heads, rows = table
             per = 2 if len(heads) >= 4 else 4 if len(heads) == 3 else 5  # wide tables overflow a 16:9 slide quickly
             for k in range(0, len(rows), per):
                 body = "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows[k:k + per])
                 th = "".join(f"<th>{e(x)}</th>" for x in heads)
-                slides.append((s["title"] + (" (cont.)" if k else ""), "", f'<table class="comparison-table"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>', note, False))
+                slides.append((s["title"] + (f" ({L['cont']})" if k else ""), "", f'<table class="comparison-table"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>', note, False))
         if (cards or table) and tail:  # a callout next to cards or a table would not fit: give it its own slide
-            slides.append(("Keep in mind", s["title"], tail, note, False))
+            slides.append((L["keep"], s["title"], tail, note, False))
         if not (cards or table):
             steps = [text_of(x) for x in re.findall(r"<li[^>]*>(.*?)</li>", h, re.S)]
             paras = [text_of(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", h, re.S)][:2]
@@ -325,7 +517,7 @@ def build_slides(m: dict, terms: list[dict], index: int) -> str:
     for d in m["diagrams"]:
         if "flow" in d:
             nodes = "".join(f"<article class=\"node\"><strong>{e(n['t'])}</strong><span>{e(n.get('s', ''))}</span></article>" for n in d["flow"][:6])
-            slides.append(("Flow", "", f'<div class="diagram flow" role="group" aria-label="Flow">{nodes}</div>', note, False))
+            slides.append((L["flow"], "", f'<div class="diagram flow" role="group" aria-label="Flow">{nodes}</div>', note, False))
         else:
             acts = d["actors"]
             lines = []
@@ -337,16 +529,16 @@ def build_slides(m: dict, terms: list[dict], index: int) -> str:
                 else:
                     lines.append(f"<li><b>{e(acts[st['f']])}</b> → <b>{e(acts[st['t']])}</b>: {e(st['l'])}</li>")
             for k in range(0, len(lines), 6):
-                slides.append(("Message flow" + (" (cont.)" if k else ""), " → ".join(acts), '<ol class="steps">' + "".join(lines[k:k + 6]) + "</ol>", note, False))
+                slides.append((L["messages"] + (f" ({L['cont']})" if k else ""), " → ".join(acts), '<ol class="steps">' + "".join(lines[k:k + 6]) + "</ol>", note, False))
     if m["quiz"]:
         qs = "".join(f"<li>{e(text_of(q['q']))}</li>" for q in m["quiz"][:4])
         ans = "".join(f"<li>{e(text_of(q['q']))} → <b>{e(', '.join(text_of(q['options'][a]) for a in q['answer']))}</b>. {e(text_of(q.get('why', '')))}</li>" for q in m["quiz"][:4])
-        slides.append(("Check yourself", "", f'<ol class="steps">{qs}</ol>', f"<p>Answers:</p><ol>{ans}</ol>", False))
+        slides.append((L["check"], "", f'<ol class="steps">{qs}</ol>', f"<p>{e(L['answers'])}:</p><ol>{ans}</ol>", False))
     mine = [t for t in terms if t["mod"] == m["id"]][:4]
     if mine:
         art = "".join(f"<article><div><h2>{e(t['term'])}</h2><p>{e(text_of(t['def']))}</p></div></article>" for t in mine)
-        slides.append(("Key terms", "", f'<div class="definitions">{art}</div>', note, False))
-    return "".join(_slide(i + 1, f"Module {index} / {i + 1:02d}", t, sub, c, n, cover) for i, (t, sub, c, n, cover) in enumerate(slides))
+        slides.append((L["terms"], "", f'<div class="definitions">{art}</div>', note, False))
+    return "".join(_slide(i + 1, f"{L['module']} {index} / {i + 1:02d}", t, sub, c, n, cover, L["notes"]) for i, (t, sub, c, n, cover) in enumerate(slides))
 
 
 def deck(args: argparse.Namespace) -> int:
@@ -355,6 +547,12 @@ def deck(args: argparse.Namespace) -> int:
     data = inspect_course(root)
     if data is None:
         raise SystemExit("deck needs Node (to read the modules)")
+    source_lang = data["config"].get("lang") or "en"
+    lang = args.lang or source_lang
+    if lang != source_lang:
+        if lang not in data["i18n"]:
+            raise SystemExit(f"no {lang} translation: run course.py translate {root} --to {lang} and fill it in first")
+        data = localize_data(data, lang)
     mods = data["modules"]
     mod = next((m for m in mods if m["id"] == args.module), None)
     if mod is None:
@@ -363,13 +561,14 @@ def deck(args: argparse.Namespace) -> int:
     if not deck_py.is_file():
         raise SystemExit(f"html-output skill not found next to this one ({deck_py}); deploy the skills first")
     out = Path(args.deck_dir)
-    r = subprocess.run([sys.executable, "-I", str(deck_py), "new", str(out), "--title", mod["title"], "--team", args.team], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", str(deck_py), "new", str(out), "--title", mod["title"], "--team", args.team,
+                        "--lang", lang], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(r.stderr.strip() or r.stdout.strip())
     index = out / "index.html"
     page = index.read_text(encoding="utf-8")
     first, last = page.index('<section class="slide'), page.rindex("</section>") + len("</section>")
-    slides = build_slides(mod, data["terms"], mods.index(mod) + 1)
+    slides = build_slides(mod, data["terms"], mods.index(mod) + 1, lang)
     index.write_text(page[:first] + slides + page[last:], encoding="utf-8")
     css = out / "deck.css"
     css.write_text((css.read_text(encoding="utf-8") if css.is_file() else "") + "\n.prose{font-size:25px;line-height:1.5;max-width:1300px;margin:0 0 18px}\n", encoding="utf-8")
@@ -396,7 +595,12 @@ def main() -> int:
     p.add_argument("--short")
     p.add_argument("--slug")
     p.add_argument("--example", action="store_true", help="overlay the 3-module worked example course")
+    p.add_argument("--lang", default="en", help="language the content is written in (default en)")
     p.set_defaults(fn=new)
+    p = sub.add_parser("translate", help="add or refresh a language: writes content/<name>.<code>.js next to each content file")
+    p.add_argument("dir")
+    p.add_argument("--to", required=True, help="target language code, e.g. fr")
+    p.set_defaults(fn=translate)
     p = sub.add_parser("check")
     p.add_argument("dir")
     p.add_argument("--strict", action="store_true", help="warnings fail too")
@@ -413,6 +617,7 @@ def main() -> int:
     p.add_argument("module")
     p.add_argument("deck_dir")
     p.add_argument("--team", default="Course")
+    p.add_argument("--lang", help="deck language: the course language by default, or a translated one (see translate)")
     p.set_defaults(fn=deck)
     p = sub.add_parser("serve")
     p.add_argument("dir")

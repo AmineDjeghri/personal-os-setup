@@ -13,6 +13,65 @@
   let helpTrigger;
   let resizeFrame;
   let reports = [];
+  let entries = [];
+  const sourceTitle = document.title;
+  const sourceLang = (deck.dataset.lang || document.documentElement.lang || "en").toLowerCase();
+  const catalogs = window.DECK_I18N || {};
+  const languages = [sourceLang, ...Object.keys(catalogs).filter(code => code !== sourceLang)];
+  const storageKey = `deck-lang:${location.pathname}`;
+  let language = sourceLang;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (languages.includes(saved)) language = saved;
+  } catch {
+    // Storage is optional when the deck is opened from disk.
+  }
+  const FLAGS = {
+    en: "\u{1F1EC}\u{1F1E7}", fr: "\u{1F1EB}\u{1F1F7}", es: "\u{1F1EA}\u{1F1F8}", de: "\u{1F1E9}\u{1F1EA}",
+    it: "\u{1F1EE}\u{1F1F9}", pt: "\u{1F1F5}\u{1F1F9}", nl: "\u{1F1F3}\u{1F1F1}", ar: "\u{1F1F8}\u{1F1E6}",
+    zh: "\u{1F1E8}\u{1F1F3}", ja: "\u{1F1EF}\u{1F1F5}", ko: "\u{1F1F0}\u{1F1F7}"
+  };
+  // Player chrome only. Slide text is translated through data-i18n keys and i18n/<lang>.js.
+  const UI = {
+    en: {
+      slideTag: "SLIDE {n}", slide: "Slide {n}: {title}", announce: "Slide {n} of {total}: {title}",
+      previous: "Previous slide", next: "Next slide", overview: "Overview", notes: "Notes",
+      fullscreen: "Fullscreen", print: "Print / PDF", shortcuts: "Keyboard shortcuts",
+      crowded1: "{n} crowded slide", crowded: "{n} crowded slides",
+      helpTitle: "Presentation controls", close: "Close", language: "Language", chapters: "Chapters",
+      noFullscreen: "Fullscreen unavailable. Use your browser fullscreen command.",
+      help: "Arrow keys or Space: navigate<br>Home / End: first / last slide<br>O: slide overview<br>N: presenter notes and sources<br>F: fullscreen<br>P: print all slides or save as PDF<br>Esc: close notes or overview"
+    },
+    fr: {
+      slideTag: "DIAPO {n}", slide: "Diapositive {n} : {title}", announce: "Diapositive {n} sur {total} : {title}",
+      previous: "Diapositive pr\u00e9c\u00e9dente", next: "Diapositive suivante", overview: "Sommaire", notes: "Notes",
+      fullscreen: "Plein \u00e9cran", print: "Imprimer / PDF", shortcuts: "Raccourcis clavier",
+      crowded1: "{n} diapositive charg\u00e9e", crowded: "{n} diapositives charg\u00e9es",
+      helpTitle: "Commandes de la pr\u00e9sentation", close: "Fermer", language: "Langue", chapters: "Chapitres",
+      noFullscreen: "Plein \u00e9cran indisponible. Utilisez la commande de votre navigateur.",
+      help: "Fl\u00e8ches ou Espace : naviguer<br>D\u00e9but / Fin : premi\u00e8re / derni\u00e8re diapositive<br>O : sommaire<br>N : notes et sources<br>F : plein \u00e9cran<br>P : imprimer ou enregistrer en PDF<br>\u00c9chap : fermer notes ou sommaire"
+    }
+  };
+  const sources = new WeakMap();
+  const groupOf = slide => slide.dataset.group || "";
+  const groups = [...new Set(slides.map(groupOf).filter(Boolean))];
+  const chrome = slides.map(() => ({ links: [] }));
+  const teamLabels = [];
+  const footerLabels = [];
+  const selects = [];
+
+  function t(key, vars = {}) {
+    const table = UI[language] || UI[language.split("-")[0]] || UI.en;
+    return String(table[key] ?? UI.en[key]).replace(/\{(\w+)\}/g, (_, name) => vars[name]);
+  }
+
+  function strings() {
+    return language === sourceLang ? {} : (catalogs[language] && catalogs[language].strings) || {};
+  }
+
+  function groupLabel(group) {
+    return strings()[`_group:${group}`] ?? group;
+  }
 
   function element(tag, text, className) {
     const result = document.createElement(tag);
@@ -29,6 +88,26 @@
     return copy.textContent.replace(/\s+/g, " ").trim();
   }
 
+  function languageSelect() {
+    const select = element("select", undefined, "lang-switch");
+    for (const code of languages) {
+      const option = element("option", FLAGS[code] || code.toUpperCase());
+      option.value = code;
+      option.lang = code;
+      try {
+        option.setAttribute("aria-label", new Intl.DisplayNames([code], { type: "language" }).of(code));
+      } catch {
+        option.setAttribute("aria-label", code);
+      }
+      select.append(option);
+    }
+    select.value = language;
+    select.onchange = () => setLanguage(select.value);
+    select.addEventListener("keydown", event => event.stopPropagation());
+    selects.push(select);
+    return select;
+  }
+
   function addChrome(slide, index) {
     const brand = element("header", undefined, "brand");
     if (deck.dataset.logo) {
@@ -39,22 +118,110 @@
     } else {
       brand.classList.add("no-logo");
     }
-    brand.append(element("span", deck.dataset.team || ""));
+    const team = element("span", deck.dataset.team || "");
+    teamLabels.push(team);
+    brand.append(team);
+    const right = element("div", undefined, "topright");
+    if (groups.length > 1) {
+      const nav = element("nav", undefined, "chapters");
+      for (const group of groups) {
+        const link = element("a", group);
+        link.href = `#${slides.find(candidate => groupOf(candidate) === group).id || ""}`;
+        link.onclick = event => { event.preventDefault(); go(slides.findIndex(candidate => groupOf(candidate) === group)); };
+        chrome[index].links.push({ link, group });
+        nav.append(link);
+      }
+      chrome[index].nav = nav;
+      right.append(nav);
+    }
+    if (languages.length > 1) right.append(languageSelect());
     const footer = element("footer");
-    footer.append(element("span", deck.dataset.footer || document.title));
+    const track = element("i", undefined, "track");
+    const fill = element("b");
+    fill.style.width = `${(index + 1) / slides.length * 100}%`;
+    track.append(fill);
+    const footerLabel = element("span", deck.dataset.footer || document.title);
+    footerLabels.push(footerLabel);
+    chrome[index].chapter = element("span", undefined, "chapter");
     const page = element("span", String(index + 1).padStart(2, "0"), "page");
     page.append(element("span", `/ ${slides.length}`));
-    footer.append(page);
+    footer.append(track, footerLabel, chrome[index].chapter, page);
     slide.prepend(brand);
+    if (right.children.length) slide.prepend(right);
     slide.append(footer);
     if (!slide.id) slide.id = `slide-${index + 1}`;
-    slide.setAttribute("aria-label", `Slide ${index + 1}: ${title(slide)}`);
-    const entry = element("button");
-    entry.type = "button";
-    entry.append(element("span", `SLIDE ${String(index + 1).padStart(2, "0")}`));
-    entry.append(document.createTextNode(title(slide)));
-    entry.onclick = () => { go(index); setOverview(false); button("overview-button").focus(); };
-    overview.append(entry);
+  }
+
+  function buildOverview() {
+    overview.replaceChildren();
+    entries = [];
+    slides.forEach((slide, index) => {
+      const group = groupOf(slide);
+      if (groups.length > 1 && group && (!index || group !== groupOf(slides[index - 1]))) {
+        overview.append(element("h3", groupLabel(group)));
+      }
+      const entry = element("button");
+      entry.type = "button";
+      entry.append(element("span", t("slideTag", { n: String(index + 1).padStart(2, "0") })));
+      entry.append(document.createTextNode(title(slide)));
+      entry.onclick = () => { go(index); setOverview(false); button("overview-button").focus(); };
+      entries.push(entry);
+      overview.append(entry);
+    });
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    const table = strings();
+    for (const node of deck.querySelectorAll("[data-i18n]")) {
+      if (!sources.has(node)) sources.set(node, node.innerHTML);
+      const value = table[node.dataset.i18n] ?? sources.get(node);
+      if (node.innerHTML !== value) node.innerHTML = value;
+    }
+    document.title = table._title ?? sourceTitle;
+    const hint = document.querySelector("#toolbar .hint");
+    if (hint) hint.textContent = document.title;
+    teamLabels.forEach(node => { node.textContent = table._team ?? (deck.dataset.team || ""); });
+    footerLabels.forEach(node => { node.textContent = table._footer ?? (deck.dataset.footer || sourceTitle); });
+    const label = (id, key, attribute) => {
+      const node = button(id);
+      if (!node) return;
+      if (attribute) node.setAttribute(attribute, t(key));
+      else node.textContent = t(key);
+    };
+    label("previous", "previous", "aria-label");
+    label("next", "next", "aria-label");
+    label("overview-button", "overview");
+    label("notes-button", "notes");
+    label("fullscreen", "fullscreen");
+    label("print", "print");
+    label("help-button", "shortcuts", "aria-label");
+    label("help-title", "helpTitle");
+    label("close-help", "close");
+    const helpBody = help.querySelector("p");
+    if (helpBody) helpBody.innerHTML = t("help");
+    slides.forEach((slide, index) => {
+      slide.setAttribute("aria-label", t("slide", { n: index + 1, title: title(slide) }));
+      const parts = chrome[index];
+      if (parts.nav) parts.nav.setAttribute("aria-label", t("chapters"));
+      parts.links.forEach(({ link, group }) => { link.textContent = groupLabel(group); });
+      parts.chapter.textContent = groups.length > 1 && groupOf(slide) ? groupLabel(groupOf(slide)) : "";
+    });
+    selects.forEach(select => { select.value = language; select.title = t("language"); select.setAttribute("aria-label", t("language")); });
+    buildOverview();
+    go(current, false);
+  }
+
+  function setLanguage(code) {
+    if (!languages.includes(code)) return;
+    language = code;
+    try {
+      localStorage.setItem(storageKey, code);
+    } catch {
+      // Storage is optional when the deck is opened from disk.
+    }
+    applyLanguage();
+    layout();
   }
 
   function measureSlide(slide, index) {
@@ -112,7 +279,7 @@
     const status = button("layout-status");
     if (status) {
       status.hidden = warnings.length === 0;
-      status.textContent = `${warnings.length} crowded slide${warnings.length === 1 ? "" : "s"}`;
+      status.textContent = t(warnings.length === 1 ? "crowded1" : "crowded", { n: warnings.length });
       status.title = warnings.map(report => `${report.slide}: ${report.warnings.join(" ")}`).join("\n");
     }
     return reports;
@@ -125,12 +292,16 @@
       slide.setAttribute("aria-hidden", String(i !== current));
       slide.inert = i !== current;
     });
-    [...overview.children].forEach((entry, i) => {
+    entries.forEach((entry, i) => {
       entry.classList.toggle("current", i === current);
       entry.setAttribute("aria-current", String(i === current));
     });
     button("counter").textContent = `${current + 1} / ${slides.length}`;
-    button("announcement").textContent = `Slide ${current + 1} of ${slides.length}: ${title(slides[current])}`;
+    button("announcement").textContent = t("announce", { n: current + 1, total: slides.length, title: title(slides[current]) });
+    chrome.forEach(parts => parts.links.forEach(({ link, group }) => {
+      if (group === groupOf(slides[current])) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }));
     button("progress").style.width = `${(current + 1) / slides.length * 100}%`;
     button("previous").disabled = current === 0;
     button("next").disabled = current === slides.length - 1;
@@ -147,7 +318,7 @@
     document.body.classList.toggle("overview-open", open);
     deck.inert = open;
     button("overview-button").setAttribute("aria-expanded", String(open));
-    if (open) overview.children[current].focus();
+    if (open) entries[current].focus();
   }
 
   function setNotes(open) {
@@ -165,14 +336,14 @@
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      button("announcement").textContent = "Fullscreen unavailable. Use your browser fullscreen command.";
+      button("announcement").textContent = t("noFullscreen");
     }
   }
 
   if (!slides.length) throw new Error("The deck needs at least one slide.");
+  slides.forEach((slide, index) => { if (!slide.id) slide.id = `slide-${index + 1}`; });
   slides.forEach(addChrome);
-  const hint = document.querySelector("#toolbar .hint");
-  if (hint) hint.textContent = document.title;
+  applyLanguage();
   button("previous").onclick = () => go(current - 1);
   button("next").onclick = () => go(current + 1);
   button("overview-button").onclick = () => setOverview(!document.body.classList.contains("overview-open"));
@@ -239,7 +410,7 @@
   window.addEventListener("hashchange", readHash);
   window.addEventListener("beforeprint", () => { layout(); document.body.classList.add("printing"); });
   window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); layout(); });
-  window.presentation = Object.freeze({ go, layout, inspect: () => reports, get current() { return current; }, get count() { return slides.length; } });
+  window.presentation = Object.freeze({ go, layout, inspect: () => reports, get current() { return current; }, get count() { return slides.length; }, get language() { return language; }, languages, setLanguage });
   readHash();
   layout();
   if (document.fonts) document.fonts.ready.then(layout);

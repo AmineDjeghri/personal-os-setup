@@ -7,10 +7,16 @@ import vm from 'node:vm';
 const root = path.resolve(process.argv[2] || '.');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const errors = [];
-const SITE = { items: [], glossary: [], config: {}, seqCalls: [] };
-SITE.add = (m) => SITE.items.push(Object.assign({ kind: 'm', sections: [], quiz: [], flash: [] }, m));
-SITE.page = (p) => SITE.items.push(Object.assign({ kind: 'p' }, p));
-SITE.term = (term, def, mod) => SITE.glossary.push({ term, def, mod });
+const SITE = { items: [], glossary: [], config: {}, seqCalls: [], i18n: {}, ui: {} };
+// Translation files are siblings of the content files (m01-x.fr.js); their strings merge per language.
+SITE.translate = (code, data) => {
+  const entry = (SITE.i18n[code] = SITE.i18n[code] || { strings: {}, _source: {} });
+  Object.assign(entry.strings, data.strings || {});
+  Object.assign(entry._source, data._source || {});
+};
+SITE.add = (m) => SITE.items.push(Object.assign({ kind: 'm', sections: [], quiz: [], flash: [] }, m, { _file: SITE.__file }));
+SITE.page = (p) => SITE.items.push(Object.assign({ kind: 'p' }, p, { _file: SITE.__file }));
+SITE.term = (term, def, mod) => SITE.glossary.push({ term, def, mod, file: SITE.__file });
 SITE.seq = (actors, steps) => { SITE.seqCalls.push({ actors, steps }); return ''; };
 SITE.flow = (nodes) => { SITE.seqCalls.push({ flow: nodes }); return ''; };
 SITE.stepper = SITE.interleave = SITE.animate = () => {};
@@ -30,6 +36,7 @@ for (const [, src, inline] of tags) {
     if (!fs.existsSync(f)) { errors.push(`missing script ${src}`); continue; }
     code = fs.readFileSync(f, 'utf8'); name = src;
   } else { code = inline; name = 'index.html (inline)'; }
+  SITE.__file = src || '';
   try { vm.runInContext(code, ctx, { filename: name }); } catch (e) { errors.push(`${name}: ${e.message}`); }
 }
 
@@ -40,11 +47,11 @@ const modules = SITE.items.filter((i) => i.kind === 'm').map((m) => {
   if (typeof m.after === 'function') { try { m.after(fakeEl()); } catch (e) { afterOk = false; errors.push(`${m.id}: after() threw: ${e.message}`); } }
   const diagrams = SITE.seqCalls.slice();
   return {
-    id: m.id, track: m.track, title: m.title, summary: m.summary, minutes: m.minutes, objectives: m.objectives || [],
+    id: m.id, file: m._file, track: m.track, title: m.title, short: m.short, summary: m.summary, minutes: m.minutes, objectives: m.objectives || [],
     sections: m.sections.map((s) => ({ id: s.id, title: s.title, html: typeof s.html === 'string' ? s.html : null, dynamic: typeof s.html === 'function', src: typeof s.html === 'function' ? String(s.html) : '', search: s.search || '' })),
     quiz: m.quiz, flash: m.flash, hasAfter: typeof m.after === 'function', afterOk, diagrams,
     afterSrc: typeof m.after === 'function' ? String(m.after) : ''
   };
 });
-const pages = SITE.items.filter((i) => i.kind === 'p').map((p) => ({ id: p.id, title: p.title, group: p.group, src: String(p.render || '') }));
-process.stdout.write(JSON.stringify({ config: SITE.config, modules, pages, terms: SITE.glossary, errors }));
+const pages = SITE.items.filter((i) => i.kind === 'p').map((p) => ({ id: p.id, file: p._file, title: p.title, short: p.short, summary: p.summary, group: p.group, src: String(p.render || '') }));
+process.stdout.write(JSON.stringify({ config: SITE.config, modules, pages, terms: SITE.glossary, i18n: SITE.i18n, errors }));
