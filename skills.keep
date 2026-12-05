@@ -1,4 +1,4 @@
-# Add one with: make skills-personal-live-to-repo NAME=<name>. Audited by: make skills-status
+# Add one with: just skills-personal-live-to-repo <name>. Audited by: just skills-status
 # Authored skills deliberately saved in the repo (one name per line; # comments ok).
 agent-skills-architecture
 coding-workflow

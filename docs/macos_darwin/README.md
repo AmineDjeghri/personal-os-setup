@@ -86,27 +86,27 @@ sed -e 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sud
 
 You can exercise the macOS flow (the app's darwin tasks drive Homebrew) end to end in a disposable VM from a Linux host,
 with [Quickemu](https://github.com/quickemu-project/quickemu) — **not** libvirt, so this works differently from the other
-`make vm-*` targets (see the shared [Testing this project in a VM](../vm/README.md) page for host setup and cleanup).
+`just vm-*` targets (see the shared [Testing this project in a VM](../vm/README.md) page for host setup and cleanup).
 
 | Command         | Guest                                                                                                                             |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `make vm-macos` | macOS via Quickemu; downloads Apple's recovery image on first run. `MACOS_VERSION=sonoma` picks another release (default `tahoe`) |
+| `just vm-macos` | macOS via Quickemu; downloads Apple's recovery image on first run. `MACOS_VERSION=sonoma` picks another release (default `tahoe`) |
 
 Manage the VM:
 
 | Command              | What it does                                                                                                                                     |
 |----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| `make vm-list`       | **Does not show** the macOS guest (it isn't a libvirt VM); it lists only libvirt guests                                                          |
-| `make vm-clean`      | Wipes the macOS guest (`.vm/macos/`) including Apple's recovery image, so the next `make vm-macos` downloads it again; skips it if still running |
-| `make vm-clean-isos` | Does not touch the macOS guest (its recovery image lives in `.vm/macos/`); only clears cached ISOs of the other guests                           |
+| `just vm-list`       | **Does not show** the macOS guest (it isn't a libvirt VM); it lists only libvirt guests                                                          |
+| `just vm-clean`      | Wipes the macOS guest (`.vm/macos/`) including Apple's recovery image, so the next `just vm-macos` downloads it again; skips it if still running |
+| `just vm-clean-isos` | Does not touch the macOS guest (its recovery image lives in `.vm/macos/`); only clears cached ISOs of the other guests                           |
 
-1. Install Quickemu on the Linux host once (it isn't part of `make vm-deps`): `paru -S quickemu` on Arch/CachyOS, or the
+1. Install Quickemu on the Linux host once (it isn't part of `just vm-deps`): `paru -S quickemu` on Arch/CachyOS, or the
    install section of its README elsewhere.
 2. Download and boot the guest (several GB from Apple; a window opens; pick another release with
    `MACOS_VERSION=sonoma`):
 
    ```bash
-   make vm-macos
+   just vm-macos
    ```
 
    First boot lands in macOS Recovery.
@@ -115,10 +115,10 @@ Manage the VM:
    `Macintosh HD`. Ignore the other two: **QEMU HARDDISK Media** (~400 MB) is the OpenCore bootloader, and the ~2.5 GB
    volume (`disk2s1`) is the Recovery image you booted from. Then choose *Reinstall macOS* and select `Macintosh HD`.
    The install runs in stages and reboots into the OpenCore menu each time, which defaults to the Recovery/installer entry.
-   Expect to pick the installer entry (or re-run `make vm-macos` and pick it again) **2-3 times** until the menu shows the
+   Expect to pick the installer entry (or re-run `just vm-macos` and pick it again) **2-3 times** until the menu shows the
    disk name you chose, `Macintosh HD`: that entry is the installed system. Select it, don't reinstall again.
-   Click through Setup Assistant afterwards. Re-running `make vm-macos` later just starts the existing guest again.
-3. Inside the guest, open Terminal and install the **Command Line Tools** (they provide `git` and `make`, which
+   Click through Setup Assistant afterwards. Re-running `just vm-macos` later just starts the existing guest again.
+3. Inside the guest, open Terminal and install the **Command Line Tools** (they provide `git`, which
    `install_unix.sh` needs):
 
    ```bash
@@ -134,16 +134,16 @@ Manage the VM:
    The guest is Intel (x86_64), so Homebrew installs under `/usr/local`. Open a new Terminal tab and check
    `brew --version` before going on.
 5. Run the app with the one-liner from the [README](../../README.md#linux-and-wsl2-and-macos) (it clones the repo into
-   `~/.personal-os-setup`, runs `make install-prod` and `make run`), then use `personal-os-setup` for later runs. Exercise the
+   `~/.personal-os-setup`, runs `just install-prod` and `just run`), then use `personal-os-setup` for later runs. Exercise the
    Packages tab (brew formulae/casks), the Zsh and dotfiles sections, etc.
-6. Re-run `make vm-macos` to start the existing guest again; use `make vm-clean` (table above) to delete it.
+6. Re-run `just vm-macos` to start the existing guest again; use `just vm-clean` (table above) to delete it.
 
 Caveats:
 
 - **Not libvirt:** `quickget macos <release>` fetches OpenCore plus Apple's recovery image (multi-GB) into
-  `.vm/macos/macos-<release>/` and `quickemu` runs a plain QEMU process under your user. `make vm-list` and virt-manager
+  `.vm/macos/macos-<release>/` and `quickemu` runs a plain QEMU process under your user. `just vm-list` and virt-manager
   don't show it, and upstream has no libvirt import ([quickemu#437](https://github.com/quickemu-project/quickemu/issues/437)).
-  `make vm-clean` wipes it (but leaves a still-running guest alone and tells you to shut it down first).
+  `just vm-clean` wipes it (but leaves a still-running guest alone and tells you to shut it down first).
 - Releases: `mojave catalina big-sur monterey ventura sonoma sequoia tahoe`; default `tahoe` (macOS 26, what `macos-26`
   runs in CI), override with `MACOS_VERSION`.
 - CPU: SSE4.1 for Sierra+, **AVX2 for Ventura+** (the script checks `/proc/cpuinfo`). Some AMD Ryzen mobile CPUs

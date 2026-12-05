@@ -15,7 +15,7 @@ properdocs. A fix or a version in one usually belongs in all three. Diagnosing a
 4. **Verification battery before pushing**, each command its own call (never a pager inside an `&&` chain):
    `markdownlint-cli2@<rev> "**/*.md"`, `uv tool run --from ruff==<rev> ruff check .` and `format --check .`,
    `uv tool run pre-commit validate-config`, `actionlint` on touched workflows, `uv lock --check`, `bash -n` on
-   release scripts, `make help`.
+   release scripts, `just help`.
 5. **Terse config comments; unrequested knobs are proposed in the PR body, not shipped.** A comment the user deleted
    stays deleted.
 6. **Quote a new hook's cost beside its benefit**: one env per hook (a `language: node` hook ≈ 8 s per hosted run), a
@@ -84,7 +84,7 @@ emoji presentation sequences and East-Asian W/F codepoints take 2 columns, varia
   prerequisites (parallel under `make -j`, and make drops a shared prerequisite).
 - A new gate name is a tree-wide edit in the same commit: `AGENTS.md`, `CONTRIBUTING.md`,
   `.github/pull_request_template.md`, and every deployed skill that names the old target.
-- A target shows in `make help` only with a `## description` comment.
+- A target shows in `just help` only with a `## description` comment.
 
 ## Gates that pass having run nothing
 

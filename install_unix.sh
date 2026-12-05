@@ -3,16 +3,35 @@ set -e  # Exit on error
 
 echo "📦 Setting up Personal OS Setup..."
 
-if [ "$(uname -s 2>/dev/null)" = "Linux" ]; then
-    if ! command -v make >/dev/null 2>&1; then
-        echo "🔧 'make' not found. Installing..."
-        if command -v apt-get >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y make
-        else
-            echo "❌ Could not determine package manager to install 'make'. Please install it manually and re-run."
-            exit 1
-        fi
+# The repo's task runner is `just`. Bootstrap uv with its official installer, then install just
+# with `uv tool install rust-just` (the PyPI package ships the `just` binary). Keep JUST_VERSION
+# equal to the just-version pin in .github/actions/install-python-deps/action.yml.
+JUST_VERSION="1.59.0"
+LOCAL_BIN="$HOME/.local/bin"
+mkdir -p "$LOCAL_BIN"
+case ":$PATH:" in
+    *":$LOCAL_BIN:"*) ;;
+    *) PATH="$LOCAL_BIN:$PATH" ;;
+esac
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo "🔧 'uv' not found. Installing..."
+    if command -v curl >/dev/null 2>&1; then
+        curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$LOCAL_BIN" sh || true
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO- https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$LOCAL_BIN" sh || true
+    fi
+    if ! command -v uv >/dev/null 2>&1; then
+        echo "❌ Could not install uv (https://docs.astral.sh/uv/getting-started/installation/). Install it manually and re-run."
+        exit 1
+    fi
+fi
+
+if ! command -v just >/dev/null 2>&1; then
+    echo "🔧 'just' not found. Installing rust-just==$JUST_VERSION with uv..."
+    if ! UV_TOOL_BIN_DIR="$LOCAL_BIN" uv tool install "rust-just==$JUST_VERSION" || ! command -v just >/dev/null 2>&1; then
+        echo "❌ Could not install just. Install it manually (https://just.systems/man/en/packages.html, e.g. 'brew install just') and re-run."
+        exit 1
     fi
 fi
 
@@ -121,7 +140,7 @@ run_logged() (
     exit "$INSTALL_LOG_STATUS"
 )
 
-run_logged make install-prod
+run_logged just install-prod
 link_command
 
 # NOTE: The UI requires a real TTY. Piping stdout through `tee` makes stdout a pipe
@@ -131,15 +150,15 @@ if [ -t 1 ]; then
     OS_NAME=$(uname -s 2>/dev/null)
     if [ "$OS_NAME" = "Darwin" ]; then
       # macOS: script logfile command [args...]
-      script -q -a "$LOGFILE" make run
+      script -q -a "$LOGFILE" just run
     else
       # Linux and others: script -c "command" logfile
-      script -q -a -e -c "make run" "$LOGFILE"
+      script -q -a -e -c "just run" "$LOGFILE"
     fi
   else
     echo "⚠️  'script' not found; running UI without logging to preserve TTY."
-    make run
+    just run
   fi
 else
-  run_logged make run
+  run_logged just run
 fi

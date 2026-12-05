@@ -88,7 +88,7 @@ commit_parser = "scripts.emoji_commit_parser:EmojiAngularParser"
 version_toml = ["pyproject.toml:project.version"]
 version_pattern = "v(?P<version>\\d+\\.\\d+\\.\\d+(?:[-.]\\w+)?)"  # matches v1.0.0, v1.0.0-rc.1, etc.
 # scripts/release.sh uses --no-vcs-release; verified assets are uploaded to a draft before publication.
-# make release-version sets GIT_COMMIT_AUTHOR to your git identity; CI sets the bot.
+# just release-version sets GIT_COMMIT_AUTHOR to your git identity; CI sets the bot.
 commit_author = { env = "GIT_COMMIT_AUTHOR", default = "github-actions[bot] <github-actions[bot]@users.noreply.github.com>" }
 commit_message = "chore(release): v{version} [skip ci]"
 
@@ -96,7 +96,7 @@ commit_message = "chore(release): v{version} [skip ci]"
 build_command = """
 uv lock &&
 git add uv.lock &&
-make test-installation
+just test-installation
 """
 
 [tool.semantic_release.branches.main]

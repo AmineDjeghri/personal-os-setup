@@ -1,5 +1,5 @@
 name: Install Python Dependencies
-description: Prepare uv, Make and the locked development environment on each platform
+description: Prepare uv, just and the locked development environment on each platform
 inputs:
   save-cache:
     description: Save the uv cache after the job. Set to false when a parallel job on the same OS already saves the same key.
@@ -14,13 +14,13 @@ runs:
         enable-cache: true
         save-cache: ${{ inputs.save-cache }}
 
-    - name: Install Make (Windows)
-      if: runner.os == 'Windows'
-      shell: powershell
-      run: choco install make --no-progress --yes
+    - name: Set up just
+      uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0
+      with:
+        just-version: '1.59.0'
 
     - name: Install Python Dependencies
       shell: bash
       env:
         UV_PYTHON: '3.14.8'
-      run: make install-dev
+      run: just install-dev

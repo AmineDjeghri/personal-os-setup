@@ -9,7 +9,7 @@ Explore the documentation using the vertical navbar, or jump straight to a secti
 - **Streaming setup** (Nuvio/Stremio + AIOStreams): [docs/android-tv](android-tv/nuvio-stremio-aiostreams.md)
 - **Apps setup & shortcuts**: [docs/apps](apps/apps_configuration_and_shorcuts.md)
 - **Websites & browser extensions**: [docs/apps](apps/awesome_websites_browser_extensions.md)
-- **Agent skills** (TUI and `make` workflows): [docs/agent-skills](agent-skills.md)
+- **Agent skills** (TUI and `just` workflows): [docs/agent-skills](agent-skills.md)
 
 ## Features and Benefits
 

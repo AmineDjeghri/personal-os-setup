@@ -1,0 +1,115 @@
+"""Check just recipe boundaries without installing software or running integration tests."""
+
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[3]
+pytestmark = pytest.mark.skipif(
+    os.name == "nt" or not (shutil.which("just") and shutil.which("bash")),
+    reason="POSIX just/Bash stub harness",
+)
+
+
+def test_windows_install_uv_recipe_uses_literal_powershell_variables():
+    text = (REPO / "justfile").read_text()
+    match = re.search(r"\[windows\]\ninstall-uv:\n((?:    .*\n)+)", text)
+    assert match, "the windows install-uv recipe is missing"
+    script = match.group(1)
+    assert "$ErrorActionPreference = 'Stop'" in script
+    assert "$uv = Get-Command uv" in script
+    assert "if ($uv)" in script and "$uv.Source" in script
+    assert "https://astral.sh/uv/install.ps1" in script
+
+
+@pytest.fixture
+def just_tests(tmp_path):
+    log = tmp_path / "uv.jsonl"
+    uv = tmp_path / "bin" / "uv"
+    uv.parent.mkdir()
+    uv.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, pathlib, sys\n"
+        "with pathlib.Path(os.environ['COMMAND_LOG']).open('a') as stream:\n"
+        "    stream.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+    )
+    uv.chmod(0o755)
+    shutil.copyfile(REPO / "justfile", tmp_path / "justfile")
+    just = shutil.which("just")
+
+    def run(recipe, *args, **updates):
+        env = dict(os.environ, COMMAND_LOG=str(log))
+        env["PATH"] = str(uv.parent) + os.pathsep + env["PATH"]
+        env.pop("PYTEST_ADDOPTS", None)
+        env.pop("TEST_COVERAGE", None)
+        result = subprocess.run(
+            [just, recipe, *args],
+            cwd=tmp_path,
+            env=dict(env, **updates),
+            capture_output=True,
+            text=True,
+        )
+        calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        return result, calls
+
+    return run
+
+
+@pytest.mark.parametrize("recipe", ["test-all", "test-coverage", "test-integration"])
+@pytest.mark.parametrize(
+    "options", [["--collect-only"], ["-k", "one"], ["-m", "unit"], ["--deselect=one"]]
+)
+def test_comprehensive_recipes_reject_reduced_runs(just_tests, recipe, options):
+    result, calls = just_tests(recipe, *options)
+    assert result.returncode == 1
+    assert "test-local" in result.stderr, result.stderr
+    assert not calls, "reject reduced runs before launching pytest or building artifacts"
+
+
+@pytest.mark.parametrize("recipe", ["test-all", "test-coverage", "test-integration"])
+@pytest.mark.parametrize("option", ["--collect-only", "-k one", "-m unit", "--deselect=one"])
+def test_environment_cannot_reduce_comprehensive_checks(just_tests, recipe, option):
+    result, calls = just_tests(recipe, PYTEST_ADDOPTS=option)
+    assert result.returncode == 1 and not calls
+    assert "test-local" in result.stderr, result.stderr
+
+
+def test_focused_recipe_accepts_filters(just_tests):
+    result, calls = just_tests("test-local", "-k", "one")
+    assert result.returncode == 0, result.stderr
+    assert calls[0][-2:] == ["-k", "one"]
+    assert "--numprocesses=4" in calls[0]
+
+
+def test_focused_recipe_accepts_a_worker_count(just_tests):
+    result, calls = just_tests("test-local", "2", "-k", "one")
+    assert result.returncode == 0, result.stderr
+    assert "--numprocesses=2" in calls[0] and calls[0][-2:] == ["-k", "one"]
+
+
+@pytest.mark.parametrize("recipe", ["test-all", "test-coverage"])
+@pytest.mark.parametrize("inherited_coverage", [None, "1"])
+def test_full_recipes_run_both_safe_suites_and_installation(just_tests, recipe, inherited_coverage):
+    updates = {} if inherited_coverage is None else {"TEST_COVERAGE": inherited_coverage}
+    result, calls = just_tests(recipe, **updates)
+    assert result.returncode == 0, result.stderr
+    assert calls[0][:7] == [
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "pytest",
+        "tests/unit",
+        "tests/skills",
+    ]
+    assert ("--cov=personal_os_setup" in calls[0]) == (
+        recipe == "test-coverage" or bool(inherited_coverage)
+    )
+    assert calls[1] == ["build", "--clear"]
+    assert calls[-1][-2:] == ["scripts/check_installation.py", ""]

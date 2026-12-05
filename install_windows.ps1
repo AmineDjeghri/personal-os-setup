@@ -3,6 +3,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $RepoFolderName = 'personal-os-setup'
+# Keep in step with the just-version pin in .github/actions/install-python-deps/action.yml.
+$JustVersion = '1.59.0'
 
 function Invoke-CheckedCommand {
     param(
@@ -62,16 +64,6 @@ function Get-CheckoutRoot {
     Invoke-CheckedCommand -Command $GitPath -Arguments @('rev-parse', '--show-toplevel')
 }
 
-function Resolve-Make {
-    foreach ($name in @('make', 'mingw32-make', 'gmake')) {
-        $command = Get-Command $name -ErrorAction SilentlyContinue
-        if ($command) { return $command.Source }
-    }
-    $fallback = 'C:\Program Files (x86)\GnuWin32\bin\make.exe'
-    if (Test-Path $fallback) { return $fallback }
-    return $null
-}
-
 function Add-ToPathIfMissing {
     param(
         [Parameter(Mandatory=$true)][string]$Dir,
@@ -103,38 +95,51 @@ function Ensure-Bash {
         }
     }
     if (-not (Get-Command bash -ErrorAction SilentlyContinue)) {
-        throw "Bash is required by Make. Install Git for Windows and re-run."
+        throw "Bash is required by just's multi-line recipes. Install Git for Windows and re-run."
     }
 }
 
-function Ensure-Make {
-    $makePath = Resolve-Make
-    if ($makePath) { return $makePath }
-    $wingetPath = Ensure-Winget
-    if (-not $wingetPath) {
-        throw "GNU Make is required. Install it with winget, Chocolatey or Scoop and re-run."
-    }
-    Write-Host "Installing GNU Make..." -ForegroundColor Yellow
-    Invoke-CheckedCommand -Command $wingetPath -Arguments @(
-        'install', '-e', '--id', 'GnuWin32.Make',
-        '--accept-source-agreements', '--accept-package-agreements'
-    ) | Out-Host
+function Ensure-Uv {
+    if (Get-Command uv -ErrorAction SilentlyContinue) { return }
+    Write-Host "Installing uv..." -ForegroundColor Yellow
+    Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
     Update-SessionPath
-    $makePath = Resolve-Make
-    if (-not $makePath) {
-        throw "GNU Make was not found after installation. Restart PowerShell and re-run."
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+        throw "uv was not found after installation. Restart PowerShell and re-run."
     }
-    Add-ToPathIfMissing -Dir (Split-Path -Parent $makePath) -Persist
-    return $makePath
 }
 
-function Invoke-Make {
-    param([Parameter(Mandatory=$true)][string[]]$MakeArguments)
-    $makePath = Resolve-Make
-    if (-not $makePath) { throw "GNU Make is unavailable." }
-    $makefile = Join-Path $RepoRoot 'Makefile'
-    Invoke-CheckedCommand -Command $makePath -Arguments (
-        @('--no-print-directory', '-f', $makefile) + $MakeArguments
+function Ensure-Just {
+    if (Get-Command just -ErrorAction SilentlyContinue) { return }
+    Write-Host "Installing just (rust-just==$JustVersion) with uv..." -ForegroundColor Yellow
+    try {
+        Invoke-CheckedCommand -Command (Get-Command uv).Source -Arguments @(
+            'tool', 'install', "rust-just==$JustVersion"
+        ) | Out-Host
+    } catch {
+        Write-Host "uv tool install failed: $_" -ForegroundColor DarkYellow
+        $wingetPath = Ensure-Winget
+        if (-not $wingetPath) {
+            throw "just is required. Install it with 'uv tool install rust-just' or winget (Casey.Just) and re-run."
+        }
+        Invoke-CheckedCommand -Command $wingetPath -Arguments @(
+            'install', '-e', '--id', 'Casey.Just',
+            '--accept-source-agreements', '--accept-package-agreements'
+        ) | Out-Host
+    }
+    Update-SessionPath
+    if (-not (Get-Command just -ErrorAction SilentlyContinue)) {
+        throw "just was not found after installation. Restart PowerShell and re-run."
+    }
+}
+
+function Invoke-Just {
+    param([Parameter(Mandatory=$true)][string[]]$JustArguments)
+    $justPath = (Get-Command just -ErrorAction SilentlyContinue).Source
+    if (-not $justPath) { throw "just is unavailable." }
+    $justfile = Join-Path $RepoRoot 'justfile'
+    Invoke-CheckedCommand -Command $justPath -Arguments (
+        @('--justfile', $justfile, '--working-directory', $RepoRoot) + $JustArguments
     )
 }
 
@@ -197,12 +202,13 @@ Set-Location $RepoRoot
 Write-Host "Pulling (fast-forward only)..." -ForegroundColor Yellow
 Invoke-CheckedCommand -Command $git -Arguments @('pull', '--ff-only') | Out-Host
 Ensure-Bash -GitPath $git
-$null = Ensure-Make
+Ensure-Uv
+Ensure-Just
 Ensure-Chezmoi
 
-Write-Host "Running: make install-prod" -ForegroundColor Yellow
-Invoke-Make -MakeArguments @('install-prod')
+Write-Host "Running: just install-prod" -ForegroundColor Yellow
+Invoke-Just -JustArguments @('install-prod')
 Install-CommandShim
-Write-Host "Running: make run" -ForegroundColor Yellow
-Invoke-Make -MakeArguments @('run')
+Write-Host "Running: just run" -ForegroundColor Yellow
+Invoke-Just -JustArguments @('run')
 Write-Host "Done" -ForegroundColor Green

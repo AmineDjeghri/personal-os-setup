@@ -188,7 +188,7 @@ def _start_section(system: str) -> Section:
         SystemAction(label="open documentation site", run=show_documentation_link),
         SystemAction(label="open apps configuration and shortcuts doc", run=show_apps_config_link),
     ]
-    # `make vm-*` (scripts/vm.sh) is Linux-host-only -- see docs/vm/README.md.
+    # `just vm-*` (scripts/vm.sh) is Linux-host-only -- see docs/vm/README.md.
     if system == "linux":
         actions.append(
             SystemAction(label="open 'testing this project in a VM' doc", run=show_vm_testing_link)
@@ -316,7 +316,7 @@ def _dotfiles_section(distro: str, packages: list[PackageRef]) -> Section:
     )
 
 
-# Section: "Skills" — manage authored + third-party agent skills (repo <-> live), like `make skills-*`.
+# Section: "Skills" — manage authored + third-party agent skills (repo <-> live), like `just skills-*`.
 def _skills_section() -> Section:
     return (
         "Skills",

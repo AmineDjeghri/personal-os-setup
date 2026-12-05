@@ -14,7 +14,7 @@ CLAUDE.md imports this file so all agents share the same rules and architecture 
 
 - Package installs/upgrades/removals, `chezmoi apply`, shell changes, driver/VM/WSL setup, `sudo` steps:
   **explicit, per-action user approval before running**. A prior "yes" is not standing approval.
-- Destructive: `make vm-clean`, `make deploy-doc-gh` (pushes gh-pages). Never bypass the TUI's
+- Destructive: `just vm-clean`, `just deploy-doc-gh` (pushes gh-pages). Never bypass the TUI's
   confirm dialogs (`SystemAction.confirm=False`).
 - **Git: NEVER run `git commit` or `git push` without the user's explicit approval.** Both are
   approved per action, every single time. A task description, a plan, "do the work", a previous
@@ -31,19 +31,19 @@ CLAUDE.md imports this file so all agents share the same rules and architecture 
 
 | Command                       | Purpose                                                                                   |
 |-------------------------------|-------------------------------------------------------------------------------------------|
-| `make check`                  | local gate: static/docs hooks, then `test-all`                                            |
-| `make test-local`             | safe unit + isolated skills suites; also the default pytest discovery                     |
-| `make test-coverage`          | safe checks with separate Python coverage; no threshold                                   |
-| `make test-all`               | every self-contained suite: unit + skills, then the built-wheel install smoke             |
-| `make pre-commit`             | static/docs hooks incl. actionlint and zizmor; no dependency sync or hook installation    |
-| `make install-dev`            | full dev env and Git hooks (use this, not `uv pip install -e .`)                          |
-| `make lint` / `make format`   | ruff directly                                                                             |
-| `make test-integration`       | **CI only**: Linux/macOS mutate packages; Windows is read-only                            |
+| `just check`                  | local gate: static/docs hooks, then `test-all`                                            |
+| `just test-local`             | safe unit + isolated skills suites; also the default pytest discovery                     |
+| `just test-coverage`          | safe checks with separate Python coverage; no threshold                                   |
+| `just test-all`               | every self-contained suite: unit + skills, then the built-wheel install smoke             |
+| `just pre-commit`             | static/docs hooks incl. actionlint and zizmor; no dependency sync or hook installation    |
+| `just install-dev`            | full dev env and Git hooks (use this, not `uv pip install -e .`)                          |
+| `just lint` / `just format`   | ruff directly                                                                             |
+| `just test-integration`       | **CI only**: Linux/macOS mutate packages; Windows is read-only                            |
 
-Run `make check` before any PR. It establishes local validation; required CI additionally runs
+Run `just check` before any PR. It establishes local validation; required CI additionally runs
 self-contained checks and executed integration on Ubuntu/macOS/Windows. CachyOS integration is not
-covered by hosted CI. `make test-local` alone omits artifact/runtime and strict documentation checks.
-Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS="..."` for filtered runs.
+covered by hosted CI. `just test-local` alone omits artifact/runtime and strict documentation checks.
+Full validation recipes reject extra arguments and `PYTEST_ADDOPTS`; use `just test-local -k ...` for filtered runs.
 
 ## Conventions
 
@@ -51,17 +51,17 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
 - **Commits:** Conventional Commits, gitmoji optional. `feat`→minor · `fix`/`perf`→patch ·
   `feat!`/`BREAKING CHANGE:`→major · others→no release. **Never bump `pyproject.toml`; never
   create tags** — semantic-release does it. commitizen validates only at `git commit`
-  (commit-msg hook), not in `make pre-commit`.
+  (commit-msg hook), not in `just pre-commit`.
 - **PRs:** target `dev`; promote `dev` to `main` for stable releases. Squash-merge, title must be conventional (= the release commit message).
 - **Secrets:** inline `# pragma: allowlist secret`, never whole-file excludes.
 - **Renovate:** 7-day cooldown on dependency PRs; `uv.lock` regenerated, not pinned.
-- **Releases:** `make release-status` reports branch, tree, origin sync, tag and GitHub release state
-  without touching anything — run it first when a release refuses. `make release-version` /
+- **Releases:** `just release-status` reports branch, tree, origin sync, tag and GitHub release state
+  without touching anything — run it first when a release refuses. `just release-version` /
   `release-assets` / `release` (`scripts/release.sh`) are what the main release workflow runs too.
   Guards: `main`/`dev`, clean tree, in sync with origin; CI binds to
   tested `GITHUB_SHA`, while local releases default to `HEAD`. The
   token is `GH_TOKEN`, else the `gh auth login` session, else a hidden prompt. Never run them, nor
-  `make deploy-doc-gh`, without per-action approval: they push, tag and publish.
+  `just deploy-doc-gh`, without per-action approval: they push, tag and publish.
 - **Docs:** developer pages live in `docs/developer/` (numbered, one purpose line, short tables);
   update the page a change affects in the same change.
 
@@ -82,19 +82,19 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
 
 ## Skills & plugins — one rule: authored → the repo tree, third-party → npx
 
-- **Authored skills** live in ONE tree, repo `dot_claude/skills/` → `~/.claude/skills` (`make skills-personal-repo-to-live`).
-  Codex gets per-skill links in `~/.agents/skills`; `make skills-status` verifies them.
+- **Authored skills** live in ONE tree, repo `dot_claude/skills/` → `~/.claude/skills` (`just skills-personal-repo-to-live`).
+  Codex gets per-skill links in `~/.agents/skills`; `just skills-status` verifies them.
   Hermes reads `~/.claude/skills` too (`skills.external_dirs`), so nothing is duplicated into
   `~/.hermes/skills` — a name in both roots is unloadable (`Ambiguous skill name … Refusing to guess`);
-  `make skills-status` flags it. The saved set is listed in `skills.keep`; save a live skill into the
-  repo with `make skills-personal-live-to-repo NAME=<name>`.
+  `just skills-status` flags it. The saved set is listed in `skills.keep`; save a live skill into the
+  repo with `just skills-personal-live-to-repo <name>`.
 - **Private content stays out:** an `exposure: private` skill is live only (`hermes curator pin`) —
   **this repo is PUBLIC**.
 - **Third-party, skills-only:** `npx skills add <owner>/<repo> -s <skill> -a <agent> -g -y`;
-  npx keeps one canonical copy in `~/.agents/skills`; the `~/.claude/skills` entry is a **symlink** to it (`make skills-status` checks both)
+  npx keeps one canonical copy in `~/.agents/skills`; the `~/.claude/skills` entry is a **symlink** to it (`just skills-status` checks both)
   (Linux/macOS only; Windows is not a target for third-party skills); the
-  lock (`$XDG_STATE_HOME/skills/.skill-lock.json`) is copied into the repo (`make skills-thirdparty-live-to-repo`;
-  `make skills-thirdparty-repo-to-live` installs only what is missing, unlinked or out of step, `FORCE=1` reinstalls everything). Use `AGENTS=codex` for Codex only.
+  lock (`$XDG_STATE_HOME/skills/.skill-lock.json`) is copied into the repo (`just skills-thirdparty-live-to-repo`;
+  `just skills-thirdparty-repo-to-live` installs only what is missing, unlinked or out of step, `FORCE=1 just skills-thirdparty-repo-to-live` reinstalls everything). Use `AGENTS=codex` for Codex only.
 - **Never vendored:** agent-shipped (bundled / official optional) skills, plugin packs (that harness's
   own channel, one install per harness), and the Claude account sync — disabled by `syncClaudeAiSkills: false`
   in `dot_claude/settings.json`, so `~/.claude/skills/synced/` must not exist.
@@ -103,7 +103,7 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
 - **Corollaries:** no third-party pack vendored as a copy; no upstream-shipped skill forked into
   the repo; no agent-created name left untriaged. **One canal per pack per agent** — never plugin
   *and* npx for the same agent (the model then sees one name twice).
-- **Transport for our own content is git + `make` only** — our skills never go through npx, a
+- **Transport for our own content is git + `just` only** — our skills never go through npx, a
   plugin, or a lock file; a tool that owns a directory must not own ours.
 - **npx targeting — one name must be reachable by each agent exactly once.** `-a claude-code` alone
   already reaches Hermes (it reads `~/.claude/skills`), so never add `-a hermes-agent`: two roots
@@ -121,7 +121,7 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
 ## Known drift (trust nothing blindly)
 
 - actionlint and zizmor are active; pip-audit, bandit and markdown-link-check remain disabled in `.pre-commit-config.yaml`
-- `make docker-prod`/`docker-dev` don't exist
+- `just docker-prod`/`docker-dev` don't exist
 - Docs said `_PRIMARY_MANAGERS_BY_DISTRO` — the real constant is `_UI_VISIBLE_MANAGERS_BY_DISTRO`
 - `properdocs.yml` uses `docs_dir: .` — new top-level dirs must join the exclude glob or they
   get crawled into the published site

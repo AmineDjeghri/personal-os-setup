@@ -76,15 +76,15 @@ repos:
       # Every .claude/skills skill needs a working .agents/skills symlink
       - id: skills-check
         name: skills-check
-        entry: make skills-check
+        entry: just skills-check
         language: system
         pass_filenames: false
       # Strict docs build: fails on broken links and anchors
       - id: mkdocs-build
         name: properdocs build --strict
-        entry: make docs-build
+        entry: just docs-build
         language: system
-        files: ^(docs/|src/personal_os_setup/|scripts/gen_.*\.py$|properdocs\.yml$|pyproject\.toml$|uv\.lock$|makefiles/(build|check_format)\.mk$|[^/]+\.md$)
+        files: ^(docs/|src/personal_os_setup/|scripts/gen_.*\.py$|properdocs\.yml$|pyproject\.toml$|uv\.lock$|justfile$|[^/]+\.md$)
         pass_filenames: false
 
 

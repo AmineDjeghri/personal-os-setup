@@ -1,12 +1,12 @@
 #!/bin/bash
-# Shared by chezmoi and make. Authored files remain ordinary chezmoi-managed files.
+# Shared by chezmoi and just. Authored files remain ordinary chezmoi-managed files.
 # Installs only what is missing, broken, unlinked or out of step with the lock (FORCE=1: everything).
 # Each skill is installed with ONE npx call naming every selected agent: only then does npx keep a
 # canonical copy under ~/.agents/skills and link ~/.claude/skills/<name> to it (a single-agent call
-# writes an independent copy and replaces an existing link). STRICT=1 (make) fails on missing
+# writes an independent copy and replaces an existing link). STRICT=1 (just) fails on missing
 # tooling, the optional chezmoi replay SKIPs instead. Every install is checked afterwards.
 # Lock drift (verify exits 2) is advisory: the chezmoi replay warns and succeeds so it never blocks
-# the deployment of authored files; STRICT=1 (make, the TUI Skills tab) reports exit 2 instead.
+# the deployment of authored files; STRICT=1 (just, the TUI Skills tab) reports exit 2 instead.
 set -eu
 set -o pipefail
 
@@ -79,7 +79,7 @@ done <<< "$pending"
 rc=0
 helper_run verify || rc=$?
 if [ "$rc" -eq 2 ] && [ "${STRICT:-0}" != 1 ]; then
-    log "WARNING lock drift (see above); run the Skills tab or make skills-status to review" >&2
+    log "WARNING lock drift (see above); run the Skills tab or just skills-status to review" >&2
     exit 0
 fi
 exit "$rc"

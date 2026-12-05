@@ -54,7 +54,7 @@ resume_release_tag() {
   else
     status=$?
     [[ "$status" == 2 ]] || die "could not check remote $TAG"
-    make --no-print-directory test-installation
+    just test-installation
     clean_tree
     if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
       head="$(git rev-parse HEAD)" || die "could not resolve HEAD"
@@ -115,7 +115,7 @@ pull or push first"
       output "released=false"
       return
     fi
-    # build_command updates the lock and runs make test-installation before commit/tag/push.
+    # build_command updates the lock and runs just test-installation before commit/tag/push.
     GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null \
       env -u GITHUB_OUTPUT "$UV" run --no-sync semantic-release -v version --no-vcs-release
     version_tag
@@ -137,7 +137,7 @@ cmd_assets() (
   local files=()
   paths="$("$UV" run --no-sync python scripts/check_artifacts.py)" || die "artifact check failed"
   while IFS= read -r file; do files+=("$file"); done <<< "$paths"
-  if [[ "$ARTIFACTS_CHECKED" != true ]]; then make --no-print-directory test-wheel; fi
+  if [[ "$ARTIFACTS_CHECKED" != true ]]; then just test-wheel; fi
   github_token
   if ! gh release view "$TAG" >/dev/null 2>&1; then
     local flags=(--verify-tag --title "$TAG" --generate-notes)
@@ -154,7 +154,7 @@ cmd_assets() (
 cmd_release() {
   cmd_version
   [[ "$RELEASE_READY" == true ]] || return 0
-  if [[ "$ARTIFACTS_CHECKED" != true ]]; then make --no-print-directory build-package; fi
+  if [[ "$ARTIFACTS_CHECKED" != true ]]; then just build-package; fi
   cmd_assets
 }
 
