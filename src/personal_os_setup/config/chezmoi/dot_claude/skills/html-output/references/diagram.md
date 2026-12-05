@@ -72,8 +72,14 @@ screenshot with a Chromium-based browser (lookup: Browser in [SKILL.md](../SKILL
 It needs no Playwright and installs nothing. Scale
 defaults to 2 (a 2000x830 canvas gives a 4000x1660 PNG).
 
+The canvas height lives in three places: `<meta name="diagram-size">`, `#canvas{height}` in the
+CSS and the `svg.edges` `viewBox`. Change all three when rows are added: an element placed below
+the CSS height (a legend) is clipped in the PNG while `check` still passes.
+
+Removing or adding a card row means moving every element below it by the same amount: the `top:` of each node, band and legend, the zone heights, the edge `<path>` y values (one blue and one dashed per row), and the three canvas-height places above. A longer footer chip or legend text collides with its neighbour on the same line: widen the gap or shorten the text, then re-render.
+
 Always open the PNG and look at it: `check` does not catch a wrapped title, an arrow that
-crosses a card or a badge sitting on a label. Fix, re-render, look again. Say the PNG was
+crosses a card, a badge sitting on a label or a legend cut off at the bottom edge. Fix, re-render, look again. Say the PNG was
 not rendered only after searching for a browser as above.
 
 When running as root (containers, CI), Chromium refuses to start without `--no-sandbox`; `render` then reports
