@@ -1,16 +1,6 @@
 {
   "version": 3,
   "skills": {
-    "claude-code": {
-      "source": "NousResearch/hermes-agent",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/NousResearch/hermes-agent.git",
-      "commit": "7e8980cfb58103bd4134517db2f8cae5aea01be6",
-      "skillPath": "skills/autonomous-ai-agents/claude-code/SKILL.md",
-      "skillFolderHash": "f6dae140d69e863f10fff02e13b0b5151bf4ce2e",
-      "installedAt": "2026-10-18T23:18:05.114Z",
-      "updatedAt": "2026-11-28T01:45:55.404Z"
-    },
     "differential-review": {
       "source": "trailofbits/skills",
       "sourceType": "github",
@@ -30,16 +20,6 @@
       "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
       "installedAt": "2026-10-18T23:18:09.096Z",
       "updatedAt": "2026-11-28T01:45:58.623Z"
-    },
-    "hermes-agent": {
-      "source": "NousResearch/hermes-agent",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/NousResearch/hermes-agent.git",
-      "commit": "7e8980cfb58103bd4134517db2f8cae5aea01be6",
-      "skillPath": "skills/autonomous-ai-agents/hermes-agent/SKILL.md",
-      "skillFolderHash": "c679822ce59175bda489e28dea9d7799e769e534",
-      "installedAt": "2026-10-18T23:18:18.837Z",
-      "updatedAt": "2026-11-28T01:46:03.843Z"
     },
     "diagnosing-bugs": {
       "source": "mattpocock/skills",

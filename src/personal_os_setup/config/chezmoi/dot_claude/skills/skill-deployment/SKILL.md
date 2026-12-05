@@ -78,7 +78,7 @@ copy-only: it overwrites whatever is live and deletes nothing.
   (e.g. a `docs/...`-hosted one): `cp -R` follows the symlink and writes through it into the
   tracked source. Keep the symlink, don't duplicate the directory.
 
-**Drift:** `make skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `make skills-personal-repo-to-live FORCE=1` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. A `DIFFERS` whose only detail is `Only in <live>: __pycache__` is bytecode, not drift. To deploy an unmerged branch, run the make target from a clean `git worktree add --detach <scratch> origin/<branch>`, never from a worktree another session is editing (its uncommitted edits would ship), and diff each `DIFFERS` skill first: a live-only lesson is overwritten and must be ported into the repo. Save a live skill: `make skills-personal-live-to-repo NAME=<name>`.
+**Drift:** `make skills-status` (one read-only report: per-skill OK/DIFFERS/MISSING, Codex links, Hermes name clashes, unlisted skills, third-party content; non-zero on any problem). `skills-personal-repo-to-live` runs the same scan as its gate: only a DIFFERS aborts. Override with `make skills-personal-repo-to-live FORCE=1` only after porting the live edit into the repo — see `references/deploy-drift-and-reconciliation.md`. A `DIFFERS` whose only detail is `Only in <live>: __pycache__` or `Files …/__pycache__/*.pyc differ` is bytecode, not drift (confirm with `diff -rq -x __pycache__ <repo-skill> <live-skill>`; empty output = identical). To deploy an unmerged branch, run the make target from a clean `git worktree add --detach <scratch> origin/<branch>`, never from a worktree another session is editing (its uncommitted edits would ship), and diff each `DIFFERS` skill first: a live-only lesson is overwritten and must be ported into the repo. Save a live skill: `make skills-personal-live-to-repo NAME=<name>`.
 
 ## Third-party skills — `npx skills` (skills-only packs)
 
@@ -105,10 +105,10 @@ copy-only: it overwrites whatever is live and deletes nothing.
   explicitly to enable it. A strict replay fails instead.
 - **Windows Git Bash** → the replay attempts the same installation and surfaces errors; no silent no-op.
 
-**Lock carve-out:** `claude-code` and `hermes-agent` come from
-`NousResearch/hermes-agent` and also ship with Hermes. Installing them in Claude/Codex is intentional;
-if Hermes also has a bundled copy under `~/.hermes/skills`, run `make skills-status` and reconcile the
-duplicate. Never add Hermes as a separate npx target.
+**No carve-out:** `claude-code` and `hermes-agent` ship with Hermes (bundled), so they are not in the lock.
+Never add them, or any name Hermes ships, as an npx install. A same-name clash only happens when ONE Hermes reads
+both roots (`~/.hermes/skills` plus `~/.claude/skills` from `external_dirs`); check `external_dirs` in `config.yaml`
+and `make skills-status` before concluding two copies are harmless.
 
 For the `npx skills` install recipe (targeting, symlink layout, lock location, updating, name checks, plugin-pack
 exception) see `agent-skills-architecture` → `references/installing-and-vetting-skills.md` § "npx skills recipe".

@@ -109,8 +109,8 @@ Full validation targets reject `ARGS` and `PYTEST_ADDOPTS`; use `test-local ARGS
   already reaches Hermes (it reads `~/.claude/skills`), so never add `-a hermes-agent`: two roots
   Hermes reads → `Ambiguous skill name … Refusing to guess`. `-a claude-code -a codex` is safe
   (disjoint readers); **never `-a '*'`**, which expands to that bad pair. Keep third-party names
-  disjoint from shipped/deployed ones, and check before installing (the lock's two
-  `NousResearch/hermes-agent` names are a documented exception — see `skill-deployment`).
+  disjoint from shipped/deployed ones, and check before installing (names Hermes ships
+  are never installed through npx).
 - **Not authored here:** `skill-creator` is third-party (`anthropics/skills`, in the npx lock — the account sync
   is off, so this is its only copy). `hermes-s6-container-supervision` is the agent's official optional skill
   (`hermes skills repair-official <name> --restore --yes`).
