@@ -143,6 +143,11 @@ run_logged() (
 run_logged just install-prod
 link_command
 
+if [ "${PERSONAL_OS_SETUP_SKIP_RUN:-}" = "1" ]; then
+    echo "✅ Installed (PERSONAL_OS_SETUP_SKIP_RUN=1: not starting the app)."
+    exit 0
+fi
+
 # NOTE: The UI requires a real TTY. Piping stdout through `tee` makes stdout a pipe
 # and can break terminal ioctls. We only use `tee` for non-interactive steps.
 if [ -t 1 ]; then

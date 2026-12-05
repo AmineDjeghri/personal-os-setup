@@ -109,6 +109,31 @@ function Fixture-Just {
 """
 
 
+def run_bootstrap(tmp_path, scenario, **env):
+    root = tmp_path / "personal-os-setup"
+    root.mkdir()
+    log = root / "calls.jsonl"
+    log.write_text("")
+    harness = tmp_path / "harness.ps1"
+    harness.write_text(HARNESS, encoding="utf-8")
+    result = subprocess.run(
+        [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(harness)],
+        cwd=root,
+        env=dict(
+            os.environ,
+            INSTALL_FIXTURE=str(root),
+            INSTALL_SCRIPT=str(REPO / "install_windows.ps1"),
+            INSTALL_SCENARIO=scenario,
+            **env,
+        ),
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    calls = [json.loads(line) for line in log.read_text(encoding="utf-8-sig").splitlines()]
+    return result, calls
+
+
 @pytest.mark.parametrize(
     ("scenario", "targets", "code"),
     [
@@ -126,26 +151,7 @@ function Fixture-Just {
 def test_bootstrap_never_continues_after_critical_command_failure(
     tmp_path, scenario, targets, code
 ):
-    root = tmp_path / "personal-os-setup"
-    root.mkdir()
-    log = root / "calls.jsonl"
-    log.write_text("")
-    harness = tmp_path / "harness.ps1"
-    harness.write_text(HARNESS, encoding="utf-8")
-    result = subprocess.run(
-        [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(harness)],
-        cwd=root,
-        env=dict(
-            os.environ,
-            INSTALL_FIXTURE=str(root),
-            INSTALL_SCRIPT=str(REPO / "install_windows.ps1"),
-            INSTALL_SCENARIO=scenario,
-        ),
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    calls = [json.loads(line) for line in log.read_text(encoding="utf-8-sig").splitlines()]
+    result, calls = run_bootstrap(tmp_path, scenario)
     assert [call["arguments"][-1] for call in calls if call["name"] == "just"] == targets
     if code:
         assert result.returncode != 0
@@ -167,3 +173,10 @@ def test_bootstrap_never_continues_after_critical_command_failure(
         assert any(call["name"] == "winget" and "Casey.Just" in call["arguments"] for call in calls)
     if scenario == "no-git":
         assert calls[0]["name"] == "winget" and "Git.Git" in calls[0]["arguments"]
+
+
+def test_skip_run_stops_after_installation(tmp_path):
+    result, calls = run_bootstrap(tmp_path, "existing-git", PERSONAL_OS_SETUP_SKIP_RUN="1")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert [call["arguments"][-1] for call in calls if call["name"] == "just"] == ["install-prod"]
+    assert "Done" not in result.stdout

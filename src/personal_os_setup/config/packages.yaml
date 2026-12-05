@@ -21,6 +21,7 @@ packages:
         - curl
         - zsh
         - wget
+        - just # task runner for the repo recipes (`just --list`), needs 1.40+
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
         - btop # resource monitor (CPU/RAM/disk/net)
@@ -67,6 +68,7 @@ packages:
         - curl
         - zsh
         - wget
+        - just # task runner for the repo recipes (`just --list`), needs 1.40+
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
         - btop # resource monitor (CPU/RAM/disk/net)
@@ -85,6 +87,7 @@ packages:
         - zsh
         - curl
         - chezmoi # dotfile manager
+        - just # task runner for the repo recipes (`just --list`)
         - bat # cat clone with syntax highlighting
         - btop # resource monitor (CPU/RAM/disk/net)
         - duf # disk usage/free utility, nicer than `df`
@@ -186,6 +189,7 @@ packages:
         - base-devel
         - chezmoi # dotfile manager
         - make
+        - just # task runner for the repo recipes (`just --list`)
         - cmake
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
@@ -336,6 +340,7 @@ packages:
         - MongoDB.Compass.Full
         - ZedIndustries.Zed
         - GnuWin32.Make
+        - Casey.Just # task runner for the repo recipes (`just --list`)
       Devices Software:
         - Logitech.GHUB
         - Brother.iPrintScan

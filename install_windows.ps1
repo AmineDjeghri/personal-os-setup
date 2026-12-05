@@ -209,6 +209,10 @@ Ensure-Chezmoi
 Write-Host "Running: just install-prod" -ForegroundColor Yellow
 Invoke-Just -JustArguments @('install-prod')
 Install-CommandShim
+if ($env:PERSONAL_OS_SETUP_SKIP_RUN -eq '1') {
+    Write-Host "Installed (PERSONAL_OS_SETUP_SKIP_RUN=1: not starting the app)." -ForegroundColor Green
+    exit 0
+}
 Write-Host "Running: just run" -ForegroundColor Yellow
 Invoke-Just -JustArguments @('run')
 Write-Host "Done" -ForegroundColor Green

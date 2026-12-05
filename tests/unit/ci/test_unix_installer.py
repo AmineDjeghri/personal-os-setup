@@ -151,6 +151,13 @@ def test_successful_install_keeps_logging_and_runs_app(installer):
     assert "fixture run" in next((root / ".logs").glob("*.log")).read_text()
 
 
+def test_skip_run_stops_after_installation(installer):
+    result, calls, _ = installer(False, PERSONAL_OS_SETUP_SKIP_RUN="1")
+    assert result.returncode == 0
+    assert [args for name, args in calls if name == "just"] == [["install-prod"]]
+    assert not any(name == "script" for name, _ in calls)
+
+
 def test_failed_pull_stops_before_installation(installer):
     result, calls, _ = installer(False, FAIL_PULL="19")
     assert result.returncode == 19
