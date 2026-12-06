@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.11.0 (2026-12-06)
+
+### Features
+
+- Implement JetBrainsMono Nerd Font installation across multiple platforms (#187)
+  ([#187](https://github.com/AmineDjeghri/personal-os-setup/pull/187),
+  [`554e774`](https://github.com/AmineDjeghri/personal-os-setup/commit/554e774bc5908aea8f6d353c6602e1bb23b94899))
+
+
 ## v1.10.0 (2026-12-06)
 
 ### Documentation
