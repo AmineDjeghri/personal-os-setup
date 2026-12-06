@@ -2,9 +2,8 @@
 
 ## Zone rules (companion to the zones table in `SKILL.md`)
 
-- One Hermes brain runs in two HA addon containers (agent + webui) over ONE persistent home, mounted
-  `/config` in both (the webui symlinks it at start). Always write `/config/...`; `/addon_configs/<repo>_<slug>`
-  is the host spelling and does not exist inside the agent container.
+- The Hermes add-on's persistent home is mounted at `/config`. Always write `/config/...`; `/addon_configs/<repo>_<slug>`
+  is the host spelling and does not exist inside the container.
 - NEVER copy bundled Hermes skills into the shared dir: they are tool-coupled (`ha_*`/Hermes tools), auto-updated,
   and duplicate names collide. Extract the user's customizations into shared skills instead.
 - Shared-dir skills must stay agent-agnostic: terminal/git/gh + stdlib, no Hermes tool references, no single

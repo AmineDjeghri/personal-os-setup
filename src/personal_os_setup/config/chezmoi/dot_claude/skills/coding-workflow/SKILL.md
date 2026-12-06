@@ -86,6 +86,9 @@ Never assume a repo follows another repo's flow. Before committing/pushing/openi
 ### Global rules (all repos)
 
 - Approval prompts often time out → prefer approval-free git ops (regular push, new commit, merge over rebase, no force-push/remote deletes). **Technique, not permission:** this line is not a standing yes — `git commit` and `git push` each still need the user's explicit per-action approval.
+- **Privacy in repos, docs and metadata** (commit subjects and PR titles/bodies included): never write real hostnames, subdomains,
+  domain details or tunnel-mapping placeholders (`service.<domain>`). Describe services generically and keep live findings
+  about the user's network in chat.
 
 ## 6. Hermes orchestrator only
 

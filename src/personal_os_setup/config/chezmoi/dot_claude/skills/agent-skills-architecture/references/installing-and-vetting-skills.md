@@ -61,7 +61,7 @@ the same skill name confuse the model:
 
 ### Querying the registry when the CLI is absent
 
-The webui container ships no CLI, so the registry gets queried over HTTP. skills.sh has no public API yet (a
+Where no CLI is available, the registry gets queried over HTTP. skills.sh has no public API yet (a
 browsable `/api/skills` endpoint is an open feature request, vercel-labs/skills#426) and its pages are a
 client-side app, so fetching a search URL returns an empty shell. What works:
 
@@ -146,8 +146,6 @@ npx skills add <owner>/<repo> -a claude-code -a codex -g -y                     
   proof the agent listed it.
 - **Supply-chain panel runs pre-install** (Gen / Socket / Snyk). Record the verdict with the lock —
   a replay cannot re-prove it.
-- **Node is only in the agent container.** The webui container ships no Node by design, so `npx`
-  does not exist there.
 
 **Packs that ship their own per-harness plugins are NOT this flow.** Install them per harness through
 that harness's native channel, one canal per agent — never plugin *and* npx for the same agent.
