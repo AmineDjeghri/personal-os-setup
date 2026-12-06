@@ -49,6 +49,7 @@ the design branch by branch until nothing is left open.
 - Branch from the repo's base branch (`main` unless the repo says otherwise); conventional commit and PR
   title — most repos squash-merge, so the PR title becomes the released commit message.
 - Verify the real artifact, not the summary: the diff, the CI run status, the PR state.
+- Check the PR state (`gh pr view <n> --json state`) before pushing a follow-up commit to its branch: after a squash merge the branch is auto-deleted, so a push silently recreates it outside any PR and its older commits duplicate what main already has. Cut a fresh branch from `origin/main`, `git cherry-pick` only the new commit (in a worktree), and open a new PR.
 - Triage a red CI run from its log, not the summary: `gh run view <run-id> --log-failed`, grep `FAILED|Error|Traceback`. An aggregate job ("required validation") fails only because another job did — fix the first red job. A failure on an OS you cannot run (Windows from Linux) gets a root cause read from the log, a fix reasoned from it, and a PR note that CI is the proof.
 - Tests that run a CLI via `subprocess.run(text=True)` need `encoding="utf-8"` when it prints non-ASCII: the Windows default is cp1252, the reader thread dies and `stdout` is `None`, which surfaces as a misleading `TypeError`.
 
