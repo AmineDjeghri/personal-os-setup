@@ -108,3 +108,16 @@ class TestPackagesConfig:
         assert system == "darwin"
         assert distro == "darwin"
         assert len(packages) > 0
+
+
+class TestFontInstall:
+    """Real JetBrainsMono Nerd Font install on macOS (Homebrew cask)."""
+
+    def test_install_jetbrainsmono_nerd_font(self):
+        """Installing the font should succeed and the cask must be installed afterwards."""
+        from personal_os_setup.tasks.managers.darwin_brew import DarwinBrewCaskManager
+        from personal_os_setup.tasks.system.font import install_jetbrainsmono_nerd_font
+
+        result = install_jetbrainsmono_nerd_font()
+        assert result.ok is True, f"font install failed: {result.summary}\n{result.details}"
+        assert DarwinBrewCaskManager().is_installed("font-jetbrains-mono-nerd-font")

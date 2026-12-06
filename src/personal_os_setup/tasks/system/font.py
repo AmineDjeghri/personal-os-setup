@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import os
 import platform
 import shutil
-import tempfile
 import zipfile
 from importlib import resources
 from importlib.resources.abc import Traversable
@@ -13,7 +11,48 @@ from personal_os_setup.detect_os import _is_wsl
 
 from personal_os_setup.tasks.commands import run
 from personal_os_setup.tasks.managers.arch_pacman import ArchPacmanManager
+from personal_os_setup.tasks.managers.base import PackageManager
+from personal_os_setup.tasks.managers.darwin_brew import DarwinBrewCaskManager
+from personal_os_setup.tasks.managers.ubuntu_apt import UbuntuAptManager
+from personal_os_setup.tasks.managers.windows_winget import WindowsWingetManager
 from personal_os_setup.tasks.task import TaskResult
+
+_FONT_NAME = "JetBrainsMono Nerd Font"
+_PACMAN_FONT_PACKAGE = "ttf-jetbrains-mono-nerd"
+# apt has no real Nerd Font: plain JetBrains Mono + the Nerd icon glyphs as a fontconfig fallback.
+_APT_FONT_PACKAGES = ("fonts-jetbrains-mono", "fonts-nerd-symbols")
+_BREW_FONT_CASK = "font-jetbrains-mono-nerd-font"
+_WINGET_FONT_ID = "DEVCOM.JetBrainsMonoNerdFont"
+_TERMINAL_HINT = f"Set your terminal font to '{_FONT_NAME}' (restart the terminal if needed)."
+
+
+def _install_with_manager(pm: PackageManager, package: str) -> TaskResult:
+    """Install the font through a package manager, skipping when already present."""
+    if pm.is_installed(package):
+        return TaskResult(
+            ok=True,
+            summary=f"{_FONT_NAME} already installed",
+            details=f"{package} ({pm.name})\n{_TERMINAL_HINT}",
+        )
+    res = pm.install(package)
+    details = res.details if not res.ok else f"{package} ({pm.name})\n{_TERMINAL_HINT}"
+    return TaskResult(ok=res.ok, summary=res.summary, details=details)
+
+
+def _install_with_apt() -> TaskResult | None:
+    """Install the apt font pair; return None when apt cannot provide it (caller falls back)."""
+    apt = UbuntuAptManager()
+    details: list[str] = []
+    for package in _APT_FONT_PACKAGES:
+        if apt.is_installed(package):
+            details.append(f"{package} (already installed)")
+            continue
+        res = apt.install(package)
+        if not res.ok:
+            return None
+        details.append(f"{package} (apt)")
+    details.append(_TERMINAL_HINT)
+    return TaskResult(ok=True, summary=f"{_FONT_NAME} installed", details="\n".join(details))
 
 
 def _packaged_font_zip() -> Traversable:
@@ -47,147 +86,61 @@ def _extract_font_files(*, zip_res: Traversable, dest_dir: Path) -> list[Path]:
     return extracted
 
 
-def install_jetbrainsmono_nerd_font() -> TaskResult:
-    system = platform.system().lower()
+def _install_linux_zip(zip_res: Traversable) -> TaskResult:
+    """Fallback for Linux distros without a Nerd Font package (apt/dnf): extract the bundled zip."""
+    dest_dir = Path.home() / ".local" / "share" / "fonts" / "JetBrainsMonoNerdFont"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    if list(dest_dir.glob("*.ttf")) + list(dest_dir.glob("*.otf")):
+        return TaskResult(ok=True, summary=f"{_FONT_NAME} already installed", details=str(dest_dir))
 
     try:
-        zip_res = _packaged_font_zip()
+        extracted = _extract_font_files(zip_res=zip_res, dest_dir=dest_dir)
     except Exception as e:  # noqa: BLE001
-        return TaskResult(ok=False, summary="locate packaged font zip: failed", details=str(e))
+        return TaskResult(ok=False, summary="extract fonts: failed", details=str(e))
+
+    actions: list[str] = [f"installed {len(extracted)} font files", str(dest_dir)]
+    if shutil.which("fc-cache") is not None:
+        res = run(["fc-cache", "-f", str(dest_dir)], check=False)
+        actions.append("ran: fc-cache -f")
+        details = (res.stdout + "\n" + res.stderr).strip()
+        if details:
+            actions.append(details)
+    actions.append(_TERMINAL_HINT)
+    return TaskResult(ok=True, summary=f"{_FONT_NAME} installed", details="\n".join(actions))
+
+
+def install_jetbrainsmono_nerd_font() -> TaskResult:
+    """Install JetBrainsMono Nerd Font using the platform's package manager.
+
+    macOS uses the Homebrew cask, Windows uses winget, Arch uses pacman, Ubuntu/Debian
+    use apt (plain font + Nerd symbols fallback). If apt fails, or on other Linux distros,
+    the bundled zip is extracted instead.
+    """
+    system = platform.system().lower()
+
+    if system == "darwin":
+        return _install_with_manager(DarwinBrewCaskManager(), _BREW_FONT_CASK)
+
+    if system == "windows":
+        return _install_with_manager(WindowsWingetManager(), _WINGET_FONT_ID)
 
     if system == "linux":
         if _is_wsl():
             return TaskResult(
                 ok=False,
-                summary="You are running WSL, JetBrainsMono Nerd Font should be installed on Windows.",
+                summary=f"You are running WSL, {_FONT_NAME} should be installed on Windows.",
             )
         if shutil.which("pacman") is not None:
-            _PACMAN_FONT_PACKAGE = "ttf-jetbrains-mono-nerd"
-            pacman = ArchPacmanManager()
-            if pacman.is_installed(_PACMAN_FONT_PACKAGE):
-                return TaskResult(
-                    ok=True,
-                    summary="JetBrainsMono Nerd Font already installed",
-                    details=f"{_PACMAN_FONT_PACKAGE} (pacman)",
-                )
-            res = pacman.install(_PACMAN_FONT_PACKAGE)
-            return TaskResult(ok=res.ok, summary=res.summary, details=res.details)
-
-        dest_dir = Path.home() / ".local" / "share" / "fonts" / "JetBrainsMonoNerdFont"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-
-        already = list(dest_dir.glob("*.ttf")) + list(dest_dir.glob("*.otf"))
-        if already:
-            return TaskResult(
-                ok=True, summary="JetBrainsMono Nerd Font already installed", details=str(dest_dir)
-            )
-
+            return _install_with_manager(ArchPacmanManager(), _PACMAN_FONT_PACKAGE)
+        if shutil.which("apt-get") is not None:
+            apt_result = _install_with_apt()
+            if apt_result is not None:
+                return apt_result
         try:
-            extracted = _extract_font_files(zip_res=zip_res, dest_dir=dest_dir)
+            zip_res = _packaged_font_zip()
         except Exception as e:  # noqa: BLE001
-            return TaskResult(ok=False, summary="extract fonts: failed", details=str(e))
-
-        actions: list[str] = [f"installed {len(extracted)} font files", str(dest_dir)]
-
-        if shutil.which("fc-cache") is not None:
-            res = run(["fc-cache", "-f", str(dest_dir)], check=False)
-            details = (res.stdout + "\n" + res.stderr).strip()
-            actions.append("ran: fc-cache -f")
-            if details:
-                actions.append(details)
-
-        return TaskResult(
-            ok=True, summary="JetBrainsMono Nerd Font installed", details="\n".join(actions).strip()
-        )
-
-    if system == "windows":
-        localappdata = os.environ.get("LOCALAPPDATA")
-        if not localappdata:
-            return TaskResult(ok=False, summary="LOCALAPPDATA not set")
-
-        dest_dir = Path(localappdata) / "Microsoft" / "Windows" / "Fonts"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-
-        actions: list[str] = [str(dest_dir)]
-
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                tmp_dir = Path(tmp)
-                extracted = _extract_font_files(zip_res=zip_res, dest_dir=tmp_dir)
-                if not extracted:
-                    return TaskResult(ok=False, summary="no font files found in zip")
-
-                copied: list[Path] = []
-                for font_file in extracted:
-                    target = dest_dir / font_file.name
-                    if not target.exists():
-                        shutil.copy2(font_file, target)
-                        copied.append(target)
-
-                actions.append(f"copied {len(copied)} font files")
-
-                try:
-                    import winreg  # type: ignore
-
-                    key_path = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts"
-                    with winreg.OpenKey(
-                        winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_SET_VALUE
-                    ) as key:
-                        for p in copied:
-                            value_name = f"{p.stem} (TrueType)"
-                            winreg.SetValueEx(key, value_name, 0, winreg.REG_SZ, p.name)
-                    actions.append("registered fonts in HKCU")
-                except Exception as e:  # noqa: BLE001
-                    actions.append("font registry update failed")
-                    actions.append(str(e))
-
-                try:
-                    import ctypes
-
-                    for p in copied:
-                        ctypes.windll.gdi32.AddFontResourceW(str(p))
-                    ctypes.windll.user32.SendMessageW(0xFFFF, 0x001D, 0, 0)
-                except Exception:  # noqa: BLE001
-                    pass
-
-        except Exception as e:  # noqa: BLE001
-            return TaskResult(ok=False, summary="install fonts: failed", details=str(e))
-
-        return TaskResult(
-            ok=True, summary="JetBrainsMono Nerd Font installed", details="\n".join(actions).strip()
-        )
-
-    if system == "darwin":
-        dest_dir = Path.home() / "Library" / "Fonts"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-
-        already = list(dest_dir.glob("JetBrainsMono*"))
-        if already:
-            return TaskResult(
-                ok=True, summary="JetBrainsMono Nerd Font already installed", details=str(dest_dir)
-            )
-
-        actions: list[str] = [str(dest_dir)]
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                tmp_dir = Path(tmp)
-                extracted = _extract_font_files(zip_res=zip_res, dest_dir=tmp_dir)
-                if not extracted:
-                    return TaskResult(ok=False, summary="no font files found in zip")
-
-                copied: list[Path] = []
-                for font_file in extracted:
-                    target = dest_dir / font_file.name
-                    if not target.exists():
-                        shutil.copy2(font_file, target)
-                        copied.append(target)
-                actions.append(f"copied {len(copied)} font files")
-                actions.append("Restart terminal apps to pick up the new font")
-        except Exception as e:  # noqa: BLE001
-            return TaskResult(ok=False, summary="install fonts: failed", details=str(e))
-
-        return TaskResult(
-            ok=True, summary="JetBrainsMono Nerd Font installed", details="\n".join(actions).strip()
-        )
+            return TaskResult(ok=False, summary="locate packaged font zip: failed", details=str(e))
+        return _install_linux_zip(zip_res)
 
     return TaskResult(ok=False, summary=f"Unsupported OS for font install: {system}")

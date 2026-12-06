@@ -133,3 +133,18 @@ class TestPackagesConfig:
         assert system == "linux"
         assert distro == "ubuntu"
         assert len(packages) > 0
+
+
+class TestFontInstall:
+    """Real JetBrainsMono Nerd Font install on Ubuntu (apt pair)."""
+
+    def test_install_jetbrainsmono_nerd_font(self):
+        """Installing the font should succeed and register JetBrains Mono with fontconfig."""
+        import subprocess
+
+        from personal_os_setup.tasks.system.font import install_jetbrainsmono_nerd_font
+
+        result = install_jetbrainsmono_nerd_font()
+        assert result.ok is True, f"font install failed: {result.summary}\n{result.details}"
+        fc = subprocess.run(["fc-list"], capture_output=True, text=True, check=False)
+        assert "jetbrains" in fc.stdout.lower()
