@@ -3195,7 +3195,7 @@ Windows/CachyOS and their alternatives, check
 <h2 id="6-testing-the-macos-flow-in-a-vm">6. Testing the macOS flow in a VM<a class="headerlink" href="#6-testing-the-macos-flow-in-a-vm" title="Permanent link">&para;</a></h2>
 <p>You can exercise the macOS flow (the app's darwin tasks drive Homebrew) end to end in a disposable VM from a Linux host,
 with <a href="https://github.com/quickemu-project/quickemu">Quickemu</a> — <strong>not</strong> libvirt, so this works differently from the other
-<code>make vm-*</code> targets (see the shared <a href="../vm/">Testing this project in a VM</a> page for host setup and cleanup).</p>
+<code>just vm-*</code> targets (see the shared <a href="../vm/">Testing this project in a VM</a> page for host setup and cleanup).</p>
 <table>
 <thead>
 <tr>
@@ -3205,7 +3205,7 @@ with <a href="https://github.com/quickemu-project/quickemu">Quickemu</a> — <st
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-macos</code></td>
+<td><code>just vm-macos</code></td>
 <td>macOS via Quickemu; downloads Apple's recovery image on first run. <code>MACOS_VERSION=sonoma</code> picks another release (default <code>tahoe</code>)</td>
 </tr>
 </tbody>
@@ -3220,26 +3220,26 @@ with <a href="https://github.com/quickemu-project/quickemu">Quickemu</a> — <st
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-list</code></td>
+<td><code>just vm-list</code></td>
 <td><strong>Does not show</strong> the macOS guest (it isn't a libvirt VM); it lists only libvirt guests</td>
 </tr>
 <tr>
-<td><code>make vm-clean</code></td>
-<td>Wipes the macOS guest (<code>.vm/macos/</code>) including Apple's recovery image, so the next <code>make vm-macos</code> downloads it again; skips it if still running</td>
+<td><code>just vm-clean</code></td>
+<td>Wipes the macOS guest (<code>.vm/macos/</code>) including Apple's recovery image, so the next <code>just vm-macos</code> downloads it again; skips it if still running</td>
 </tr>
 <tr>
-<td><code>make vm-clean-isos</code></td>
+<td><code>just vm-clean-isos</code></td>
 <td>Does not touch the macOS guest (its recovery image lives in <code>.vm/macos/</code>); only clears cached ISOs of the other guests</td>
 </tr>
 </tbody>
 </table>
 <ol>
-<li>Install Quickemu on the Linux host once (it isn't part of <code>make vm-deps</code>): <code>paru -S quickemu</code> on Arch/CachyOS, or the
+<li>Install Quickemu on the Linux host once (it isn't part of <code>just vm-deps</code>): <code>paru -S quickemu</code> on Arch/CachyOS, or the
    install section of its README elsewhere.</li>
 <li>Download and boot the guest (several GB from Apple; a window opens; pick another release with
    <code>MACOS_VERSION=sonoma</code>):</li>
 </ol>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>vm-macos
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>just<span class="w"> </span>vm-macos
 </span></code></pre></div>
 <p>First boot lands in macOS Recovery.
    Pick the right disk, or the installer reports "37.6 MB free": in <em>Disk Utility</em> use <strong>View → Show All Devices</strong> and
@@ -3247,10 +3247,10 @@ with <a href="https://github.com/quickemu-project/quickemu">Quickemu</a> — <st
    <code>Macintosh HD</code>. Ignore the other two: <strong>QEMU HARDDISK Media</strong> (~400 MB) is the OpenCore bootloader, and the ~2.5 GB
    volume (<code>disk2s1</code>) is the Recovery image you booted from. Then choose <em>Reinstall macOS</em> and select <code>Macintosh HD</code>.
    The install runs in stages and reboots into the OpenCore menu each time, which defaults to the Recovery/installer entry.
-   Expect to pick the installer entry (or re-run <code>make vm-macos</code> and pick it again) <strong>2-3 times</strong> until the menu shows the
+   Expect to pick the installer entry (or re-run <code>just vm-macos</code> and pick it again) <strong>2-3 times</strong> until the menu shows the
    disk name you chose, <code>Macintosh HD</code>: that entry is the installed system. Select it, don't reinstall again.
-   Click through Setup Assistant afterwards. Re-running <code>make vm-macos</code> later just starts the existing guest again.
-3. Inside the guest, open Terminal and install the <strong>Command Line Tools</strong> (they provide <code>git</code> and <code>make</code>, which
+   Click through Setup Assistant afterwards. Re-running <code>just vm-macos</code> later just starts the existing guest again.
+3. Inside the guest, open Terminal and install the <strong>Command Line Tools</strong> (they provide <code>git</code>, which
    <code>install_unix.sh</code> needs):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>xcode-select<span class="w"> </span>--install
 </span></code></pre></div>
@@ -3262,15 +3262,15 @@ with <a href="https://github.com/quickemu-project/quickemu">Quickemu</a> — <st
 <p>The guest is Intel (x86_64), so Homebrew installs under <code>/usr/local</code>. Open a new Terminal tab and check
    <code>brew --version</code> before going on.
 5. Run the app with the one-liner from the <a href="../../#linux-and-wsl2-and-macos">README</a> (it clones the repo into
-   <code>~/.personal-os-setup</code>, runs <code>make install-prod</code> and <code>make run</code>), then use <code>personal-os-setup</code> for later runs. Exercise the
+   <code>~/.personal-os-setup</code>, runs <code>just install-prod</code> and <code>just run</code>), then use <code>personal-os-setup</code> for later runs. Exercise the
    Packages tab (brew formulae/casks), the Zsh and dotfiles sections, etc.
-6. Re-run <code>make vm-macos</code> to start the existing guest again; use <code>make vm-clean</code> (table above) to delete it.</p>
+6. Re-run <code>just vm-macos</code> to start the existing guest again; use <code>just vm-clean</code> (table above) to delete it.</p>
 <p>Caveats:</p>
 <ul>
 <li><strong>Not libvirt:</strong> <code>quickget macos &lt;release&gt;</code> fetches OpenCore plus Apple's recovery image (multi-GB) into
-  <code>.vm/macos/macos-&lt;release&gt;/</code> and <code>quickemu</code> runs a plain QEMU process under your user. <code>make vm-list</code> and virt-manager
+  <code>.vm/macos/macos-&lt;release&gt;/</code> and <code>quickemu</code> runs a plain QEMU process under your user. <code>just vm-list</code> and virt-manager
   don't show it, and upstream has no libvirt import (<a href="https://github.com/quickemu-project/quickemu/issues/437">quickemu#437</a>).
-  <code>make vm-clean</code> wipes it (but leaves a still-running guest alone and tells you to shut it down first).</li>
+  <code>just vm-clean</code> wipes it (but leaves a still-running guest alone and tells you to shut it down first).</li>
 <li>Releases: <code>mojave catalina big-sur monterey ventura sonoma sequoia tahoe</code>; default <code>tahoe</code> (macOS 26, what <code>macos-26</code>
   runs in CI), override with <code>MACOS_VERSION</code>.</li>
 <li>CPU: SSE4.1 for Sierra+, <strong>AVX2 for Ventura+</strong> (the script checks <code>/proc/cpuinfo</code>). Some AMD Ryzen mobile CPUs

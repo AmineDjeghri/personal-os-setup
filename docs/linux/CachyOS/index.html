@@ -3831,9 +3831,7 @@ temperature, GPU name and general system information without opening settings.</
 <h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
 <p>Most of the packages below are managed by this project — run the app and install
 them from the UI rather than by hand:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>pacman<span class="w"> </span>-S<span class="w"> </span>make
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>./install_unix.sh
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>./install_unix.sh
 </span></code></pre></div>
 <p>The catalog lives in <code>src/personal_os_setup/config/packages.yaml</code>, under a single
 <code>cachyos:</code> key. This project targets CachyOS specifically — generic Arch and
@@ -4073,11 +4071,11 @@ querying mpv's live negotiated state over its JSON IPC socket rather than trusti
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-deps</code></td>
+<td><code>just vm-deps</code></td>
 <td>Run once first (then log out/in for the <code>libvirt</code>/<code>kvm</code> groups)</td>
 </tr>
 <tr>
-<td><code>make vm-cachyos</code></td>
+<td><code>just vm-cachyos</code></td>
 <td>CachyOS, manual ISO install; downloads the ISO and opens a GUI console</td>
 </tr>
 </tbody>
@@ -4092,22 +4090,22 @@ querying mpv's live negotiated state over its JSON IPC socket rather than trusti
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-list</code></td>
+<td><code>just vm-list</code></td>
 <td>List this project's libvirt VMs and their state</td>
 </tr>
 <tr>
-<td><code>make vm-clean</code></td>
+<td><code>just vm-clean</code></td>
 <td>Destroy and undefine all this project's VMs and wipe their disks (keeps cached ISOs)</td>
 </tr>
 <tr>
-<td><code>make vm-clean-isos</code></td>
-<td>Delete cached install ISOs too (re-downloaded on the next <code>make vm-*</code>)</td>
+<td><code>just vm-clean-isos</code></td>
+<td>Delete cached install ISOs too (re-downloaded on the next <code>just vm-*</code>)</td>
 </tr>
 </tbody>
 </table>
 <p>The ISO URL is scraped from SourceForge and is <strong>not checksum-verified</strong>; if that breaks, the script tells you to download
 the ISO yourself from <a href="https://cachyos.org/download/">cachyos.org</a>. Inside the guest, run the
-<a href="../../../#linux-and-wsl2-and-macos">Linux one-liner</a>, then <code>personal-os-setup</code>. Re-running <code>make vm-cachyos</code> starts the
+<a href="../../../#linux-and-wsl2-and-macos">Linux one-liner</a>, then <code>personal-os-setup</code>. Re-running <code>just vm-cachyos</code> starts the
 existing VM again.</p>
 <h2 id="apps-shortcuts">Apps shortcuts<a class="headerlink" href="#apps-shortcuts" title="Permanent link">&para;</a></h2>
 <p>For per-app configuration and shortcuts (Vicinae, Obsidian, PyCharm, Bitwarden, Nautilus,

@@ -3336,11 +3336,11 @@
 <a id="personal_os_setup.tasks.system.skills"></a>
     <div class="doc doc-contents first">
 
-        <p>Agent-skills management for the TUI "Skills" tab (the <code>make skills-*</code> targets, in Python).</p>
+        <p>Agent-skills management for the TUI "Skills" tab (the <code>just skills-*</code> targets, in Python).</p>
 <p>Authored skills live in the chezmoi source (<code>dot_claude/skills</code>) and are deployed to
 <code>~/.claude/skills</code>; third-party skills are installed by <code>npx skills</code> and recorded in a lock file
 that is copied into the repo. The shared <code>skills_support.py</code> helper (stdlib only, also used by
-chezmoi and Make) does the link/verify/drift work; this module orchestrates it and reports
+chezmoi and just) does the link/verify/drift work; this module orchestrates it and reports
 <code>TaskResult</code>s the TUI can show.</p>
 
 

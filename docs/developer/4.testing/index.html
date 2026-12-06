@@ -3160,12 +3160,12 @@
 <p>Run safe local checks; CI validates platform integration separately.</p>
 <h2 id="before-a-pull-request">Before a pull request<a class="headerlink" href="#before-a-pull-request" title="Permanent link">&para;</a></h2>
 <p>Complete <a href="../1.setup/">setup</a>, then run the three checks:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>make<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>make<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>just<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>just<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
 </span></code></pre></div>
-<p><code>make check</code> runs all three at once (and first warns if the Git hooks are missing):</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>check
+<p><code>just check</code> runs all three at once (and first warns if the Git hooks are missing):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>just<span class="w"> </span>check
 </span></code></pre></div>
 <p><code>test-all</code> covers the unit/isolated skills tests, archive validation and an isolated wheel installation
 that checks the installed version, entry point and bundled resources without starting the app.
@@ -3180,45 +3180,45 @@ It does not install dependencies or Git hooks.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>make check</code></td>
+<td><code>just check</code></td>
 <td><code>pre-commit-status</code>, <code>pre-commit</code>, <code>test-all</code> and <code>docs-build</code></td>
 </tr>
 <tr>
-<td><code>make test-local</code></td>
+<td><code>just test-local</code></td>
 <td>Unit and isolated skills suites; also the default pytest discovery</td>
 </tr>
 <tr>
-<td><code>make test-all</code></td>
+<td><code>just test-all</code></td>
 <td>Safe suites plus wheel/sdist checks and wheel installation</td>
 </tr>
 <tr>
-<td><code>make test-coverage</code></td>
+<td><code>just test-coverage</code></td>
 <td><code>test-all</code> with Python coverage in <code>reports/coverage.xml</code>; no threshold</td>
 </tr>
 <tr>
-<td><code>make test-installation</code></td>
+<td><code>just test-installation</code></td>
 <td>Build and verify archives, then smoke-check the installed wheel</td>
 </tr>
 <tr>
-<td><code>make pre-commit</code></td>
-<td>Static and docs hooks; <code>FILES="path/a path/b"</code> limits them to files</td>
+<td><code>just pre-commit</code></td>
+<td>Static and docs hooks; <code>--files path/a path/b</code> limits them to files</td>
 </tr>
 <tr>
-<td><code>make pre-commit-status</code></td>
+<td><code>just pre-commit-status</code></td>
 <td>Warn when the Git hooks are not installed</td>
 </tr>
 <tr>
-<td><code>make docs-build</code></td>
+<td><code>just docs-build</code></td>
 <td>Strict documentation build</td>
 </tr>
 <tr>
-<td><code>make build-package</code></td>
+<td><code>just build-package</code></td>
 <td>Build and verify the wheel/sdist</td>
 </tr>
 </tbody>
 </table>
-<p>Use <code>N=1</code> to debug the normally parallel tests (<code>N=4</code>). Empty test collection fails.
-For a filtered run, use <code>make test-local ARGS="-k release"</code>.
+<p>Use <code>just test-local 1</code> to debug the normally parallel tests (4 workers). Empty test collection fails.
+For a filtered run, use <code>just test-local -k release</code>.
 <code>check</code>, <code>test-all</code>, <code>test-coverage</code> and <code>test-integration</code> reject nonempty <code>ARGS</code>
 or <code>PYTEST_ADDOPTS</code>; collection and selection filters cannot count as full validation.</p>
 <h2 id="writing-tests">Writing tests<a class="headerlink" href="#writing-tests" title="Permanent link">&para;</a></h2>
@@ -3226,7 +3226,7 @@ or <code>PYTEST_ADDOPTS</code>; collection and selection filters cannot count as
 Use temporary directories, <code>tmp_path</code> and <code>monkeypatch</code> so parallel tests share no state, and
 synthetic catalogs/actions for frontend tests. Release/system tests use command stubs and never publish.
 Installer regressions cover failed steps and terminal/nonterminal exit status using temporary roots.
-The Windows harness runs with PowerShell and fake Git/winget/Make commands; it skips if PowerShell is absent.
+The Windows harness runs with PowerShell and fake Git/winget/uv/just commands; it skips if PowerShell is absent.
 Startup tests stub dependency synchronization, process restart and sudo.</p>
 <p>Coverage measures Python execution separately from subprocess, wheel and OS checks.
 The initial macOS/Python 3.14.8 baseline was 60% across 195 passing safe cases.</p>
@@ -3246,7 +3246,7 @@ The initial macOS/Python 3.14.8 baseline was 60% across 195 passing safe cases.<
 <td>POSIX deployment fixtures skip Windows</td>
 </tr>
 <tr>
-<td><code>make test-integration</code></td>
+<td><code>just test-integration</code></td>
 <td>Disposable CI hosts</td>
 <td>Linux/macOS install packages; Windows checks are read-only</td>
 </tr>
@@ -3256,21 +3256,21 @@ The initial macOS/Python 3.14.8 baseline was 60% across 195 passing safe cases.<
 <td>Not covered by hosted CI</td>
 </tr>
 <tr>
-<td>Arch container / <code>make act</code></td>
+<td>Arch container / <code>just act</code></td>
 <td>Explicit manual use</td>
 <td>May mutate the execution environment</td>
 </tr>
 </tbody>
 </table>
-<p><code>make test-integration</code> is for disposable CI hosts; do not run it on your workstation. Integration is serial;
+<p><code>just test-integration</code> is for disposable CI hosts; do not run it on your workstation. Integration is serial;
 empty, all-skipped, filtered, collection-only or failing runs fail. Other-platform skips are expected.
 A local pass covers local checks; required platform CI jobs must also pass.</p>
 <h2 id="static-and-documentation-hooks">Static and documentation hooks<a class="headerlink" href="#static-and-documentation-hooks" title="Permanent link">&para;</a></h2>
 <p>Hooks check formatting and lint (Ruff), syntax and whitespace, secrets, Markdown and spelling, the
 lockfile and the strict docs build, skill links, workflow syntax (actionlint) and workflow security (zizmor). Commitizen runs only at the commit-msg stage.
-<code>make install-dev</code> installs the Git hooks in a checkout (not in CI or Docker); run
-<code>make pre-commit-install</code> if that step failed, and <code>make pre-commit-status</code> (part of <code>make check</code>) warns
-when they are missing. <code>make pre-commit</code> only runs the hooks and never installs them.
+<code>just install-dev</code> installs the Git hooks in a checkout (not in CI or Docker); run
+<code>just pre-commit-install</code> if that step failed, and <code>just pre-commit-status</code> (part of <code>just check</code>) warns
+when they are missing. <code>just pre-commit</code> only runs the hooks and never installs them.
 See <code>.pre-commit-config.yaml</code> for the full list; pip-audit, bandit and markdown-link-check are disabled. <code>.github/zizmor.yml</code> holds the one
 zizmor exception: the release workflow's checkouts keep their credentials because they push.
 Configuration payload Markdown (<code>src/personal_os_setup/config/</code>) stays excluded from linting

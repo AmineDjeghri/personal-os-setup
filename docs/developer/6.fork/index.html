@@ -3171,7 +3171,7 @@
 </tr>
 </tbody>
 </table>
-<p>Then: <code>uv lock</code>, <code>make install-dev</code>, <code>make check</code>.</p>
+<p>Then: <code>uv lock</code>, <code>just install-dev</code>, <code>just check</code>.</p>
 <h2 id="customize-the-data">Customize the data<a class="headerlink" href="#customize-the-data" title="Permanent link">&para;</a></h2>
 <p>Most personalization is data, not code. Keep your changes in these files to minimize upstream
 merge conflicts:</p>
@@ -3208,12 +3208,12 @@ The <code>fork-and-customize</code> skill in <code>.claude/skills/</code> covers
 <li>Install the Renovate app on the repository.</li>
 </ol>
 <h2 id="stay-in-sync-with-upstream">Stay in sync with upstream<a class="headerlink" href="#stay-in-sync-with-upstream" title="Permanent link">&para;</a></h2>
-<p>Shared files: <code>makefiles/</code>, <code>Makefile</code>, <code>scripts/emoji_commit_parser.py</code>, <code>.pre-commit-config.yaml</code>,
+<p>Shared files: <code>justfile</code>, <code>scripts/emoji_commit_parser.py</code>, <code>.pre-commit-config.yaml</code>,
 <code>.markdownlint-cli2.yaml</code>, <code>.github/</code>, <code>docs/developer/</code>.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>upstream<span class="w"> </span>https://github.com/AmineDjeghri/personal-os-setup.git
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>fetch<span class="w"> </span>upstream
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>checkout<span class="w"> </span>upstream/main<span class="w"> </span>--<span class="w"> </span>makefiles/release.mk<span class="w">   </span><span class="c1"># the files you want</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>git<span class="w"> </span>diff<span class="w"> </span>--staged<span class="w">                                     </span><span class="c1"># review before committing</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>checkout<span class="w"> </span>upstream/main<span class="w"> </span>--<span class="w"> </span>justfile<span class="w">   </span><span class="c1"># the files you want</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>git<span class="w"> </span>diff<span class="w"> </span>--staged<span class="w">                        </span><span class="c1"># review before committing</span>
 </span></code></pre></div>
 
 

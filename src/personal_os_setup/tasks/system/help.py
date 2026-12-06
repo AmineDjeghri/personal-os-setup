@@ -28,5 +28,5 @@ def show_vm_testing_link() -> TaskResult:
     return TaskResult(
         ok=True,
         summary=f"{DOCS_SITE_URL}/vm/",
-        details="Open this link in a browser to view the make vm-* VM lab docs.",
+        details="Open this link in a browser to view the just vm-* VM lab docs.",
     )

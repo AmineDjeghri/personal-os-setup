@@ -3128,12 +3128,12 @@
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  README.md           safe test map and validation boundaries
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  unit/               frontend/, system/, release/, docs/, ci/ and core tests (parallel)
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  skills/             isolated POSIX skill deployment scenarios
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  integration/        make test-integration (CI only: installs real packages)
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  integration/        just test-integration (CI only: installs real packages)
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  archlinux/          manual interactive Arch sandbox (not a CachyOS integration pass)
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>docs/                 the documentation hub (OS guides, TV, home server, apps)
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>docs/developer/       this guide
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>scripts/              release.sh, vm.sh, docs generators, emoji_commit_parser.py
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>makefiles/            one .mk per concern, included by Makefile
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>justfile              task recipes (just --list), shared by local use and CI
 </span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>.github/              workflows, composite actions, Renovate, issue and PR templates
 </span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>.claude/skills/       repo skills for AI agents (also linked in .agents/skills)
 </span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>install_unix.sh       one-line installer (Linux, WSL2, macOS)
@@ -3178,12 +3178,12 @@
 </tr>
 <tr>
 <td>an authored agent skill</td>
-<td><code>.claude/skills/&lt;name&gt;/</code> then <code>make skills-link</code></td>
+<td><code>.claude/skills/&lt;name&gt;/</code> then <code>just skills-link</code></td>
 <td><code>agent-skills-architecture</code></td>
 </tr>
 <tr>
-<td>a make target</td>
-<td><code>makefiles/&lt;concern&gt;.mk</code> with a <code>## description</code></td>
+<td>a just recipe</td>
+<td><code>justfile</code> with a <code># description</code> comment above</td>
 <td>—</td>
 </tr>
 </tbody>

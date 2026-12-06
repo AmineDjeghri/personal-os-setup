@@ -3302,7 +3302,7 @@ documentation to GitHub Pages.</p>
   (<a href="../3.conventions/#commit-convention">commit convention</a>).</li>
 </ul>
 <p>Locally, install the tooling and log in:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>install-dev
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>just<span class="w"> </span>install-dev
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>auth<span class="w"> </span>login
 </span></code></pre></div>
 <p>Credentials resolve from <code>GH_TOKEN</code> (environment), then the token saved by <code>gh auth login</code>, then a
@@ -3321,7 +3321,7 @@ token. Never print credentials.</p>
 </ol>
 <p>Never edit a version, the changelog or a tag by hand. The wheel and sdist versions equal
 <code>project.version</code>; tags keep <code>vX.Y.Z-rc.N</code> spelling, Python artifact names use <code>X.Y.ZrcN</code>.</p>
-<p><img alt="On a push or dispatch to main or dev, quality-checks (pre-commit, then the self-contained and integration tests) gates the release job, make release (version, assets check, publish to the GitHub release); on main only, deploy-doc-gh publishes the docs from the release tag; a summary job reports every job." src="../../images/release-flow.png" /></p>
+<p><img alt="On a push or dispatch to main or dev, quality-checks (pre-commit, then the self-contained and integration tests) gates the release job, just release (version, assets check, publish to the GitHub release); on main only, deploy-doc-gh publishes the docs from the release tag; a summary job reports every job." src="../../images/release-flow.png" /></p>
 <h2 id="automatic-release-ci">Automatic release (CI)<a class="headerlink" href="#automatic-release-ci" title="Permanent link">&para;</a></h2>
 <p><code>main-release.yml</code> runs on every push to <code>main</code> or <code>dev</code>, and on manual dispatch (dispatch always runs
 the checks):</p>
@@ -3345,7 +3345,7 @@ the checks):</p>
 </table>
 <p><code>quality-checks</code> is the gate (pre-commit, a self-contained test matrix, an integration matrix and a
 required-validation job); if it fails or is skipped, nothing is versioned or published. The release job
-then runs <code>make release</code>, and a final <code>summary</code> job reports the combined outcome and fails the run when
+then runs <code>just release</code>, and a final <code>summary</code> job reports the combined outcome and fails the run when
 publication is incomplete.</p>
 <p>The release commit carries <code>[skip ci]</code>, so its own push does not re-run the gate. A retry accepts that
 exact single-parent <code>chore(release)</code> child of the tested source, including recovery before its tag was
@@ -3354,18 +3354,18 @@ nothing.</p>
 <h2 id="manual-release-local">Manual release (local)<a class="headerlink" href="#manual-release-local" title="Permanent link">&para;</a></h2>
 <p>Use a clean <code>main</code> (stable) or <code>dev</code> (candidate), synchronized with origin. Complete
 <a href="../1.setup/">setup</a> and <a href="#before-you-start">Before you start</a>, then run:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>check
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>make<span class="w"> </span>release
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>just<span class="w"> </span>check
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>just<span class="w"> </span>release
 </span></code></pre></div>
 <p>The release command versions, builds and uploads the wheel/sdist pair. It changes Git and GitHub;
 coding agents need explicit per-action approval. Locally, the source revision is <code>HEAD</code>; GitHub Actions
 supplies its tested <code>GITHUB_SHA</code> automatically. Confirm required CI passed before publishing manually;
-<code>make check</code> alone does not establish hosted integration success.</p>
-<p><code>make release-status</code> reports branch, tree, origin sync, tag and GitHub release state without changing
+<code>just check</code> alone does not establish hosted integration success.</p>
+<p><code>just release-status</code> reports branch, tree, origin sync, tag and GitHub release state without changing
 anything. Run it first when a release refuses.</p>
 <h3 id="the-guard">The guard<a class="headerlink" href="#the-guard" title="Permanent link">&para;</a></h3>
 <p>The release refuses unless the branch is <code>main</code> or <code>dev</code>, the tree is clean and HEAD equals
-<code>origin/&lt;branch&gt;</code>; <code>make release-status</code> names the blocker.</p>
+<code>origin/&lt;branch&gt;</code>; <code>just release-status</code> names the blocker.</p>
 <ul>
 <li><strong>Dirty tree</strong> from hook fixes or a stale lock: commit it before releasing, as <code>chore(...)</code> or by
   amending the pending commit. A <code>fix:</code>/<code>feat:</code> fix-up commit becomes part of the release and bumps the
@@ -3375,16 +3375,16 @@ anything. Run it first when a release refuses.</p>
 <li><strong>Wrong branch:</strong> release from <code>main</code> (stable) or <code>dev</code> (candidate) only.</li>
 </ul>
 <p>For a stable manual release, publish docs separately from the clean released tag:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>deploy-doc-gh
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>just<span class="w"> </span>deploy-doc-gh
 </span></code></pre></div>
 <p>That command pushes <code>gh-pages</code> and requires separate authorization.</p>
 <h2 id="recover-an-interrupted-release">Recover an interrupted release<a class="headerlink" href="#recover-an-interrupted-release" title="Permanent link">&para;</a></h2>
-<p><code>make release</code> runs <code>version</code> then <code>assets</code>; each stage is re-runnable and stops before publishing on a
+<p><code>just release</code> runs <code>version</code> then <code>assets</code>; each stage is re-runnable and stops before publishing on a
 bad precondition:</p>
 <ul>
 <li><code>version</code> requires <code>main</code>/<code>dev</code>, a clean tree, HEAD equal to origin, and a release source accepted
   by <code>scripts/check_release_source.py</code>.</li>
-<li>The semantic-release build hook runs <code>uv lock</code>, stages the lock and runs <code>make test-installation</code>; a
+<li>The semantic-release build hook runs <code>uv lock</code>, stages the lock and runs <code>just test-installation</code>; a
   failure stops the run before any commit, tag or publication.</li>
 <li><code>assets</code> requires the tag at HEAD locally and on the remote and the verified wheel/sdist pair; it
   uploads both files, replacing same-named attachments.</li>
@@ -3393,8 +3393,8 @@ bad precondition:</p>
 <ul>
 <li><strong>CI:</strong> rerun the failed job while its tested source still matches the release; a missing tag is
   recreated from the verified release commit.</li>
-<li><strong>Same branch, locally:</strong> <code>make release</code> stops without uploading when nothing is left to publish.</li>
-<li><strong>From a clean checkout of the exact tag:</strong> <code>make build-package</code>, then <code>make release-assets</code>.</li>
+<li><strong>Same branch, locally:</strong> <code>just release</code> stops without uploading when nothing is left to publish.</li>
+<li><strong>From a clean checkout of the exact tag:</strong> <code>just build-package</code>, then <code>just release-assets</code>.</li>
 <li><strong>Newer application commits exist:</strong> let their own workflow release them. Never rebuild an older
   release from later source.</li>
 <li><code>release-assets</code> creates a missing release, replaces same-named attachments (<code>--clobber</code>) and does

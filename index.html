@@ -3160,18 +3160,23 @@ with guides for desktops, home servers and Android TV.</p>
 </span></code></pre></div>
 <p>Installation uses <code>~/.personal-os-setup</code> on Unix or <code>%USERPROFILE%\.personal-os-setup</code> on Windows.
 Running the installer inside an existing clone updates that checkout instead.</p>
+<p>The installers install uv with its official installer when missing, then just with
+<code>uv tool install rust-just==1.59.0</code>, and run <code>just install-prod</code> and <code>just run</code>. If installing just fails, they
+stop and point to the <a href="https://just.systems/man/en/packages.html">manual install options</a>.</p>
 <p>For a checkout installed in a virtual environment, the launcher pulls updates, synchronizes runtime
 dependencies and restarts after a code update. A failed dependency sync stops startup; rerun the installer.
 System changes require confirmation in the TUI.</p>
 <h2 id="develop">Develop<a class="headerlink" href="#develop" title="Permanent link">&para;</a></h2>
-<p>With Make, Bash, Git and uv available:</p>
+<p>With <a href="https://just.systems">just</a>, Bash, Git and uv available (the installers above set up uv and just
+for you; to install just yourself: <code>uv tool install rust-just</code>, <code>brew install just</code> or
+<code>winget install --id Casey.Just --exact</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AmineDjeghri/personal-os-setup.git
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>personal-os-setup
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>install-dev
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>make<span class="w"> </span>check
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>make<span class="w"> </span>run
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>just<span class="w"> </span>install-dev
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>just<span class="w"> </span>check
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>just<span class="w"> </span>run
 </span></code></pre></div>
-<p><code>make check</code> runs static/docs checks, safe tests and isolated package installation.
+<p><code>just check</code> runs static/docs checks, safe tests and isolated package installation.
 CI also runs OS integration on disposable hosts. To link the launcher to your clone,
 run <code>./install_unix.sh</code> or <code>./install_windows.ps1</code> from that clone.</p>
 <table>
@@ -3208,7 +3213,7 @@ run <code>./install_unix.sh</code> or <code>./install_windows.ps1</code> from th
 </tr>
 </tbody>
 </table>
-<p>Run <code>make help</code> for all targets. Agent instructions are in <code>AGENTS.md</code>; project skills are in
+<p>Run <code>just help</code> for all recipes. Agent instructions are in <code>AGENTS.md</code>; project skills are in
 <code>.claude/skills/</code>.</p>
 <h2 id="platform-guides">Platform guides<a class="headerlink" href="#platform-guides" title="Permanent link">&para;</a></h2>
 <p><a href="http://personal-os-setup.aminedjeghri.com/">Documentation site</a> ·

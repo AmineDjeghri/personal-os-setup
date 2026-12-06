@@ -3580,11 +3580,11 @@ Linux guests are tested. Windows ISOs can't be downloaded automatically (Microso
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-deps</code></td>
+<td><code>just vm-deps</code></td>
 <td>Run once first (installs <code>swtpm</code>, the emulated TPM; then log out/in for the <code>libvirt</code>/<code>kvm</code> groups)</td>
 </tr>
 <tr>
-<td><code>WIN_ISO=/path/to/win11.iso make vm-windows</code></td>
+<td><code>WIN_ISO=/path/to/win11.iso just vm-windows</code></td>
 <td>Windows 11, UEFI + Secure Boot + TPM 2.0, manual install from your ISO</td>
 </tr>
 </tbody>
@@ -3599,15 +3599,15 @@ Linux guests are tested. Windows ISOs can't be downloaded automatically (Microso
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-list</code></td>
+<td><code>just vm-list</code></td>
 <td>List this project's libvirt VMs and their state</td>
 </tr>
 <tr>
-<td><code>make vm-clean</code></td>
+<td><code>just vm-clean</code></td>
 <td>Destroy and undefine all this project's VMs and wipe their disks and TPM state (keeps cached ISOs)</td>
 </tr>
 <tr>
-<td><code>make vm-clean-isos</code></td>
+<td><code>just vm-clean-isos</code></td>
 <td>Delete the cached copy of your ISO under <code>.vm/isos/</code> (your original file is untouched)</td>
 </tr>
 </tbody>
@@ -3618,23 +3618,23 @@ Linux guests are tested. Windows ISOs can't be downloaded automatically (Microso
 <li>On the Linux host, install the VM tooling once (includes <code>swtpm</code>, the emulated TPM Windows 11 requires), then log out
    and back in for the libvirt/kvm groups:</li>
 </ol>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>vm-deps
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>just<span class="w"> </span>vm-deps
 </span></code></pre></div>
 <ol>
 <li>Boot the VM from your ISO (a GUI console opens; click into it and press a key at <em>Press any key to boot from CD or
    DVD</em>, then click through Windows setup):</li>
 </ol>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">WIN_ISO</span><span class="o">=</span>/path/to/win11.iso<span class="w"> </span>make<span class="w"> </span>vm-windows
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">WIN_ISO</span><span class="o">=</span>/path/to/win11.iso<span class="w"> </span>just<span class="w"> </span>vm-windows
 </span></code></pre></div>
 <p>It uses UEFI + Secure Boot + an emulated TPM 2.0 (so no setup bypass is needed), a SATA disk and an e1000e NIC
    (Windows' inbox drivers — no driver ISO). <code>WIN_VERSION=10</code> is a no-TPM fallback; <code>WIN_ISO_SHA256</code> verifies the ISO and <code>WIN_DISK_GB</code> sets the disk size (default 80, Windows 11 needs ≥ 64). If the VM has no internet, see
-   <code>make vm-ufw-allow</code> in <a href="../vm/">the VM section</a>.
+   <code>just vm-ufw-allow</code> in <a href="../vm/">the VM section</a>.
 4. Inside Windows, open PowerShell <strong>as administrator</strong> and run the one-liner from the
-   <a href="../../#windows-11">Windows 11 install section</a> (it runs <code>install_windows.ps1</code>: installs git/make/chezmoi
-   via winget, clones the repo, runs <code>make install-prod</code> and <code>make run</code>).
+   <a href="../../#windows-11">Windows 11 install section</a> (it runs <code>install_windows.ps1</code>: installs git and chezmoi via winget,
+   uv and just via uv's installer, clones the repo, runs <code>just install-prod</code> and <code>just run</code>).
 5. The TUI then starts — exercise the Packages tab, the WSL tab, etc. (WSL2 inside the VM additionally needs nested
    virtualization enabled on the host, plus a reboot; the VM is a throwaway so that is fine.)
-6. Re-run <code>make vm-windows</code> to reopen/restart the VM; use the table above to list or clean it up.</p>
+6. Re-run <code>just vm-windows</code> to reopen/restart the VM; use the table above to list or clean it up.</p>
 <p>The automated half of this lives in CI: the <code>🪟 Integration Tests (Windows latest)</code> job runs
 <code>tests/integration/test_windows_tasks.py</code> (read-only checks of the winget/MS Store managers and WSL helpers) on a hosted
 Windows runner.</p>

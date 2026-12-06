@@ -3182,7 +3182,7 @@
 <p>The rules every change follows.</p>
 <h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use the <code>make</code> targets (<code>make help</code>): CI runs the same ones.</li>
+<li>Use the <code>just</code> recipes (<code>just help</code>): CI runs the same ones.</li>
 <li>Docstrings on public functions and classes (Google style): they generate the API reference.</li>
 <li>Settings through <code>ApplicationSettings</code> (<code>settings.py</code>, pydantic-settings), not <code>os.environ</code> scattered in the code.</li>
 <li>
@@ -3212,7 +3212,7 @@ raising is fine only when a loop must go on after one failure.</p>
 <li>Comment on (or create) the issue and wait to be assigned.</li>
 <li>Branch off <code>dev</code>: <code>feature/&lt;name&gt;</code> or <code>bugfix/&lt;name&gt;</code>. Stay up to date with <code>git merge dev</code>
    (branch already pushed) or <code>git rebase dev</code> (local only).</li>
-<li>Run <code>make check</code> (<a href="../4.testing/">4. Testing</a>), then open a pull request to <code>dev</code>. Its <strong>title</strong>
+<li>Run <code>just check</code> (<a href="../4.testing/">4. Testing</a>), then open a pull request to <code>dev</code>. Its <strong>title</strong>
    follows the commit convention below: it becomes the squash commit and decides the version.</li>
 <li>When <code>dev</code> is ready, a pull request <code>dev</code> → <code>main</code> releases it.</li>
 <li>After a release, merge <code>main</code> back into <code>dev</code> (merge commit, direct push). On conflicts on

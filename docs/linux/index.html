@@ -3192,7 +3192,7 @@ stale.</p>
 </div>
 <h3 id="testing-the-ubuntu-flow-in-a-vm">Testing the Ubuntu flow in a VM<a class="headerlink" href="#testing-the-ubuntu-flow-in-a-vm" title="Permanent link">&para;</a></h3>
 <p>Rehearse the whole flow (installer one-liner → TUI) in a disposable KVM/QEMU VM on any Linux host before touching your
-real machine. Host setup (<code>make vm-deps</code>, cleanup, the firewall fix) is on the shared
+real machine. Host setup (<code>just vm-deps</code>, cleanup, the firewall fix) is on the shared
 <a href="../vm/">Testing this project in a VM</a> page. For CachyOS see
 <a href="CachyOS/#testing-the-cachyos-flow-in-a-vm">its VM section</a>.</p>
 <table>
@@ -3204,15 +3204,15 @@ real machine. Host setup (<code>make vm-deps</code>, cleanup, the firewall fix) 
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-ubuntu-server</code></td>
+<td><code>just vm-ubuntu-server</code></td>
 <td>Ubuntu Server 26.04, unattended autoinstall (user/password <code>pos-dev</code>, override with <code>AUTOINSTALL_USER</code> / <code>AUTOINSTALL_PASSWORD</code>)</td>
 </tr>
 <tr>
-<td><code>make vm-ubuntu-server-manual</code></td>
+<td><code>just vm-ubuntu-server-manual</code></td>
 <td>same ISO, manual click-through install</td>
 </tr>
 <tr>
-<td><code>make vm-ubuntu</code></td>
+<td><code>just vm-ubuntu</code></td>
 <td>Ubuntu Desktop 26.04, manual install</td>
 </tr>
 </tbody>
@@ -3227,25 +3227,25 @@ real machine. Host setup (<code>make vm-deps</code>, cleanup, the firewall fix) 
 </thead>
 <tbody>
 <tr>
-<td><code>make vm-list</code></td>
+<td><code>just vm-list</code></td>
 <td>List this project's libvirt VMs and their state</td>
 </tr>
 <tr>
-<td><code>make vm-clean</code></td>
+<td><code>just vm-clean</code></td>
 <td>Destroy and undefine all this project's VMs and wipe their disks (keeps cached ISOs)</td>
 </tr>
 <tr>
-<td><code>make vm-clean-isos</code></td>
-<td>Delete cached install ISOs too (re-downloaded on the next <code>make vm-*</code>)</td>
+<td><code>just vm-clean-isos</code></td>
+<td>Delete cached install ISOs too (re-downloaded on the next <code>just vm-*</code>)</td>
 </tr>
 </tbody>
 </table>
 <ol>
-<li>Run <code>make vm-deps</code> once, then log out and back in so the <code>libvirt</code>/<code>kvm</code> groups apply.</li>
+<li>Run <code>just vm-deps</code> once, then log out and back in so the <code>libvirt</code>/<code>kvm</code> groups apply.</li>
 <li>Start a guest with one of the commands above. Re-running a command on an existing VM just starts it again; to change
-   settings (such as the autoinstall credentials) run <code>make vm-clean</code> first.</li>
+   settings (such as the autoinstall credentials) run <code>just vm-clean</code> first.</li>
 <li>Inside the guest, run the <a href="../../#linux-and-wsl2-and-macos">Linux one-liner</a>, then <code>personal-os-setup</code>.</li>
-<li>If the VM has no internet during install, see <code>make vm-ufw-allow</code> on the shared page.</li>
+<li>If the VM has no internet during install, see <code>just vm-ufw-allow</code> on the shared page.</li>
 </ol>
 <h3 id="apps-shortcuts">Apps shortcuts<a class="headerlink" href="#apps-shortcuts" title="Permanent link">&para;</a></h3>
 <p>For app configuration, tips, and shortcuts (PyCharm, Obsidian, Bitwarden, Nautilus, the terminal
