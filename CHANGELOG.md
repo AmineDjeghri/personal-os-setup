@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v1.10.0 (2026-12-06)
+
+### Documentation
+
+- **skills**: Drop Hermes-bundled skills from the npx lock (#185)
+  ([#185](https://github.com/AmineDjeghri/personal-os-setup/pull/185),
+  [`8f56d86`](https://github.com/AmineDjeghri/personal-os-setup/commit/8f56d867fcb80bf1c6971ab7d6ba4b3bb30330e8))
+
+### Features
+
+- Add AGENTS.md for AI agent rules and configurations
+  ([`bd7d885`](https://github.com/AmineDjeghri/personal-os-setup/commit/bd7d885024d05f8ae83c25583bdcdac131aca34f))
+
+
 ## v1.9.0 (2026-12-05)
 
 
