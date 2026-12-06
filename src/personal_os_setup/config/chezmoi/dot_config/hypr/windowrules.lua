@@ -36,10 +36,10 @@ hl.window_rule({
 hl.window_rule({ match = { class = "^(helium|brave-browser)$" }, workspace = "1" }) -- browsers
 hl.window_rule({ match = { class = "^(jetbrains-pycharm)$" }, workspace = "2" }) -- IDE
 hl.window_rule({ match = { class = "^(org\\.kde\\.dolphin|org\\.gnome\\.Nautilus)$" }, workspace = "3" }) -- file manager
-hl.window_rule({ match = { class = "^(dev\\.zed\\.Zed|md\\.Obsidian)$" }, workspace = "4" }) -- editors/notes
+hl.window_rule({ match = { class = "^(dev\\.zed\\.Zed(-Preview|-Nightly)?|md\\.obsidian\\.Obsidian)$" }, workspace = "4" }) -- editors/notes
 hl.window_rule({ match = { class = "^(vesktop|org\\.telegram\\.desktop|[Ss]ignal|zoom)$" }, workspace = "5" }) -- chat/meetings
 
-hl.window_rule({ match = { class = "^(mpv|org\\.kde\\.gwenview|nuvio.*|Nuvio.*)$" }, workspace = "6" }) -- media
+hl.window_rule({ match = { class = "^(mpv|org\\.kde\\.gwenview|com-nuvio-app-MainKt)$" }, workspace = "6" }) -- media
 
 -- Gaming
 local gamingApps = "^(steam_app.*|gamescope|cs2)$"
