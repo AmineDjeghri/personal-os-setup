@@ -42,6 +42,31 @@ plugins=(git
         fzf-zsh-plugin
         )
 
+# Completions for tools that print their own zsh script: write `_<tool>` into a directory on fpath BEFORE
+# oh-my-zsh runs compinit
+ZSH_GENERATED_COMPLETIONS="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/completions"
+[[ -d "$ZSH_GENERATED_COMPLETIONS" ]] || mkdir -p "$ZSH_GENERATED_COMPLETIONS"
+fpath=("$ZSH_GENERATED_COMPLETIONS" $fpath)
+typeset -A _completion_commands=(
+  just    "just --completions zsh"
+  uv      "uv generate-shell-completion zsh"
+  ruff    "ruff generate-shell-completion zsh"
+  gh      "gh completion -s zsh"
+  chezmoi "chezmoi completion zsh"
+  docker  "docker completion zsh"
+  rg      "rg --generate complete-zsh"
+  fd      "fd --gen-completions zsh"
+  bat     "bat --completion zsh"
+)
+for _tool _cmd in "${(@kv)_completion_commands}"; do
+  [[ -n "$commands[$_tool]" ]] || continue
+  _file="$ZSH_GENERATED_COMPLETIONS/_$_tool"
+  if [[ ! -s "$_file" || "$commands[$_tool]" -nt "$_file" ]]; then
+    ${=_cmd} >|"$_file.tmp" 2>/dev/null && mv "$_file.tmp" "$_file" || rm -f "$_file.tmp"
+  fi
+done
+unset _completion_commands _tool _cmd _file
+
 source $ZSH/oh-my-zsh.sh
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
@@ -109,8 +134,6 @@ fi
 if command -v uv >/dev/null 2>&1; then
   alias python="uv run python"
   alias python3="uv run python"
-  # Completions for uv
-  eval "$(uv generate-shell-completion zsh)"
 fi
 
 # ============================================================================
