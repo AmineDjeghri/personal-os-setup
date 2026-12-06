@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.11.1 (2026-12-06)
+
+### Bug Fixes
+
+- Update window rules for editors and media applications
+  ([`29a6734`](https://github.com/AmineDjeghri/personal-os-setup/commit/29a673450b28aff84bd6c49a0e14d813526baaa8))
+
+
 ## v1.11.0 (2026-12-06)
 
 ### Features
