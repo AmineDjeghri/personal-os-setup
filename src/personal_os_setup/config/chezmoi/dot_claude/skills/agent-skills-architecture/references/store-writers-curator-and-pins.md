@@ -15,7 +15,7 @@ the file saying who owns it. Establish provenance before touching anything:
 **Check order for "is this mine?"**: the addon's active tree `<install>/skills/<cat>/<name>/` → its optional tree
 `optional-skills/` (shipped, NOT active — checking only the active tree yields a false "it's ours") →
 `.bundled_manifest` → `created_by` in `.usage.json` (`agent` = ours, `null`/absent = shipped or hub-installed).
-Counters come from `hermes curator usage`; where no CLI exists (the webui container ships none), read
+Counters come from `hermes curator usage`; where no CLI exists, read
 `.usage.json` directly for `created_by`/`pinned`/`state` and say which path was used — never hand-reconstruct a
 counter the CLI would print. A name in the optional tree exists on the box but is not in the index: state both
 facts rather than guessing ownership.
