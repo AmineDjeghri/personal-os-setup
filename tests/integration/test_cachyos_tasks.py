@@ -122,3 +122,16 @@ class TestPackagesConfig:
         assert system == "linux"
         assert distro == "cachyos"
         assert len(packages) > 0
+
+
+class TestFontInstall:
+    """Real JetBrainsMono Nerd Font install on CachyOS (pacman)."""
+
+    def test_install_jetbrainsmono_nerd_font(self):
+        """Installing the font should succeed and the package must be present afterwards."""
+        from personal_os_setup.tasks.managers.arch_pacman import ArchPacmanManager
+        from personal_os_setup.tasks.system.font import install_jetbrainsmono_nerd_font
+
+        result = install_jetbrainsmono_nerd_font()
+        assert result.ok is True, f"font install failed: {result.summary}\n{result.details}"
+        assert ArchPacmanManager().is_installed("ttf-jetbrains-mono-nerd")

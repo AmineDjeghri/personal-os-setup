@@ -148,3 +148,22 @@ class TestFactoryAndPackages:
         assert system == "windows"
         assert distro == "windows"
         assert any(p.manager == "winget" for p in packages)
+
+
+class TestFontPackageId:
+    """Read-only check that the font winget ID exists (no install on the hosted runner)."""
+
+    @pytest.mark.skipif(_NO_WINGET, reason="winget not available on this runner")
+    def test_font_winget_id_exists(self):
+        """`winget show` must resolve the ID used by install_jetbrainsmono_nerd_font."""
+        import subprocess
+
+        from personal_os_setup.tasks.system.font import _WINGET_FONT_ID
+
+        res = subprocess.run(
+            ["winget", "show", "--id", _WINGET_FONT_ID, "--exact", "--accept-source-agreements"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res.returncode == 0, res.stdout + res.stderr
