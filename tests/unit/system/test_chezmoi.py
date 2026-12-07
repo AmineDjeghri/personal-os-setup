@@ -274,6 +274,20 @@ class TestChezmoiReAdd:
 class TestChezmoiManagedPaths:
     """Tests for chezmoi_managed_paths()."""
 
+    def test_drops_python_bytecode(self):
+        out = "/h/.claude/a.py\n/h/.claude/__pycache__/a.cpython-314.pyc\n/h/x.pyc\n"
+        mock_result = MagicMock(returncode=0, stdout=out)
+        with (
+            patch("shutil.which", return_value="/usr/bin/chezmoi"),
+            patch("personal_os_setup.tasks.system.chezmoi.run", return_value=mock_result),
+        ):
+            assert chezmoi_managed_paths() == [Path("/h/.claude/a.py")]
+
+    def test_source_ignores_bytecode(self):
+        text = (chezmoi_source_dir() / ".chezmoiignore").read_text()
+        assert "**/__pycache__" in text
+        assert "*.pyc" in text
+
     def test_parses_and_sorts_stdout_lines(self):
         mock_result = MagicMock(
             returncode=0, stdout="/home/user/.zshrc\n/home/user/.config/zed/settings.json\n"
