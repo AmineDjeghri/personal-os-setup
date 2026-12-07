@@ -43,7 +43,10 @@ def chezmoi_managed_paths() -> list[Path]:
     )
     if res.returncode != 0:
         return []
-    return sorted(Path(line) for line in res.stdout.splitlines() if line.strip())
+    paths = (Path(line) for line in res.stdout.splitlines() if line.strip())
+    # Defense in depth: .chezmoiignore already excludes bytecode, but stray
+    # __pycache__ files must never reach the UI selection list.
+    return sorted(p for p in paths if "__pycache__" not in p.parts and p.suffix != ".pyc")
 
 
 def chezmoi_diff(targets: list[Path] | None = None) -> TaskResult:
