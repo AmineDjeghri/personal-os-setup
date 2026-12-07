@@ -17,7 +17,7 @@ build step, Python standard library only (plus Node for the optional deck render
 
 | The user wants | Mode | Read | Entry point |
 |---|---|---|---|
-| a big list, audit or before/after review as PDF, HTML or PNG | report | [references/report.md](references/report.md) | `scripts/report.py` |
+| a big list, audit or before/after review as PDF, HTML or PNG; or a colored-tile plan/board (`cards` section) | report | [references/report.md](references/report.md) | `scripts/report.py` |
 | an architecture / flow / topology picture (PNG) | diagram | [references/diagram.md](references/diagram.md), then [design rules](references/design-rules.md) | `scripts/diagram.py` |
 | slides to present in a browser | deck | [references/deck.md](references/deck.md), then [layouts](references/deck-layouts.md) | `scripts/deck.py`, `scripts/render.mjs` |
 

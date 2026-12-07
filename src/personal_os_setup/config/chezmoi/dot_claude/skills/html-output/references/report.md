@@ -12,6 +12,7 @@ whatever the task needs. Headless Chromium, no LaTeX, no extra dependency.
   dependency or config audits, scan/review findings, metadata or tag audits
 - the user must approve before you write, or verify what you wrote afterwards
 - an audit whose whole value is the full enumeration
+- a plan or board the user wants as a picture (week schedule, comparison): use the `cards` section
 - **Don't use for:** a handful of rows (answer in chat), or a list nobody will re-open
 
 ## Pick the output
@@ -81,6 +82,27 @@ uv run --no-project scripts/report.py spec.json --png out/<task>-<date>.png
 
 Column classes: `p` path/identifier (monospace, wraps), `o` old value (red), `n` new value (green).
 `group_by` gathers rows by that key, in first-seen order; `group_meta_key` adds a note to each group header.
+
+### Cards section (colored tiles in columns)
+
+Use it for a week plan, a board or a side-by-side comparison, where color carries the category. A table
+stays the pick for per-item `old → new` rows.
+
+```json
+{"type": "cards", "title": "Week", "per_row": 7,
+ "legend": {"orange": "Gym", "violet": "Piano"},
+ "columns": [{"title": "Mon", "subtitle": "Legs",
+              "cards": [{"text": "Gym legs", "color": "orange"}, "plain string = grey card"]}]}
+```
+
+Named colors: orange, violet, teal, grey, pink, green, blue, yellow, red, cyan; any CSS color also works.
+`per_row` sets columns per line (default: one per column). `legend` is optional; keep it to the colors used.
+
+### Ask when the layout is unclear
+
+When the user has not said which output or layout they want (table vs cards, PNG vs PDF vs HTML), ask once
+with `clarify` (choices as buttons) before rendering. Offer the table as the recommended default for audits
+and the cards for plans where color groups the items. Do not ask when the request already names one.
 
 ## Screenshots
 

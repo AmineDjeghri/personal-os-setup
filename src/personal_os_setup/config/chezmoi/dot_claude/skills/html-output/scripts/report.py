@@ -21,7 +21,10 @@ Spec (all keys optional except title/sections):
         {"type": "bullets", "title": "...", "items": ["..."]},
         {"type": "table",   "title": "...", "group_by": "after",
          "columns": [{"key": "path", "label": "Item", "cls": "p"}],
-         "rows": [{"path": "services/api/pyproject.toml"}]}
+         "rows": [{"path": "services/api/pyproject.toml"}]},
+        {"type": "cards",   "title": "...", "per_row": 7,
+         "legend": {"orange": "Gym", "violet": "Piano"},
+         "columns": [{"title": "Mon", "subtitle": "Legs", "cards": [{"text": "Gym", "color": "orange"}]}]}
       ]
     }
 
@@ -91,8 +94,51 @@ code { background: #f2f2f2; padding: 0 4px; border-radius: 3px; font-size: 12px;
 """
 
 
+CARDS_CSS = """
+.cols { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; margin-top: 6px; }
+.col { border: 1px solid #ddd; border-radius: 6px; padding: 8px; break-inside: avoid; }
+.col h3 { margin: 0; font-size: 1.15em; }
+.col .cs { color: #777; font-size: .85em; margin-bottom: 6px; }
+.tile { color: #fff; border-radius: 4px; padding: 5px 7px; margin-bottom: 5px; font-size: .88em; line-height: 1.25;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: .85em; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+"""
+
+# Named colors usable in a cards section as "color": "orange"; any CSS color also works.
+PALETTE = {
+    "orange": "#e8590c", "violet": "#7048e8", "teal": "#1098ad", "grey": "#868e96", "pink": "#c2255c",
+    "green": "#2f9e44", "blue": "#1971c2", "yellow": "#f08c00", "red": "#c92a2a", "cyan": "#0b7285",
+}
+
+
 def esc(v):
     return html.escape("" if v is None else str(v))
+
+
+def render_cards(sec):
+    """Columns of colored tiles (a week plan, a board, a comparison). `legend` maps color -> meaning."""
+    cols = sec.get("columns", [])
+    out = [f'<div class="cols" style="--n:{sec.get("per_row", len(cols) or 1)}">']
+    for col in cols:
+        out.append(f'<div class="col"><h3>{esc(col.get("title"))}</h3>')
+        if col.get("subtitle"):
+            out.append(f'<div class="cs">{esc(col["subtitle"])}</div>')
+        for card in col.get("cards", []):
+            card = {"text": card} if isinstance(card, str) else card
+            color = PALETTE.get(card.get("color", "grey"), card.get("color", "grey"))
+            out.append(f'<div class="tile" style="background:{esc(color)}">{esc(card.get("text"))}</div>')
+        out.append("</div>")
+    out.append("</div>")
+    legend = sec.get("legend", {})
+    if legend:
+        items = "".join(
+            f'<span><i style="background:{esc(PALETTE.get(c, c))}"></i>{esc(label)}</span>'
+            for c, label in legend.items()
+        )
+        out.append(f'<div class="legend">{items}</div>')
+    return "".join(out)
 
 
 def render_section(sec):
@@ -140,6 +186,8 @@ def render_section(sec):
                 cells.append(f'<td class="{esc(c.get("cls", ""))}">{esc(val)}</td>')
             out.append("<tr>" + "".join(cells) + "</tr>")
         body = "".join(out) + "</table>"
+    elif kind == "cards":
+        body = render_cards(sec)
     else:
         raise SystemExit(f"unknown section type: {kind}")
     return title + body
@@ -153,7 +201,7 @@ def build_html(spec, css=CSS):
     )
     blocks = "".join(render_section(s) for s in spec.get("sections", []))
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(spec.get("title", "Report"))}</title><style>{css}</style></head><body>
+<title>{esc(spec.get("title", "Report"))}</title><style>{css}{CARDS_CSS}</style></head><body>
 <h1>{esc(spec.get("title", "Report"))}</h1>
 <p class="sub">{esc(spec.get("subtitle", ""))}</p>
 {('<div class="stats">' + stats + "</div>") if stats else ""}
