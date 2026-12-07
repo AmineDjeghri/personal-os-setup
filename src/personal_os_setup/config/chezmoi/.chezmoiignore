@@ -1,4 +1,3 @@
-# Python bytecode (chezmoi ignores nothing by default, .gitignore is not read)
 **/__pycache__
 *.pyc
 **/*.pyc
