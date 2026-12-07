@@ -2,6 +2,28 @@
 
 <!-- version list -->
 
+## v1.11.2 (2026-12-07)
+
+### Bug Fixes
+
+- **chezmoi**: Ignore __pycache__ in managed files (#190)
+  ([#190](https://github.com/AmineDjeghri/personal-os-setup/pull/190),
+  [`d1402a2`](https://github.com/AmineDjeghri/personal-os-setup/commit/d1402a21fb2d4be40815969786a3b01d8bdbcb0b))
+
+### Documentation
+
+- Add the PR-state check before follow-up pushes to coding-workflow (#189)
+  ([#189](https://github.com/AmineDjeghri/personal-os-setup/pull/189),
+  [`d55a2a1`](https://github.com/AmineDjeghri/personal-os-setup/commit/d55a2a14f3b4b12736a60e0da46b1164546b1f65))
+
+- Drop the removed webui container from the skills (#188)
+  ([#188](https://github.com/AmineDjeghri/personal-os-setup/pull/188),
+  [`677bc0b`](https://github.com/AmineDjeghri/personal-os-setup/commit/677bc0b305b2ac97795967d039110e150063d553))
+
+- Fix the live-to-repo recipe syntax in skill-deployment
+  ([`a5f15a2`](https://github.com/AmineDjeghri/personal-os-setup/commit/a5f15a2018fc6444d0dc612fa1d1aa0128738276))
+
+
 ## v1.11.1 (2026-12-06)
 
 ### Bug Fixes
