@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.12.0 (2026-12-08)
+
+### Features
+
+- **html-output**: Add cards section to report mode (#191)
+  ([#191](https://github.com/AmineDjeghri/personal-os-setup/pull/191),
+  [`3f2772d`](https://github.com/AmineDjeghri/personal-os-setup/commit/3f2772d963f6db9a8ebb0caf90601ccd056d6d8f))
+
+
 ## v1.11.2 (2026-12-07)
 
 ### Bug Fixes
