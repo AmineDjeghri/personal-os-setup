@@ -28,13 +28,12 @@ Resolve every path relative to this skill directory.
 
 ## Browser (shared)
 
-`report.py` (`--pdf`, `--png`) and `diagram.py render` share [scripts/browser.py](scripts/browser.py).
-It takes, in order: `--browser`, `CHROME_BIN`, known names on `PATH` (Chromium, Chrome, Edge, Brave,
-Helium, Vivaldi, Opera, Thorium), the macOS apps in `/Applications`, the Windows installs under
-`%ProgramFiles%`, `%ProgramFiles(x86)%` and `%LOCALAPPDATA%` (Edge ships with Windows 10/11), then any
-`PATH` executable named like a Chromium fork. If none is found, look before giving up
-(`ls /usr/bin /opt | grep -i -E 'chrom|helium|brave|edge|vivaldi'`, `flatpak list`, `ls /Applications`,
-`where /r "%ProgramFiles%" msedge.exe`) and pass `--browser`. Install nothing implicitly.
+`report.py` (`--pdf`, `--png`) and `diagram.py render` share [scripts/browser.py](scripts/browser.py):
+`--browser`, then `CHROME_BIN`, then discovery (macOS prefers Helium/Brave and never picks Edge
+automatically). Each process verifies the browser with one offline page before rendering, and a
+failed launch stops the run with no retry. Structured diagrams (`diagram.json`) render without a
+browser through `resvg`. Discovery order, macOS startup failures and fallbacks:
+[references/browser.md](references/browser.md). Install nothing implicitly.
 
 The deck's `render.mjs` uses an existing Playwright + Chromium instead (see the deck page).
 

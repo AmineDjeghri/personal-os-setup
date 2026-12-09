@@ -40,6 +40,9 @@ try {
   await fs.mkdir(output, { recursive: true });
   const context = await browser.newContext({ viewport: { width: 1600, height: 948 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
+  // Verify a blank page before opening presentation content in this same browser/context.
+  await page.goto("data:text/html,<html><body>html-output browser check</body></html>");
+  await page.screenshot({ type: "png" });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   // The complete deck should work from disk. Block accidental CDN dependencies.

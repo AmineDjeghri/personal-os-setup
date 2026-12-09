@@ -383,17 +383,15 @@ def translate(args: argparse.Namespace) -> int:
 
 # ---------------------------------------------------------------- shots
 def _find_browser(explicit: str | None) -> str:
-    """Reuse html-output's browser discovery; fall back to a short built-in list."""
+    """Reuse html-output's browser discovery (its macOS preference order); fall back to a short list."""
     mod_path = HTML_OUTPUT / "browser.py"
     if mod_path.is_file():
         spec = importlib.util.spec_from_file_location("html_output_browser", mod_path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod.find_browser(explicit)
-    names = [explicit, os.environ.get("CHROME_BIN"), "chromium", "chromium-browser", "google-chrome", "chrome", "microsoft-edge", "brave-browser"]
-    names += ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
-    for n in filter(None, names):
-        found = shutil.which(n) or (n if Path(n).is_file() else None)
+    for name in filter(None, [explicit, os.environ.get("CHROME_BIN"), "chromium", "google-chrome", "chrome", "brave-browser"]):
+        found = shutil.which(name) or (name if Path(name).is_file() else None)
         if found:
             return found
     raise SystemExit("No Chromium-based browser found: pass --browser or set CHROME_BIN")
@@ -420,12 +418,26 @@ def shots(args: argparse.Namespace) -> int:
         base.append(f"--user-data-dir={profile}")
         for name, hash_ in routes:
             url = url0 + hash_
-            probe = subprocess.run(base + [f"--window-size={args.width},1000", "--dump-dom", url], capture_output=True, text=True)
-            m = re.search(r'data-h="(\d+)"', probe.stdout)
-            height = min(int(m.group(1)) if m else 3000, 16000)
             png = out / f"{name}.png"
-            subprocess.run(base + [f"--window-size={args.width},{max(height, 600)}", f"--screenshot={png}", url], capture_output=True, text=True)
-            print(("ok   " if png.is_file() else "FAIL ") + f"{png} ({height}px)")
+            temporary_png = Path(profile) / f"{name}.png"
+            try:
+                probe = subprocess.run(base + [f"--window-size={args.width},1000", "--dump-dom", url], capture_output=True, text=True, timeout=30)
+                if probe.returncode or "<html" not in probe.stdout.lower():
+                    print(f"FAIL {name}: browser DOM probe failed (exit {probe.returncode}). {probe.stderr.strip()[:600]}", file=sys.stderr)
+                    print("Stopping screenshot batch; select a working browser with --browser or CHROME_BIN. No automatic retry.", file=sys.stderr)
+                    return 1
+                m = re.search(r'data-h="(\d+)"', probe.stdout)
+                height = min(int(m.group(1)) if m else 3000, 16000)
+                result = subprocess.run(base + [f"--window-size={args.width},{max(height, 600)}", f"--screenshot={temporary_png}", url], capture_output=True, text=True, timeout=30)
+                if result.returncode or not temporary_png.is_file() or temporary_png.stat().st_size == 0:
+                    print(f"FAIL {name}: screenshot missing or browser failed (exit {result.returncode}). {result.stderr.strip()[:600]}", file=sys.stderr)
+                    print("Stopping screenshot batch; no automatic retry.", file=sys.stderr)
+                    return 1
+                shutil.copyfile(temporary_png, png)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                print(f"FAIL {name}: {error}. Stopping screenshot batch; no automatic retry.", file=sys.stderr)
+                return 1
+            print(f"ok   {png} ({height}px)")
     print(f"look at every PNG: clipped diagrams, wrapped titles and empty labs are not caught by `check`")
     return 0
 

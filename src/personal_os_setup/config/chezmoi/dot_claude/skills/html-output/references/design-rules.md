@@ -1,7 +1,14 @@
 # Design rules
 
-The starter `assets/diagram-template/index.html` is the reference. A diagram is a fixed canvas
-(`#canvas`, size also in `<meta name="diagram-size">`) with absolutely positioned elements.
+New diagrams use `assets/diagram-template/diagram.json`; edit that source and run `diagram.py build`.
+JSON box coordinates and edge points produce one SVG used by HTML and PNG. Read the
+[specification](diagram.md#specification-version-1) for the supported fields.
+
+The visual principles below apply to both formats. The HTML classes describe existing hand-edited
+diagrams (`assets/diagram-template/index.html`); they are not JSON fields. Structured diagrams use
+`zones`, `nodes`, `edges`, `labels`, `legend` and optional badges; arbitrary CSS, column cards and chips
+are available only in the HTML format. Keep existing HTML on the browser path unless migrating it
+explicitly. Do not approximate unsupported elements.
 
 ## Elements
 

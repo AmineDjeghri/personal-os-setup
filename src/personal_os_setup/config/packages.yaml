@@ -88,6 +88,7 @@ packages:
         - curl
         - chezmoi # dotfile manager
         - just # task runner for the repo recipes (`just --list`)
+        - resvg # browser-free SVG-to-PNG renderer for diagrams
         - bat # cat clone with syntax highlighting
         - btop # resource monitor (CPU/RAM/disk/net)
         - duf # disk usage/free utility, nicer than `df`
@@ -191,6 +192,7 @@ packages:
         - make
         - just # task runner for the repo recipes (`just --list`)
         - cmake
+        - resvg # browser-free SVG-to-PNG renderer for diagrams
         - bat # cat clone with syntax highlighting
         - fzf # fuzzy finder
         - eza # modern ls replacement (successor to exa)
@@ -341,6 +343,7 @@ packages:
         - ZedIndustries.Zed
         - GnuWin32.Make
         - Casey.Just # task runner for the repo recipes (`just --list`)
+        - linebender.resvg # browser-free SVG-to-PNG renderer for diagrams
       Devices Software:
         - Logitech.GHUB
         - Brother.iPrintScan

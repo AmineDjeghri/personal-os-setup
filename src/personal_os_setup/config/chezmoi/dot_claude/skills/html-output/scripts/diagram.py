@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Create, check and render offline HTML diagrams of any architecture with the standard library."""
+"""Create shared JSON/SVG/HTML diagrams and render PNG with an SVG tool or verified browser."""
 
 import argparse
+import json
+import os
 from html.parser import HTMLParser
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-from browser import find_browser
+from browser import find_browser, run_headless, verify_browser
+import diagram_spec
 
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -111,13 +113,13 @@ def command_new(args):
     if directory.exists():
         raise SystemExit(f"{directory} already exists; choose a new directory.")
     directory.mkdir(parents=True)
-    html = TEMPLATE.read_text().replace("{{TITLE}}", args.title)
-    (directory / "index.html").write_text(html)
+    spec = json.loads(TEMPLATE.with_name("diagram.json").read_text(encoding="utf-8"))
+    spec["title"] = args.title
+    (directory / "diagram.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     if args.icons:
-        write_icons(directory, [spec for spec in args.icons])
-    elif TEMPLATE_ICONS and not args.no_icons:
-        write_icons(directory, TEMPLATE_ICONS)
-    print(f"Created {directory}/index.html")
+        write_icons(directory, args.icons)
+    diagram_spec.build(directory)
+    print(f"Created {directory}/diagram.json, diagram.svg and index.html")
 
 
 def command_icons(args):
@@ -125,9 +127,6 @@ def command_icons(args):
     if not (directory / "index.html").exists():
         raise SystemExit(f"{directory}/index.html not found")
     write_icons(directory, args.specs)
-
-
-TEMPLATE_ICONS = []  # the starter uses only built-in line icons
 
 
 class DiagramParser(HTMLParser):
@@ -190,6 +189,10 @@ def diagram_size(parser):
 
 
 def check(directory):
+    if (directory / "diagram.json").is_file():
+        spec = diagram_spec.load(directory)
+        diagram_spec.svg(spec, directory)
+        return [], (spec["width"], spec["height"]), len(spec["nodes"])
     index = directory / "index.html"
     if not index.exists():
         raise SystemExit(f"{index} not found")
@@ -235,8 +238,47 @@ def command_check(args):
     return 1 if problems else 0
 
 
+def command_build(args):
+    directory = Path(args.directory).resolve()
+    diagram_spec.build(directory)
+    print(f"Built {directory}/diagram.svg and index.html from diagram.json")
+    return 0
+
+
+def command_capabilities(args):
+    converters = diagram_spec.available()
+    try:
+        browser = find_browser()
+        browser_status = f"available, startup untested: {browser}"
+    except SystemExit as error:
+        browser_status = str(error).split(". ", 1)[0]
+    print(json.dumps({"svg_renderers": list(converters), "browser": browser_status,
+                      "installs_performed": False}, indent=2))
+    return 0
+
+
 def command_render(args):
     directory = Path(args.directory).resolve()
+    if args.scale < 1:
+        raise SystemExit("--scale must be a positive integer")
+    choice = getattr(args, "renderer", "auto")
+    structured = (directory / "diagram.json").is_file()
+    # Explicit browser choices keep their meaning; do not silently select a graphics tool.
+    if choice == "auto" and (args.browser is not None or os.environ.get("CHROME_BIN") is not None):
+        choice = "browser"
+    converters = diagram_spec.available() if structured and choice != "browser" else {}
+    if choice == "auto":
+        choice = next(iter(converters), "browser")
+    if choice != "browser":
+        if not structured:
+            raise SystemExit("Browser-free rendering needs diagram.json. Existing custom HTML is not converted automatically.")
+        if choice not in converters:
+            raise SystemExit(f"Renderer {choice} is unavailable. Nothing was installed; approve installation or select another renderer.")
+        output = Path(args.output) if args.output else directory / "diagram.png"
+        diagram_spec.render(directory, output, choice, converters[choice], args.scale)
+        return 0
+    if structured:
+        diagram_spec.build(directory)
     problems, (width, height), _ = check(directory)
     if problems and not args.force:
         for problem in problems:
@@ -245,17 +287,15 @@ def command_render(args):
     output = Path(args.output) if args.output else directory / "diagram.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     browser = find_browser(args.browser)
-    with tempfile.TemporaryDirectory() as profile:
-        command = [
-            browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-            f"--user-data-dir={profile}", f"--force-device-scale-factor={args.scale}",
-            f"--window-size={width},{height}", f"--screenshot={output.resolve()}",
-            (directory / "index.html").as_uri(),
-        ]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=90)
-    if not output.exists() or output.stat().st_size == 0:
-        print(result.stderr[-800:], file=sys.stderr)
-        raise SystemExit("The browser did not produce a screenshot.")
+    verify_browser(browser)
+    with tempfile.TemporaryDirectory(prefix="diagram-render-") as tmp:
+        fresh = Path(tmp) / "diagram.png"
+        run_headless(browser, [f"--force-device-scale-factor={args.scale}",
+                               f"--window-size={width},{height}", f"--screenshot={fresh}",
+                               (directory / "index.html").as_uri()])
+        if not fresh.is_file() or fresh.stat().st_size == 0:
+            raise SystemExit("The browser did not produce a screenshot; existing output was preserved.")
+        output.write_bytes(fresh.read_bytes())
     print(f"{output} ({width * args.scale}x{height * args.scale}px)")
     return 0
 
@@ -263,7 +303,12 @@ def command_render(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    new = sub.add_parser("new", help="create a diagram from the approved template")
+    capabilities = sub.add_parser("capabilities", help="cheap local renderer discovery; launches and installs nothing")
+    capabilities.set_defaults(run=command_capabilities)
+    build = sub.add_parser("build", help="generate SVG and HTML from diagram.json")
+    build.add_argument("directory")
+    build.set_defaults(run=command_build)
+    new = sub.add_parser("new", help="create diagram.json with matching SVG and HTML")
     new.add_argument("directory")
     new.add_argument("--title", default="Architecture diagram")
     new.add_argument("--icons", nargs="*", help="fetch only these icons (simple:<slug>, aws:<service>)")
@@ -276,10 +321,12 @@ def main():
     checker = sub.add_parser("check", help="offline layout and dependency check")
     checker.add_argument("directory")
     checker.set_defaults(run=command_check)
-    render = sub.add_parser("render", help="screenshot index.html to a PNG")
+    render = sub.add_parser("render", help="render a diagram to PNG with an available SVG tool or verified browser")
     render.add_argument("directory")
     render.add_argument("-o", "--output", help="PNG path (default: <directory>/diagram.png)")
     render.add_argument("--scale", type=int, default=2, help="device scale factor (default 2)")
+    render.add_argument("--renderer", choices=("auto", "browser", *diagram_spec.CONVERTERS), default="auto",
+                        help="auto prefers an installed SVG converter for diagram.json, then a browser")
     render.add_argument("--browser", help="Chromium-based browser executable")
     render.add_argument("--force", action="store_true", help="render even if check reports problems")
     render.set_defaults(run=command_render)

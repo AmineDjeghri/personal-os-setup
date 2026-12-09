@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "Architecture diagram",
+  "subtitle": "One specification for HTML, SVG and PNG",
+  "width": 1500,
+  "height": 600,
+  "zones": [
+    {"id": "system", "title": "System", "x": 340, "y": 140, "width": 760, "height": 300, "color": "platform"}
+  ],
+  "nodes": [
+    {"id": "client", "title": "Client", "caption": "caller", "x": 30, "y": 260, "width": 250, "height": 110, "color": "client"},
+    {"id": "service", "title": "Service", "caption": "application", "x": 390, "y": 260, "width": 290, "height": 110, "color": "platform"},
+    {"id": "database", "title": "Database", "caption": "data store", "x": 790, "y": 260, "width": 260, "height": 110, "color": "data"},
+    {"id": "external", "title": "External API", "caption": "third party", "x": 1190, "y": 260, "width": 280, "height": 110, "color": "external", "dashed": true}
+  ],
+  "edges": [
+    {"kind": "request", "points": [[280, 290], [390, 290]], "badge": {"text": "1", "x": 335, "y": 290}},
+    {"kind": "answer", "points": [[390, 340], [280, 340]], "badge": {"text": "2", "x": 335, "y": 340}},
+    {"kind": "data", "points": [[680, 315], [790, 315]]},
+    {"kind": "data", "points": [[535, 260], [535, 215], [1330, 215], [1330, 260]]}
+  ],
+  "labels": [],
+  "legend": {"x": 390, "y": 490}
+}

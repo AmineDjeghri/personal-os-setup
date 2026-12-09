@@ -1,28 +1,54 @@
-# Diagrams: architecture and flow, rendered to PNG
+# Diagrams: one specification, HTML, SVG and PNG
 
-Build the diagram as HTML, then render it to PNG with a headless browser. The HTML is the
-source: edit it and re-render instead of redrawing an image. The look is the approved one:
-tinted zones, white node cards with a colored accent and logo tile, blue request / red answer /
-grey dashed lookup arrows, numbered step badges and a legend. The starter is a neutral
-client / service / database / external API sample, not a requirement: replace everything, and
-drop the arrow kinds, badges or chip your diagram does not need.
+Create a fixed-layout diagram from `diagram.json`. The same generated SVG is embedded in HTML and
+converted to PNG, so browser and browser-free outputs share geometry and logos. Existing hand-edited
+HTML diagrams remain supported through the browser; this tool does not infer a model from arbitrary HTML.
 
-## Create
+## Create and edit
 
-Resolve paths relative to the skill directory (the parent of `references/`).
+1. Read [design rules](design-rules.md) for grouping, colors, typography and edge routing.
+2. Discover local capabilities once: `python3 scripts/diagram.py capabilities`. This checks local
+   executables and macOS permissions; it launches no browser, installs nothing and makes no network call.
+3. Create a starter:
 
-```bash
-python3 scripts/diagram.py new /path/to/diagram --title "Diagram title"
-```
+   ```bash
+   python3 scripts/diagram.py new /path/to/diagram --title "Architecture"
+   ```
 
-The destination must not exist. It receives `index.html` (one file, CSS inline). The starter
-uses only built-in line icons, so nothing is downloaded. Add logos for your components with
-`--icons simple:postgresql aws:lambda` or later with the `icons` command below.
+4. Edit `diagram.json`, then regenerate the derived files:
 
-Edit `index.html`: replace the sample zones, nodes, edges and badges. Read
-[design rules](design-rules.md) first: it lists the classes, colors, the layout
-recipe per diagram type (request flow, deployment topology, pipeline, C4 context) and the
-geometry rules for edges.
+   ```bash
+   python3 scripts/diagram.py build /path/to/diagram
+   python3 scripts/diagram.py check /path/to/diagram
+   ```
+
+`diagram.json` is the editable source. `diagram.svg` and `index.html` are generated artifacts; edits to
+them are overwritten by `build` or `render`. The starter needs no downloaded icons. Do not edit three
+canvas heights independently: JSON `width` and `height` control every output.
+
+## Specification (version 1)
+
+| Field | Content |
+|---|---|
+| `version`, `title`, `width`, `height` | `1`, title text, positive integer canvas dimensions in pixels |
+| `subtitle` | Optional single-line text |
+| `zones` | Optional list: `id`, `title`, `x`, `y`, `width`, `height`; optional `color`, `icon`, `dashed` |
+| `nodes` | List: same box fields; optional `caption`, `color`, `icon`, `dashed` |
+| `edges` | List: `kind` (`request`, `answer`, `data`) and `points` (`[[x,y], ...]`); optional `badge` |
+| `badge` | `text`, `x`, `y` (circle center); badge texts must be unique |
+| `labels` | Optional list: `text`, `x`, `y` (text baseline), optional `size` |
+| `legend` | Optional object: `x`, `y`; shows only edge kinds used |
+
+Colors: `platform`, `cloud`, `workload`, `data`, `external`, `client`. Box coordinates use the top-left
+corner. Edge segments are horizontal or vertical, endpoints touch node sides and paths cannot cross
+node interiors. A node needs at least 180x90 pixels. IDs are unique across nodes and zones. Unknown
+fields fail explicitly, so a misspelled field cannot silently disappear from the result.
+
+An `icon` is a relative local SVG path, for example `"icon": "icons/postgresql.svg"`. Logos are embedded
+with their actual SVG geometry; they are never redrawn. Widen a card when adding a logo (its text starts
+100px from the left). Logos must be passive self-contained SVGs with a `viewBox` or numeric dimensions.
+External references, scripts, document entities and embedded stylesheets are rejected. Use an upstream
+presentation-attribute variant when a logo relies on a stylesheet; do not silently change its branding.
 
 ## Icons
 
@@ -55,40 +81,51 @@ Use the first source that has the logo:
    commit, never a branch.
 
 Do not draw or approximate a logo. A component with no public logo (an internal API, a client,
-an unnamed service) gets a neutral line icon (`lucide:<slug>`, or the starter sprite) on a colored tile.
+an unnamed service) can use a neutral line icon (`lucide:<slug>`), referenced by its local SVG path.
 Logos remain trademarks of their owners (AWS icons follow the AWS trademark guidelines). Keep
 `SOURCES.md` next to the diagram.
 
 ## Check and render
 
 ```bash
-python3 scripts/diagram.py check /path/to/diagram
 python3 scripts/diagram.py render /path/to/diagram -o /path/to/diagram.png
 ```
 
-`check` is offline: icons referenced exist, no remote URLs, nodes inside the canvas and not
-overlapping, arrow markers defined, step badges unique. `render` runs the check, then takes the
-screenshot with a Chromium-based browser (lookup: Browser in [SKILL.md](../SKILL.md)).
-It needs no Playwright and installs nothing. Scale
-defaults to 2 (a 2000x830 canvas gives a 4000x1660 PNG).
+On macOS, Linux and Windows, structured-diagram `--renderer auto` prefers the first installed SVG converter: **resvg →
+rsvg-convert**. If none is installed it uses the browser path with its isolated-page verification. In auto mode, an explicit `--browser` or `CHROME_BIN`
+selects the browser path; an explicit `--renderer resvg` still selects resvg. Use `--renderer browser` or `--renderer resvg` to select deliberately; unavailable choices
+fail without silently switching tools. A selected tool that fails verification stops the run, without
+retrying other tools.
 
-The canvas height lives in three places: `<meta name="diagram-size">`, `#canvas{height}` in the
-CSS and the `svg.edges` `viewBox`. Change all three when rows are added: an element placed below
-the CSS height (a legend) is clipped in the PNG while `check` still passes.
+Each graphics renderer first converts a tiny local SVG and checks the new PNG dimensions. It then
+renders `diagram.svg` into a fresh temporary PNG, verifies its dimensions, and publishes it to the
+requested path. Existing output survives a failed render. Default scale is 2. Reduce `--scale` for
+large canvases; output over 100 million pixels is rejected before rasterization.
 
-Removing or adding a card row means moving every element below it by the same amount: the `top:` of each node, band and legend, the zone heights, the edge `<path>` y values (one blue and one dashed per row), and the three canvas-height places above. A longer footer chip or legend text collides with its neighbour on the same line: widen the gap or shorten the text, then re-render.
+`resvg` is the preferred optional tool for static SVG diagrams, including SVG logos and text. It needs
+no browser or desktop application registration. It renders SVG, **not arbitrary HTML/CSS/JavaScript**.
+Use an existing supported converter before proposing an installation; never install implicitly.
+Tool installation requires the user's approval and the applicable pre-install audit. On macOS an
+approved example is `brew install resvg`; installation is setup, not part of every render. Capability
+checks are short local scripts; image rasterization uses the graphics tool, not model tokens.
 
-Always open the PNG and look at it: `check` does not catch a wrapped title, an arrow that
-crosses a card, a badge sitting on a label or a legend cut off at the bottom edge. Fix, re-render, look again. Say the PNG was
-not rendered only after searching for a browser as above.
+`check` catches schema errors, missing/unsafe icons, node overlap, off-canvas boxes, disconnected edge
+endpoints, paths crossing cards and duplicate badges. It does not measure rendered text or detect every
+label collision. Always open the new PNG, inspect the entire image, fix the JSON and re-render. Never
+weaken a failed check into a warning just to obtain an image.
 
-When running as root (containers, CI), Chromium refuses to start without `--no-sandbox`; `render` then reports
-"did not produce a screenshot" and an old PNG at the same path stays in place. Point `--browser` at a 2-line
-wrapper script that `exec`s the browser with `--no-sandbox "$@"`, and check the PNG's mtime changed before
-looking at it.
+## Existing HTML diagrams
+
+A directory with only `index.html` continues through the browser renderer and the original HTML layout
+checks. SVG converters do not render arbitrary HTML. If browser startup is blocked, either deliberately
+recreate the diagram as `diagram.json`, preserving its content and real logos, or retain the HTML and
+report that PNG rendering is unavailable. Do not silently drop unsupported content during migration.
+See the [browser guidance](browser.md) for macOS service denials. Linux root browser launches
+receive Chromium's required `--no-sandbox`; it does not remove an enclosing macOS sandbox.
 
 ## Deliver
 
-Keep `index.html` and `icons/` together as the source and put the PNG where it is used.
-Describe the diagram in the alt text of the image (the numbered steps, in order). Run the
-destination repository's own checks when adding files to it.
+Keep `diagram.json`, generated `diagram.svg`, `index.html` and `icons/` together. Put the PNG where it is
+used. Describe the flow in image alt text, including numbered steps when present. Run the destination
+repository's checks when adding the output to a repository. Report which renderer was used and whether
+the PNG was visually inspected.

@@ -37,12 +37,11 @@ import argparse
 import html
 import json
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from browser import find_browser
+from browser import find_browser, run_headless, verify_browser
 
 CSS = """
 @page { size: A4; margin: 16mm 14mm; }
@@ -214,8 +213,7 @@ SCREEN_WIDTH = 1100  # px; the screen layout is max 980px wide plus gutters
 
 def run_browser(browser, args):
     """Run the headless browser with the flags every render shares."""
-    base = [browser, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars"]
-    return subprocess.run(base + args, capture_output=True, text=True, timeout=180)
+    return run_headless(browser, args, timeout=180)
 
 
 def write_pdf(browser, spec, out, workdir):
@@ -223,13 +221,15 @@ def write_pdf(browser, spec, out, workdir):
     source = workdir / "print.html"
     source.write_text(build_html(spec), encoding="utf-8")
     out.parent.mkdir(parents=True, exist_ok=True)
-    proc = run_browser(browser, ["--no-pdf-header-footer", f"--print-to-pdf={out}", source.as_uri()])
-    if not out.exists():
+    fresh = workdir / "render.pdf"
+    proc = run_browser(browser, ["--no-pdf-header-footer", f"--print-to-pdf={fresh}", source.as_uri()])
+    if not fresh.is_file() or fresh.stat().st_size == 0:
         print(proc.stdout[-800:], proc.stderr[-800:], sep="\n", file=sys.stderr)
         raise SystemExit("the browser produced no PDF")
-    pages = len(re.findall(rb"/Type\s*/Page[^s]", out.read_bytes()))
+    pages = len(re.findall(rb"/Type\s*/Page[^s]", fresh.read_bytes()))
     if pages == 0:
         raise SystemExit(f"{out} has no pages — template or input is broken")
+    out.write_bytes(fresh.read_bytes())
     print(f"wrote {out} · pdf · {pages} page(s) · {out.stat().st_size // 1024 or 1} KB")
 
 
@@ -258,17 +258,19 @@ def write_png(browser, screen_html, out, workdir, slice_px, scale):
         shift = f"<style>html{{overflow:hidden}}body{{margin-top:-{offset}px}}</style>"
         source = workdir / f"shot-{index}.html"
         source.write_text(screen_html.replace("</head>", shift + "</head>"), encoding="utf-8")
+        fresh = workdir / f"render-{index}.png"
         run_browser(
             browser,
             [
                 f"--window-size={SCREEN_WIDTH},{size}",
                 f"--force-device-scale-factor={scale}",
-                f"--screenshot={target}",
+                f"--screenshot={fresh}",
                 source.as_uri(),
             ],
         )
-        if not target.exists():
+        if not fresh.is_file() or fresh.stat().st_size == 0:
             raise SystemExit(f"screenshot failed: {target}")
+        target.write_bytes(fresh.read_bytes())
         print(f"wrote {target} · png · {SCREEN_WIDTH}x{size} css px · scale {scale}")
 
 
@@ -295,6 +297,7 @@ def main():
     if not (args.pdf or args.png):
         return
     browser = find_browser(args.browser)
+    verify_browser(browser)
     with tempfile.TemporaryDirectory(prefix="report_") as tmp:
         workdir = Path(tmp)
         if args.pdf:

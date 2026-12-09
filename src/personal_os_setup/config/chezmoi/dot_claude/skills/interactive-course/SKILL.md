@@ -44,7 +44,11 @@ Content is plain JS files, one per module, so adding a module = adding a file.
      index, missing `why`, unlisted module, bad glossary link). WARN = teaching quality (no `ref`, not 6-10
      questions, no multi-select, no lab/diagram, no glossary term, no flashcards). Fix warnings; `--strict` fails on them.
    - `python3 scripts/course.py shots <dir>` saves a full-page PNG of every module and view (browser found like
-     `html-output`); animations are frozen at `--still 0.5` of their loop, so look at 0.1/0.9 too for motion. LOOK at each one, and click through each lab once (`course.py serve <dir>`). Say plainly if
+     `html-output`). On macOS, prefer Helium, then Brave; Edge requires an explicit `--browser` or
+     `CHROME_BIN` choice. The home-page probe and screenshot must succeed before the remaining views
+     run. A failed launch, timeout or missing screenshot stops the batch with a nonzero exit; do not
+     rerun it in a loop or switch browsers automatically. This prevents repeated startup dialogs.
+     Animations are frozen at `--still 0.5` of their loop, so look at 0.1/0.9 too for motion. LOOK at each one, and click through each lab once (`course.py serve <dir>`). Say plainly if
      nothing could be rendered.
 8. **Optional slides:** `python3 scripts/course.py deck <dir> <module-id> <deck-dir>` builds an `html-output` deck from a
    module (objectives, cards, tables, message flows, quiz recap, key terms; answers in the notes). Review every
