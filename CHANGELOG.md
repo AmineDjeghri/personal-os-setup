@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.12.1 (2026-12-11)
+
+### Bug Fixes
+
+- Update html-output skill
+  ([`a8f1313`](https://github.com/AmineDjeghri/personal-os-setup/commit/a8f1313ccf8b4daf376645c90c673c05c252e356))
+
+
 ## v1.12.0 (2026-12-08)
 
 ### Features
