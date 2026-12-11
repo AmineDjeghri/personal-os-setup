@@ -100,7 +100,7 @@ emoji presentation sequences and East-Asian W/F codepoints take 2 columns, varia
 0. **Measure first** with `scripts/cross_repo_drift.py` (blob SHAs on committed refs). Sharing instead of copying was
    decided against (`SKILL.md` §5) — don't re-propose a shared actions repo.
 1. Presence matrix across repos (`.pre-commit-config.yaml`, `.markdownlint-cli2.yaml`, `pyproject.toml [tool.*]`,
-   workflows, actions, `renovate.json`, `properdocs.yml`, `justfile`, developer docs); diff only differing cells.
+   workflows, actions, `renovate.json`, `properdocs.yml`, `justfile`, `justfiles/`, developer docs); diff only differing cells.
 2. Never port template-only machinery into the real repo (Python matrices, Ollama/docker jobs, publishing,
    `deploy-doc-gh`); list what was not ported in the PR body.
 3. Prefer the repo's own surfaces (a tested `scripts/release.sh` over inline recipe logic).

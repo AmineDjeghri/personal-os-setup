@@ -84,6 +84,10 @@ run `./install_unix.sh` or `./install_windows.ps1` from that clone.
 Run `just help` for all recipes. Agent instructions are in `AGENTS.md`; project skills are in
 `.claude/skills/`.
 
+Each `just` invocation exports values from the optional `.env` in the repository root,. Exported shell or CI values take precedence. File edits apply to the
+next invocation; restart long-running commands to refresh exported values.
+See [Setup](docs/developer/1.setup.md#repository-environment).
+
 ## Platform guides
 
 [Documentation site](http://personal-os-setup.aminedjeghri.com/) ·

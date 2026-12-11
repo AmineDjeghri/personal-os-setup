@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def test_windows_install_uv_recipe_uses_literal_powershell_variables():
-    text = (REPO / "justfile").read_text()
+    text = (REPO / "justfiles/setup.just").read_text()
     match = re.search(r"\[windows\]\ninstall-uv:\n((?:    .*\n)+)", text)
     assert match, "the windows install-uv recipe is missing"
     script = match.group(1)
@@ -41,6 +41,7 @@ def just_tests(tmp_path):
     )
     uv.chmod(0o755)
     shutil.copyfile(REPO / "justfile", tmp_path / "justfile")
+    shutil.copytree(REPO / "justfiles", tmp_path / "justfiles")
     just = shutil.which("just")
 
     def run(recipe, *args, **updates):
@@ -113,3 +114,68 @@ def test_full_recipes_run_both_safe_suites_and_installation(just_tests, recipe, 
     )
     assert calls[1] == ["build", "--clear"]
     assert calls[-1][-2:] == ["scripts/check_installation.py", ""]
+
+
+def test_format_requires_explicit_paths(just_tests):
+    result, calls = just_tests("format")
+    assert result.returncode != 0
+    assert not calls, "format must fail before invoking tools when no paths were selected"
+
+
+def test_format_preserves_argument_boundaries(just_tests):
+    paths = ["path with spaces.py", "literal$(touch unsafe).py"]
+    result, calls = just_tests("format", *paths)
+    assert result.returncode == 0, result.stderr
+    assert calls == [["run", "--no-sync", "python", "scripts/format_paths.py", *paths]]
+
+
+def test_formatter_forwards_literal_paths_and_failure_status(monkeypatch):
+    import runpy
+
+    module = runpy.run_path(str(REPO / "scripts/format_paths.py"))
+    calls = []
+
+    def run(arguments, **kwargs):
+        calls.append((arguments, kwargs))
+        return subprocess.CompletedProcess(arguments, 7)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    paths = ["path with spaces.py", "literal$(touch unsafe).py"]
+    assert module["main"](paths) == 7
+    assert calls == [(["uv", "run", "--no-sync", "ruff", "format", "--", *paths], {"check": False})]
+    with pytest.raises(SystemExit, match="Select changed paths"):
+        module["main"]([])
+
+
+def test_windows_formatter_script_has_powershell_filename_suffix(tmp_path):
+    text = (REPO / "justfiles/quality.just").read_text()
+    start = text.index('[script("powershell.exe", "-NoLogo", "-NoProfile", "-File")]')
+    recipe = text[start:].split("\n\n", 1)[0]  # up to the next blank line, or the end of the file
+    # Exercise the actual Windows recipe on POSIX with a harmless interpreter stub.
+    (tmp_path / "justfile").write_text(recipe.rstrip("\n") + "\n")
+    stub = tmp_path / "powershell.exe"
+    stub.write_text(
+        f"#!{sys.executable}\n"
+        "import json, pathlib, sys\n"
+        "position = sys.argv.index('-File') + 1\n"
+        "script = pathlib.Path(sys.argv[position])\n"
+        "print(json.dumps({'suffix': script.suffix, 'body': script.read_text(), "
+        "'arguments': sys.argv[position + 1:]}))\n"
+    )
+    stub.chmod(0o755)
+    paths = ["path with spaces.py", "literal$(touch unsafe).py"]
+    result = subprocess.run(
+        [shutil.which("just"), "format", *paths],
+        cwd=tmp_path,
+        env=dict(os.environ, PATH=str(tmp_path) + os.pathsep + os.environ["PATH"]),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    recorded = json.loads(result.stdout)
+    assert recorded["suffix"] == ".ps1"
+    assert recorded["arguments"] == paths
+    assert "uv run --no-sync python scripts/format_paths.py @args" in recorded["body"]
+    assert "exit $LASTEXITCODE" in recorded["body"]
+    assert "$ErrorActionPreference = 'Stop'" in recorded["body"]
+    assert not (tmp_path / "unsafe").exists()

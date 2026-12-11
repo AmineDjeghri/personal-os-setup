@@ -6,7 +6,7 @@ metadata:
     origin: repo:personal-os-setup
 ---
 
-# Local VM lab (`scripts/vm.sh` + the `vm-*` recipes in `justfile`)
+# Local VM lab (`scripts/vm.sh` + the `vm-*` recipes in `justfiles/vm.just`)
 
 A libvirt/QEMU helper for booting throwaway VMs to test OS-setup flows without touching the host. **CachyOS-host only** (its dependency check shells out to `pacman -Qi`).
 

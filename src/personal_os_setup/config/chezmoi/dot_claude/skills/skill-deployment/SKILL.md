@@ -30,7 +30,7 @@ Loading internals: `agent-skills-architecture` → "What actually loads".
 **No chezmoi (HA container/CLI):** `cd <repo> && just skills-personal-repo-to-live` — copies the same source
 to `~/.claude/skills` and links each authored name into `~/.agents/skills`. Existing Codex
 destinations that point elsewhere are conflicts; reconcile them manually. `just skills-status`
-verifies the links. Python 3 is required for the shared helper. The recipe lives in the `justfile` (next to
+verifies the links. Python 3 is required for the shared helper. The recipe lives in `justfiles/skills.just` (next to
 `skills-link`/`skills-check`).
 
 Rules: `--source` = repo **ROOT** (git-backed, `.chezmoiroot` points at the nested dir — never the nested dir); run from **HOME** (targets resolve against CWD).

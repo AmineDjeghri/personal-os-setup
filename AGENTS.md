@@ -29,16 +29,16 @@ CLAUDE.md imports this file so all agents share the same rules and architecture 
 
 ## Commands
 
-| Command                       | Purpose                                                                                   |
-|-------------------------------|-------------------------------------------------------------------------------------------|
-| `just check`                  | local gate: static/docs hooks, then `test-all`                                            |
-| `just test-local`             | safe unit + isolated skills suites; also the default pytest discovery                     |
-| `just test-coverage`          | safe checks with separate Python coverage; no threshold                                   |
-| `just test-all`               | every self-contained suite: unit + skills, then the built-wheel install smoke             |
-| `just pre-commit`             | static/docs hooks incl. actionlint and zizmor; no dependency sync or hook installation    |
-| `just install-dev`            | full dev env and Git hooks (use this, not `uv pip install -e .`)                          |
-| `just lint` / `just format`   | ruff directly                                                                             |
-| `just test-integration`       | **CI only**: Linux/macOS mutate packages; Windows is read-only                            |
+| Command                     | Purpose                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `just check`                | local gate: static/docs hooks, then `test-all`                                         |
+| `just test-local`           | safe unit + isolated skills suites; also the default pytest discovery                  |
+| `just test-coverage`        | safe checks with separate Python coverage; no threshold                                |
+| `just test-all`             | every self-contained suite: unit + skills, then the built-wheel install smoke          |
+| `just pre-commit`           | static/docs hooks incl. actionlint and zizmor; no dependency sync or hook installation |
+| `just install-dev`          | full dev env and Git hooks (use this, not `uv pip install -e .`)                       |
+| `just lint` / `just format` | Ruff; format requires changed paths: `just format <paths...>`                          |
+| `just test-integration`     | **CI only**: Linux/macOS mutate packages; Windows is read-only                         |
 
 Run `just check` before any PR. It establishes local validation; required CI additionally runs
 self-contained checks and executed integration on Ubuntu/macOS/Windows. CachyOS integration is not
@@ -64,6 +64,8 @@ Full validation recipes reject extra arguments and `PYTEST_ADDOPTS`; use `just t
   `just deploy-doc-gh`, without per-action approval: they push, tag and publish.
 - **Docs:** developer pages live in `docs/developer/` (numbered, one purpose line, short tables);
   update the page a change affects in the same change.
+- **Recipes:** `justfiles/<group>.just`, one file per `[group]`; the root `justfile` holds settings,
+  variables and imports.
 
 ## Index
 

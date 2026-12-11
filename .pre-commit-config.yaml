@@ -84,7 +84,7 @@ repos:
         name: properdocs build --strict
         entry: just docs-build
         language: system
-        files: ^(docs/|src/personal_os_setup/|scripts/gen_.*\.py$|properdocs\.yml$|pyproject\.toml$|uv\.lock$|justfile$|[^/]+\.md$)
+        files: ^(docs/|src/personal_os_setup/|scripts/gen_.*\.py$|properdocs\.yml$|pyproject\.toml$|uv\.lock$|justfile$|justfiles/.*\.just$|[^/]+\.md$)
         pass_filenames: false
 
 
