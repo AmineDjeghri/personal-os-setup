@@ -1,7 +1,6 @@
 set shell := ["bash", "-cu"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 set dotenv-load
-set dotenv-path := ".env"
 
 # Colors (just built-in constants; they work on every shell, including PowerShell)
 NC := NORMAL
