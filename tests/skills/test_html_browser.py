@@ -54,7 +54,9 @@ def discovery(browser, monkeypatch):
 )
 def test_macos_prefers_helium_then_brave(browser, monkeypatch, installed, expected):
     """Even an Edge binary on PATH must not override preferred macOS applications."""
-    monkeypatch.setattr(browser.Path, "is_file", lambda candidate: str(candidate) in installed)
+    monkeypatch.setattr(
+        browser.Path, "is_file", lambda candidate: candidate.as_posix() in installed
+    )
     monkeypatch.setattr(
         browser.shutil, "which", lambda candidate: EDGE if candidate == "microsoft-edge" else None
     )
@@ -65,7 +67,7 @@ def test_macos_prefers_helium_then_brave(browser, monkeypatch, installed, expect
 def test_missing_override_does_not_silently_switch(browser, monkeypatch):
     """A bad configured path should not launch some other installed browser."""
     monkeypatch.setenv("CHROME_BIN", "/missing/browser")
-    monkeypatch.setattr(browser.Path, "is_file", lambda candidate: str(candidate) == HELIUM)
+    monkeypatch.setattr(browser.Path, "is_file", lambda candidate: candidate.as_posix() == HELIUM)
     with pytest.raises(SystemExit, match="Configured browser not found"):
         browser.find_browser()
     assert browser.find_browser(HELIUM) == HELIUM
