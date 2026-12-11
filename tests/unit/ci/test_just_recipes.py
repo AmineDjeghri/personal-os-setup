@@ -49,6 +49,8 @@ def just_tests(tmp_path):
         env["PATH"] = str(uv.parent) + os.pathsep + env["PATH"]
         env.pop("PYTEST_ADDOPTS", None)
         env.pop("TEST_COVERAGE", None)
+        env.pop("NO_COLOR", None)
+        env.pop("FORCE_COLOR", None)
         result = subprocess.run(
             [just, recipe, *args],
             cwd=tmp_path,
@@ -179,3 +181,22 @@ def test_windows_formatter_script_has_powershell_filename_suffix(tmp_path):
     assert "exit $LASTEXITCODE" in recorded["body"]
     assert "$ErrorActionPreference = 'Stop'" in recorded["body"]
     assert not (tmp_path / "unsafe").exists()
+
+
+@pytest.mark.parametrize(
+    "updates,colored",
+    [({}, False), ({"FORCE_COLOR": "1"}, True), ({"FORCE_COLOR": "1", "NO_COLOR": "1"}, False)],
+)
+def test_native_lint_banners(just_tests, updates, colored):
+    result, calls = just_tests("lint", **updates)
+    assert result.returncode == 0, result.stderr
+    assert "lint complete" in result.stdout
+    assert ("\x1b[36m" in result.stdout) == colored
+    assert calls == [["run", "--no-sync", "ruff", "check", "."]]
+
+
+def test_native_lint_does_not_report_success_after_failure(just_tests):
+    result, calls = just_tests("lint", UV_STUB_EXIT_CODE="7")
+    assert result.returncode != 0
+    assert "lint complete" not in result.stdout
+    assert calls == [["run", "--no-sync", "ruff", "check", "."]]

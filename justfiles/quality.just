@@ -33,14 +33,16 @@ pre-commit-status:
 [group('quality')]
 [positional-arguments]
 pre-commit *args='--all-files':
-    @echo "{{ YELLOW }}=========> Running pre-commit...{{ NC }}"
+    @echo "{{ CYAN }}=========> pre-commit...{{ NC }}"
     uv run --no-sync prek run "$@"
+    @echo "{{ GREEN }}pre-commit complete{{ NC }}"
 
 # Lint code with Ruff
 [group('quality')]
 lint:
-    @echo "Linting code..."
+    @echo "{{ CYAN }}=========> lint...{{ NC }}"
     @uv run --no-sync ruff check .
+    @echo "{{ GREEN }}lint complete{{ NC }}"
 
 # Format explicitly selected changed paths with Ruff
 [group('quality')]
