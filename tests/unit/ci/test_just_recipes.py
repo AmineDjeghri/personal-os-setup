@@ -38,6 +38,7 @@ def just_tests(tmp_path):
         "import json, os, pathlib, sys\n"
         "with pathlib.Path(os.environ['COMMAND_LOG']).open('a') as stream:\n"
         "    stream.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+        "sys.exit(int(os.environ.get('UV_STUB_EXIT_CODE', '0')))\n"
     )
     uv.chmod(0o755)
     shutil.copyfile(REPO / "justfile", tmp_path / "justfile")

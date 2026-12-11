@@ -25,12 +25,12 @@ install-uv:
 update-uv:
     uv self update
 
-# Install quality and docs tools without application dependencies
+# Install quality and documentation tools
 [group('setup')]
 install-tools:
     uv sync --locked --only-group dev --only-group docs
 
-# Install release tools without application dependencies
+# Install release tools
 [group('setup')]
 install-release:
     uv sync --locked --only-group dev

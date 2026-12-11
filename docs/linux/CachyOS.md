@@ -3,8 +3,8 @@
 > [!NOTE]
 > Work in progress.
 >
-> This document tracks a migration from Windows to a native Linux development
-> workstation. It is updated as the setup is tested and refined.
+> This guide covers a native Linux development workstation.
+> It is updated as the setup is tested and refined.
 
 <!-- TOC -->
 * [CachyOS Hyprland Developer Workstation Setup](#cachyos-hyprland-developer-workstation-setup)
