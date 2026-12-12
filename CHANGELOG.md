@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v1.13.0 (2026-12-12)
+
+### Bug Fixes
+
+- Update html-output skill
+  ([`a8f1313`](https://github.com/AmineDjeghri/personal-os-setup/commit/a8f1313ccf8b4daf376645c90c673c05c252e356))
+
+### Features
+
+- Add Luciole file manager
+  ([`653856d`](https://github.com/AmineDjeghri/personal-os-setup/commit/653856d5792528f60ac271f3c665a68ce3bcdeb3))
+
+
 ## v1.12.1 (2026-12-11)
 
 ### Bug Fixes
