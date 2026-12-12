@@ -3680,8 +3680,8 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Work in progress.</p>
-<p>This document tracks a migration from Windows to a native Linux development
-workstation. It is updated as the setup is tested and refined.</p>
+<p>This guide covers a native Linux development workstation.
+It is updated as the setup is tested and refined.</p>
 </div>
 <!-- TOC -->
 <ul>
@@ -3767,7 +3767,7 @@ workstation. It is updated as the setup is tested and refined.</p>
 </tr>
 </tbody>
 </table>
-<p>KDE applications (Dolphin, Spectacle) are used where they are the best option.</p>
+<p>KDE applications (Gwenview, KDE Partition Manager) are used where they are the best option.</p>
 <hr />
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
 <h3 id="secure-boot">Secure Boot<a class="headerlink" href="#secure-boot" title="Permanent link">&para;</a></h3>
@@ -3848,7 +3848,7 @@ other derivatives are not supported.</p>
 <h2 id="desktop">Desktop<a class="headerlink" href="#desktop" title="Permanent link">&para;</a></h2>
 <h3 id="configuration-files">Configuration files<a class="headerlink" href="#configuration-files" title="Permanent link">&para;</a></h3>
 <p>Copy the personal configuration for Hyprland and Noctalia into <code>~/.config</code>.
-Enable <strong>View → Show Hidden Files</strong> in Dolphin to see the directory.</p>
+Press <code>Ctrl+H</code> in Luciole to show hidden files and see the directory.</p>
 <p>Verify the keybindings afterward — for example <code>ALT+F</code> for fullscreen.</p>
 <h3 id="settings-owned-by-noctalia-not-hyprland">Settings owned by Noctalia, not Hyprland<a class="headerlink" href="#settings-owned-by-noctalia-not-hyprland" title="Permanent link">&para;</a></h3>
 <p>Some desktop behavior that most Hyprland setups configure in <code>hyprland.conf</code> (or via
@@ -3890,17 +3890,17 @@ installed first.</p>
 <p>Test dragging / closing / maximizing windows for hyprbars. The <code>ALT+TAB</code> window switcher is Noctalia's own
 (<code>noctalia msg window-switcher hold</code>), not a Hyprland plugin.</p>
 <h3 id="secret-storage-gnome-keyring-not-kwallet">Secret storage (gnome-keyring, not KWallet)<a class="headerlink" href="#secret-storage-gnome-keyring-not-kwallet" title="Permanent link">&para;</a></h3>
-<p>Hyprland has no built-in Secret Service — anything that stores secrets (Nautilus/GVfs unlocking a
+<p>Hyprland has no built-in Secret Service — anything that stores secrets (Luciole/GVfs unlocking a
 LUKS drive, browsers saving passwords, etc.) talks to <code>org.freedesktop.secrets</code> over D-Bus, and
 nothing provides that name unless something starts a daemon for it. KDE's <code>kwallet</code> isn't advised to be used without plasma.</p>
 <p><strong><code>gnome-keyring</code> is used instead</strong> — password-based, no GPG key needed, and the standard choice on non-KDE Wayland compositors:</p>
 <ul>
 <li><strong>Not auto-unlocked with the login password, by choice.</strong> <code>pam_gnome_keyring.so</code> can do this, but it doesn't look at "whichever keyring is currently set as default"</li>
-<li>Apps using <code>libsecret</code> (Nautilus/GVfs, GTK/GNOME apps, Chromium-based browsers) otherwise just work — the manual prompt above is the only friction point.</li>
+<li>Apps using <code>libsecret</code> (Luciole/GVfs, GTK/GNOME apps, Chromium-based browsers) otherwise just work — the manual prompt above is the only friction point.</li>
 <li>To view/delete stored secrets: <code>sudo pacman -S seahorse</code> ("Passwords and Keys" GUI), or <code>secret-tool</code> for CLI lookups. <!-- pragma: allowlist secret --></li>
 <li>Bitwarden (website/app logins, secure notes, cards) is unrelated and doesn't cover this — it doesn't integrate with the system Secret Service, so it can't store or auto-unlock OS-level secrets like this LUKS passphrase, SSH SFTP, or NetworkManager WiFi keys.</li>
 </ul>
-<p><strong>Troubleshooting: <code>Error storing passphrase in keyring (the sessions wrapping the secret does not exist)</code></strong> when unlocking a drive in Nautilus, and/or drives disappearing from the sidebar — Kill and restart Nautilus after installing <code>gnome-keyring</code></p>
+<p><strong>Troubleshooting: <code>Error storing passphrase in keyring (the sessions wrapping the secret does not exist)</code></strong> when unlocking a drive in Luciole, and/or drives disappearing from the sidebar — Kill and restart Luciole after installing <code>gnome-keyring</code></p>
 <hr />
 <h2 id="shell">Shell<a class="headerlink" href="#shell" title="Permanent link">&para;</a></h2>
 <p>CachyOS defaults to <strong>fish</strong> as the login shell, with <code>cachyos-fish-config</code> and
@@ -4108,7 +4108,7 @@ the ISO yourself from <a href="https://cachyos.org/download/">cachyos.org</a>. I
 <a href="../../../#linux-and-wsl2-and-macos">Linux one-liner</a>, then <code>personal-os-setup</code>. Re-running <code>just vm-cachyos</code> starts the
 existing VM again.</p>
 <h2 id="apps-shortcuts">Apps shortcuts<a class="headerlink" href="#apps-shortcuts" title="Permanent link">&para;</a></h2>
-<p>For per-app configuration and shortcuts (Vicinae, Obsidian, PyCharm, Bitwarden, Nautilus,
+<p>For per-app configuration and shortcuts (Vicinae, Obsidian, PyCharm, Bitwarden, Luciole,
 the terminal tools cheatsheet), plus a table of what's available on CachyOS vs. Windows/macOS
 and their alternatives, check
 <a href="../../apps/apps_configuration_and_shorcuts/#app-availability-and-alternatives-across-oses">apps_configuration_and_shorcuts.md</a>.</p>

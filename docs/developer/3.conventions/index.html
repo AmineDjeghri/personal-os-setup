@@ -3292,11 +3292,11 @@ raising is fine only when a loop must go on after one failure.</p>
 <p>A <code>!</code> or a <code>BREAKING CHANGE:</code> footer makes any allowed type a breaking change (major release).</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>✨ feat(auth): add GitHub App token rotation
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>🐛 fix(llm): handle empty response from the API
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>💥 feat!(api): remove the v1 endpoint
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>💥 feat!(api): require structured request payloads
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>feat(auth): redesign token flow
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>BREAKING CHANGE: /v1/token removed, use /v2/auth instead
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>BREAKING CHANGE: /auth requires a JSON object with a token field
 </span></code></pre></div>
 <p>On <code>dev</code>, a releasable commit increments the release-candidate counter (<code>1.1.0-rc.1</code> → <code>1.1.0-rc.2</code>)
 unless a larger bump is needed (for example, a breaking change → <code>2.0.0-rc.1</code> when the last stable
@@ -3313,6 +3313,31 @@ release was <code>1.0.0</code>).</p>
 <p>Adding, renaming or removing one, in the same change: the setting in <code>settings.py</code>, and the workflow <code>env:</code> if CI
 needs it.
   Update the <a href="../5.release/#before-you-start">release credentials</a> if a release target reads it.</p>
+<p>Just recipes print native colored messages: cyan starts, green completions, yellow warnings
+and red failures. Messages use native shell output and the palette in <code>justfile</code>.
+These controls affect task messages; individual tools retain their own output settings.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NO_COLOR</code></td>
+<td>Any nonempty value disables task colors, including forced colors.</td>
+</tr>
+<tr>
+<td><code>FORCE_COLOR</code></td>
+<td>A nonempty value other than <code>0</code> enables task colors, including in CI. <code>0</code> disables them.</td>
+</tr>
+<tr>
+<td><code>TERM</code></td>
+<td><code>dumb</code> disables automatic colors; explicit <code>FORCE_COLOR</code> takes precedence.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="dependencies-renovate">Dependencies (Renovate)<a class="headerlink" href="#dependencies-renovate" title="Permanent link">&para;</a></h2>
 <p>Renovate (<code>.github/renovate.json5</code>) opens pull requests to <code>dev</code> with the <code>renovate</code> and <code>dependencies</code> labels;
 most routine updates have a 7-day cooldown; security fixes are not grouped and open at once. Runtime

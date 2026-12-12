@@ -1017,10 +1017,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#42-cachyos-nautilus" class="md-nav__link">
+  <a href="#42-cachyos-luciole" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4.2. CachyOS: Nautilus
+        4.2. CachyOS: Luciole
       
     </span>
   </a>
@@ -3638,10 +3638,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#42-cachyos-nautilus" class="md-nav__link">
+  <a href="#42-cachyos-luciole" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4.2. CachyOS: Nautilus
+        4.2. CachyOS: Luciole
       
     </span>
   </a>
@@ -4114,7 +4114,7 @@ macOS, and CachyOS setups.</p>
 </li>
 <li><a href="#4-file-manager">4. File manager</a><ul>
 <li><a href="#41-windows-files">4.1. Windows: Files</a></li>
-<li><a href="#42-cachyos-nautilus">4.2. CachyOS: Nautilus</a></li>
+<li><a href="#42-cachyos-luciole">4.2. CachyOS: Luciole</a></li>
 </ul>
 </li>
 <li><a href="#5-ide-and-editors">5. IDE and editors</a><ul>
@@ -4225,8 +4225,8 @@ table.</p>
 <td>File manager</td>
 <td>✅ Files</td>
 <td>✅ Finder (native)</td>
-<td>✅ Nautilus</td>
-<td>→ <a href="#41-windows-files">§4.1</a> / <a href="#42-cachyos-nautilus">§4.2</a> · macOS: native, no dedicated config</td>
+<td>✅ Luciole</td>
+<td>→ <a href="#41-windows-files">§4.1</a> / <a href="#42-cachyos-luciole">§4.2</a>  · macOS: native, no dedicated config</td>
 </tr>
 <tr>
 <td>PyCharm</td>
@@ -4683,25 +4683,34 @@ and
 </ul>
 </li>
 </ul>
-<h3 id="42-cachyos-nautilus">4.2. CachyOS: Nautilus<a class="headerlink" href="#42-cachyos-nautilus" title="Permanent link">&para;</a></h3>
-<p>Nautilus is the GNOME file manager used on CachyOS/Hyprland (replaces Dolphin — no KDE
-session deps like kwallet/kded/portals to fight with under Hyprland).</p>
-<p>Better to install it together with <strong>all</strong> of its extensions from the <code>Files explorer</code>
-category
-in <a href="https://github.com/AmineDjeghri/personal-os-setup/blob/main/src/personal_os_setup/config/packages.yaml">packages.yaml</a>
-rather than
-just the <code>nautilus</code> package alone:</p>
+<h3 id="42-cachyos-luciole">4.2. CachyOS: Luciole<a class="headerlink" href="#42-cachyos-luciole" title="Permanent link">&para;</a></h3>
+<p>Luciole is <a href="https://noctalia.dev/luciole">Noctalia's</a> native Wayland file manager on CachyOS/Hyprland
+(tabs, split view, Miller columns, Quick Look). It also serves as the Open/Save file picker for other apps.</p>
+<p>Install it together with the <code>Files explorer</code> category in
+<a href="https://github.com/AmineDjeghri/personal-os-setup/blob/main/src/personal_os_setup/config/packages.yaml">packages.yaml</a>,
+because Luciole reaches network shares, phones, drives and Trash through GVfs:</p>
 <ul>
-<li><code>gvfs</code> — virtual filesystem backend Nautilus uses for all mounting (local disks, udisks2, trash, etc.)</li>
+<li><code>luciole</code> — the file manager</li>
+<li><code>gvfs</code> — virtual filesystem backend for all mounting (local disks, udisks2, trash, etc.)</li>
 <li><code>gvfs-smb</code> — Windows/SMB network share support</li>
 <li><code>gvfs-nfs</code> — NFS network share support</li>
 <li><code>gvfs-mtp</code> — Android phone (MTP) support</li>
 <li><code>gvfs-gphoto2</code> — digital camera (PTP) support</li>
 <li><code>gvfs-afc</code> — iPhone/iPad support</li>
 <li><code>gvfs-goa</code> + <code>gnome-online-accounts</code> — cloud storage account integration (Google/Microsoft/Nextcloud)</li>
-<li><code>sushi</code> — spacebar quick-preview (like macOS Quick Look)</li>
-<li><code>nautilus-python</code> — extension framework required by most Python-based Nautilus plugins</li>
-<li><code>ghostty-nautilus</code> — adds Ghostty terminal to the Nautilus context menu</li>
+<li><code>gnome-keyring</code> + <code>seahorse</code> — saved passwords for network shares and encrypted drives</li>
+<li><code>papirus-icon-theme</code> — file-type and app icons. The chezmoi script <code>gtk-3.0/run_after_set-icon-theme.sh.tmpl</code>
+  sets <code>Papirus-Dark</code> through <code>gsettings</code> (GTK apps, Luciole, Noctalia) and in <code>~/.config/qt6ct/qt6ct.conf</code> (Qt apps
+  such as Vicinae). It skips both while the package is missing; apply the <code>gtk-3.0</code> folder again after installing it</li>
+</ul>
+<p>Configuration lives in the chezmoi source:</p>
+<ul>
+<li><code>~/.config/luciole/config.toml</code> — base settings. Luciole's Settings dialog writes <code>settings.toml</code> next to it, and
+  that file overrides <code>config.toml</code>: reset a key in the dialog (or delete the override) for the base value to apply.</li>
+<li><code>~/.config/luciole/colors.toml</code> — written by Noctalia's <code>luciole</code> template, not managed here.</li>
+<li><code>~/.config/xdg-desktop-portal/hyprland-portals.conf</code> — makes Luciole the Open/Save picker (<code>gtk</code> stays as fallback).</li>
+<li>Pinned folders are shared with GTK apps through <code>~/.config/gtk-3.0/bookmarks</code>; keep that file out of the repo, it
+  holds personal addresses.</li>
 </ul>
 <p>Use personal-setup-os for installing it.</p>
 <h2 id="5-ide-and-editors">5. IDE and editors<a class="headerlink" href="#5-ide-and-editors" title="Permanent link">&para;</a></h2>

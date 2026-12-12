@@ -3215,6 +3215,9 @@ run <code>./install_unix.sh</code> or <code>./install_windows.ps1</code> from th
 </table>
 <p>Run <code>just help</code> for all recipes. Agent instructions are in <code>AGENTS.md</code>; project skills are in
 <code>.claude/skills/</code>.</p>
+<p><code>just</code> loads an optional <code>.env</code> using its standard lookup. Exported shell or CI values take precedence.
+Edits apply on the next invocation; restart long-running commands to refresh exported values.
+See <a href="docs/developer/1.setup/">Setup</a>.</p>
 <h2 id="platform-guides">Platform guides<a class="headerlink" href="#platform-guides" title="Permanent link">&para;</a></h2>
 <p><a href="http://personal-os-setup.aminedjeghri.com/">Documentation site</a> ·
 <a href="docs/linux/">Linux</a> · <a href="docs/linux/CachyOS/">CachyOS</a> ·

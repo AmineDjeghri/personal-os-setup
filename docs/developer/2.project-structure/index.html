@@ -1372,6 +1372,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#task-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task organization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3044,6 +3055,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#task-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task organization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3133,13 +3155,14 @@
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>docs/                 the documentation hub (OS guides, TV, home server, apps)
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>docs/developer/       this guide
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>scripts/              release.sh, vm.sh, docs generators, emoji_commit_parser.py
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>justfile              task recipes (just --list), shared by local use and CI
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>.github/              workflows, composite actions, Renovate, issue and PR templates
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>.claude/skills/       repo skills for AI agents (also linked in .agents/skills)
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>install_unix.sh       one-line installer (Linux, WSL2, macOS)
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>install_windows.ps1   one-line installer (Windows)
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>properdocs.yml        documentation site (MkDocs Material)
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>CHANGELOG.md          written by semantic-release, never by hand
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>justfile              settings, variables and the imports of justfiles/
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>justfiles/            task recipes (just --list), one file per group, shared by local use and CI
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>.github/              workflows, composite actions, Renovate, issue and PR templates
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>.claude/skills/       repo skills for AI agents (also linked in .agents/skills)
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>install_unix.sh       one-line installer (Linux, WSL2, macOS)
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>install_windows.ps1   one-line installer (Windows)
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>properdocs.yml        documentation site (MkDocs Material)
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>CHANGELOG.md          written by semantic-release, never by hand
 </span></code></pre></div>
 <h2 id="where-to-add-things">Where to add things<a class="headerlink" href="#where-to-add-things" title="Permanent link">&para;</a></h2>
 <table>
@@ -3183,7 +3206,7 @@
 </tr>
 <tr>
 <td>a just recipe</td>
-<td><code>justfile</code> with a <code># description</code> comment above</td>
+<td><code>justfiles/&lt;group&gt;.just</code> with a <code>#</code> comment</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -3193,6 +3216,18 @@
 <li>Add a field to <code>ApplicationSettings</code> in <code>settings.py</code>; it is read from the environment or <code>.env</code>.</li>
 <li>Read it through the module-level <code>settings</code> object, never <code>os.environ</code>.</li>
 <li>A secret is a <code>SecretStr</code>: read it with <code>.get_secret_value()</code>.</li>
+</ol>
+<h2 id="task-organization">Task organization<a class="headerlink" href="#task-organization" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Keep recipes in <code>justfiles/&lt;group&gt;.just</code>, one file per <code>[group]</code>, including VM and agent-skill operations;
+   the root <code>justfile</code> holds settings, variables and imports.</li>
+<li>Show ordinary commands directly in their recipes; keep substantial implementation in named helpers
+   under <code>scripts/</code>, such as <code>release.sh</code> and <code>release_status.py</code>.</li>
+<li>Format only changed paths: <code>just format scripts/check_artifacts.py tests/unit/ci/test_just_recipes.py</code>.
+   The recipe calls <code>scripts/format_paths.py</code> explicitly; that helper forwards paths as an argument list.
+   Unix and Windows wrappers preserve spaces and literal shell characters, reject an empty selection,
+   and return the formatter's exit status.</li>
+<li>Checks use the prepared environment with <code>uv run --no-sync</code>; setup remains an explicit operation.</li>
 </ol>
 
 
