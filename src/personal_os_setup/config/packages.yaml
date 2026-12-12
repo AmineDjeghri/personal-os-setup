@@ -218,7 +218,7 @@ packages:
         - vesktop # Discord enhanced
         - signal-desktop
       Media:
-        - gwenview # KDE image viewer, integrates with Dolphin's preview pane and "Open With"
+        - gwenview # KDE image viewer, listed in Luciole's "Open With"
         - yt-dlp
         - mpv # lightweight, scriptable video/audio player, pairs well with WM keybinds
         - mpv-mpris  # MPRIS plugin for MPV, allows media control via desktop environment (e.g. Noctalia bar)
@@ -234,10 +234,10 @@ packages:
         - cachy-update # official CachyOS update notifier/applier with a systray applet (icon color signals pending updates); config in ~/.config/arch-update.conf
         - ventoy-bin # bootable-USB creator, drag-and-drop multiple ISOs without reflashing
       Files explorer:
-        - nautilus # GNOME file manager, replaces Dolphin -- no KDE session deps (kwallet/kded/portals) to fight with under Hyprland
-        - gnome-keyring # stores passwords for Nautilus network shares (SMB/NFS/FTP/etc.) and other apps
+        - luciole # Noctalia's native Wayland file manager (tabs, split view, Miller columns, Quick Look); reuses the gvfs stack below for SFTP/SMB/MTP/Trash
+        - gnome-keyring # stores passwords for network shares (SFTP/SMB/NFS/FTP/etc.) and other apps
         - seahorse # GNOME keyring manager
-        - gvfs # virtual filesystem backend Nautilus uses for all mounting (local disks, udisks2, trash, etc.)
+        - gvfs # virtual filesystem backend Luciole uses for all mounting (local disks, udisks2, trash, etc.)
         - gvfs-smb # Windows/SMB network share support (not pulled in by gvfs itself)
         - gvfs-mtp # Android phone (MTP) support
         - gvfs-gphoto2 # digital camera (PTP) support
@@ -245,13 +245,12 @@ packages:
         - gvfs-afc # iPhone/iPad support
         - gvfs-goa # cloud storage backend, pairs with gnome-online-accounts
         - gnome-online-accounts # Google/Microsoft/Nextcloud account integration for gvfs-goa
-        - sushi # spacebar quick-preview for Nautilus (like macOS Quick Look)
-        - nautilus-python # extension framework required by most python-based Nautilus plugins
       Desktop:
         - noctalia
         - hyprpm # Hyprland plugin manager
         - nwg-look # GTK theme/icon/cursor/font configuration GUI for wlroots compositors
         - xorg-xrdb # provides `xrdb`; sets Xft.dpi so XWayland apps (e.g. Steam) scale correctly under xwayland.force_zero_scaling
+        - papirus-icon-theme # file-type and app icons for Luciole and GTK apps; set as GTK and Qt icon theme by dot_config/gtk-3.0/run_after_set-icon-theme.sh.tmpl
       Screenshots:
         - slurp
         - wl-clipboard
@@ -274,8 +273,6 @@ packages:
     paru:
       Desktop:
         - vicinae-bin # Raycast-style launcher https://vicinae.com
-      Files explorer:
-        - nautilus-open-any-terminal # "Open Terminal" context menu for Nautilus; supports Ghostty, and can SSH into sftp:// locations instead of just cd-ing into the gvfs mount
       Utilities:
         - anydesk-bin
         - nordvpn-bin

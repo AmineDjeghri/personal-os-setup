@@ -52,7 +52,7 @@ minimum_brightness = 0.5
 auto_hide = true
 auto_hide_reveal_delay_ms = 100
 enabled = true
-pinned = [ "helium", "com.mitchellh.ghostty", "org.gnome.Nautilus", "pycharm" ]
+pinned = [ "helium", "com.mitchellh.ghostty", "dev.noctalia.luciole", "pycharm" ]
 reserve_space = false
 show_dots = true
 
@@ -176,7 +176,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "hyprland", "kcolorscheme", "qt" ]
+    builtin_ids = [ "gtk3", "gtk4", "hyprland", "kcolorscheme", "luciole", "qt" ]
     community_ids = [ "vicinae" ]
 
 [weather]

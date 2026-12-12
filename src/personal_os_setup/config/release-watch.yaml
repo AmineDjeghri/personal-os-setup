@@ -37,6 +37,13 @@ packages:
       Draft: shell bar and panels. We use vicinae for launcher and clipboard when present, ddcutil brightness,
       an HDR toggle widget, UI scale 1.2. Want: multi-monitor and HDR fixes, keyboard-layout and accessibility
       options. Avoid: widgets that duplicate vicinae, extra animations.
+  noctalia-dev/luciole:
+    config: [dot_config/luciole/, dot_config/xdg-desktop-portal/]
+    reference: [docs/user/configuration.md]
+    prompt: >-
+      Draft: file manager and Open/Save portal picker on Hyprland, Ghostty as terminal, colors from the Noctalia
+      template, pins shared through the GTK bookmarks file, remote shares through GVfs. Want: renamed or removed
+      config keys, portal, GVfs and drive-unlock changes, keybind default changes. Avoid: theming and animation options.
   hyprwm/Hyprland:
     config: [dot_config/hypr/]
     reference: [example/hyprland.lua]

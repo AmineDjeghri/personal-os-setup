@@ -49,7 +49,7 @@ Replace a Windows 11 + WSL workflow with a fully native Linux environment.
 | —          | Ghostty (terminal)                           |
 | —          | Native Linux gaming                          |
 
-KDE applications (Dolphin, Spectacle) are used where they are the best option.
+KDE applications (Gwenview, KDE Partition Manager) are used where they are the best option.
 
 ---
 
@@ -163,7 +163,7 @@ curl -fsSL https://vicinae.com/install | bash
 ### Configuration files
 
 Copy the personal configuration for Hyprland and Noctalia into `~/.config`.
-Enable **View → Show Hidden Files** in Dolphin to see the directory.
+Press `Ctrl+H` in Luciole to show hidden files and see the directory.
 
 Verify the keybindings afterward — for example `ALT+F` for fullscreen.
 
@@ -216,18 +216,18 @@ Test dragging / closing / maximizing windows for hyprbars. The `ALT+TAB` window 
 
 ### Secret storage (gnome-keyring, not KWallet)
 
-Hyprland has no built-in Secret Service — anything that stores secrets (Nautilus/GVfs unlocking a
+Hyprland has no built-in Secret Service — anything that stores secrets (Luciole/GVfs unlocking a
 LUKS drive, browsers saving passwords, etc.) talks to `org.freedesktop.secrets` over D-Bus, and
 nothing provides that name unless something starts a daemon for it. KDE's `kwallet` isn't advised to be used without plasma.
 
 **`gnome-keyring` is used instead** — password-based, no GPG key needed, and the standard choice on non-KDE Wayland compositors:
 
 * **Not auto-unlocked with the login password, by choice.** `pam_gnome_keyring.so` can do this, but it doesn't look at "whichever keyring is currently set as default"
-* Apps using `libsecret` (Nautilus/GVfs, GTK/GNOME apps, Chromium-based browsers) otherwise just work — the manual prompt above is the only friction point.
+* Apps using `libsecret` (Luciole/GVfs, GTK/GNOME apps, Chromium-based browsers) otherwise just work — the manual prompt above is the only friction point.
 * To view/delete stored secrets: `sudo pacman -S seahorse` ("Passwords and Keys" GUI), or `secret-tool` for CLI lookups. <!-- pragma: allowlist secret -->
 * Bitwarden (website/app logins, secure notes, cards) is unrelated and doesn't cover this — it doesn't integrate with the system Secret Service, so it can't store or auto-unlock OS-level secrets like this LUKS passphrase, SSH SFTP, or NetworkManager WiFi keys.
 
-**Troubleshooting: `Error storing passphrase in keyring (the sessions wrapping the secret does not exist)`** when unlocking a drive in Nautilus, and/or drives disappearing from the sidebar — Kill and restart Nautilus after installing `gnome-keyring`
+**Troubleshooting: `Error storing passphrase in keyring (the sessions wrapping the secret does not exist)`** when unlocking a drive in Luciole, and/or drives disappearing from the sidebar — Kill and restart Luciole after installing `gnome-keyring`
 
 ---
 
@@ -433,7 +433,7 @@ existing VM again.
 
 ## Apps shortcuts
 
-For per-app configuration and shortcuts (Vicinae, Obsidian, PyCharm, Bitwarden, Nautilus,
+For per-app configuration and shortcuts (Vicinae, Obsidian, PyCharm, Bitwarden, Luciole,
 the terminal tools cheatsheet), plus a table of what's available on CachyOS vs. Windows/macOS
 and their alternatives, check
 [apps_configuration_and_shorcuts.md](../apps/apps_configuration_and_shorcuts.md#app-availability-and-alternatives-across-oses).

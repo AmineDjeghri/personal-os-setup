@@ -4,7 +4,7 @@
 -- monitors.lua / workspaces.lua are generated with nwg-displays
 
 TERMINAL     = "ghostty"
-FILE_MANAGER = "dolphin"
+FILE_MANAGER = "luciole"
 BROWSER      = "helium-browser"
 EDITOR       = "gnome-text-editor --new-window"
 

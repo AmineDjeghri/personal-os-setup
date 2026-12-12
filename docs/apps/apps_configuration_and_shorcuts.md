@@ -19,7 +19,7 @@ Table of Contents
         * [3.2. Terminal commands cheatsheet (macOS and CachyOS)](#32-terminal-commands-cheatsheet-macos-and-cachyos)
     * [4. File manager](#4-file-manager)
         * [4.1. Windows: Files](#41-windows-files)
-        * [4.2. CachyOS: Nautilus](#42-cachyos-nautilus)
+        * [4.2. CachyOS: Luciole](#42-cachyos-luciole)
     * [5. IDE and editors](#5-ide-and-editors)
         * [5.1. PyCharm (All platforms)](#51-pycharm-all-platforms)
             * [5.1.1. Tips and tricks](#511-tips-and-tricks)
@@ -67,7 +67,7 @@ table.
 | Launcher                        | ✅ Raycast (MS Store)                                                                                       | ✅ Raycast                                             | ✅ Vicinae                                                                        | → [§2.4](#24-launcher-raycast-and-vicinae) · Raycast plugins work with Vicinae                                                                                                                                                                                                                                                   |
 | Terminal emulator               | ✅ Windows Terminal                                                                                         | ✅ Ghostty                                             | ✅ Ghostty                                                                        | → [§3.1](#31-windows-terminal) · Ghostty is in `Dev_tools` in packages.yaml                                                                                                                                                                                                                                                      |
 | Terminal tools cheatsheet       | via WSL only                                                                                                | ✅                                                     | ✅                                                                                | → [§3.2](#32-terminal-commands-cheatsheet-macos-and-cachyos) · `Ctrl+T`/`Ctrl+R`/`Alt+C` (fzf)                                                                                                                                                                                                                                   |
-| File manager                    | ✅ Files                                                                                                    | ✅ Finder (native)                                     | ✅ Nautilus                                                                       | → [§4.1](#41-windows-files) / [§4.2](#42-cachyos-nautilus) · macOS: native, no dedicated config                                                                                                                                                                                                                                  |
+| File manager                    | ✅ Files                                                                                                    | ✅ Finder (native)                                     | ✅ Luciole                                                                        | → [§4.1](#41-windows-files) / [§4.2](#42-cachyos-luciole)  · macOS: native, no dedicated config                                                                                                                                                                                                                                  |
 | PyCharm                         | ✅                                                                                                          | ✅                                                     | ✅                                                                                | → [§5.1](#51-pycharm-all-platforms) · shortcuts: [§5.1.2](#512-personal-pycharm-shortcuts)                                                                                                                                                                                                                                       |
 | ZED                             | ✅                                                                                                          | ✅                                                     | ✅                                                                                | → [§5.2](#52-zed-all-platforms) · no special config documented yet                                                                                                                                                                                                                                                               |
 | Obsidian                        | ✅                                                                                                          | ✅                                                     | ✅                                                                                | → [§6.1](#61-obsidian-all-platforms) · settings: `Ctrl+Alt+S` (same as PyCharm)                                                                                                                                                                                                                                                  |
@@ -272,27 +272,36 @@ macOS uses Finder natively — no repo-specific config, just the tab/path-bar tw
       settings: [Files settings archive](https://github.com/AmineDjeghri/personal-os-setup/blob/main/src/personal_os_setup/config/windows/Files_3.0.15.0.zip).
       Open Files -> Settings -> advanced -> import settings
 
-### 4.2. CachyOS: Nautilus
+### 4.2. CachyOS: Luciole
 
-Nautilus is the GNOME file manager used on CachyOS/Hyprland (replaces Dolphin — no KDE
-session deps like kwallet/kded/portals to fight with under Hyprland).
+Luciole is [Noctalia's](https://noctalia.dev/luciole) native Wayland file manager on CachyOS/Hyprland
+(tabs, split view, Miller columns, Quick Look). It also serves as the Open/Save file picker for other apps.
 
-Better to install it together with **all** of its extensions from the `Files explorer`
-category
-in [packages.yaml](https://github.com/AmineDjeghri/personal-os-setup/blob/main/src/personal_os_setup/config/packages.yaml)
-rather than
-just the `nautilus` package alone:
+Install it together with the `Files explorer` category in
+[packages.yaml](https://github.com/AmineDjeghri/personal-os-setup/blob/main/src/personal_os_setup/config/packages.yaml),
+because Luciole reaches network shares, phones, drives and Trash through GVfs:
 
-* `gvfs` — virtual filesystem backend Nautilus uses for all mounting (local disks, udisks2, trash, etc.)
+* `luciole` — the file manager
+* `gvfs` — virtual filesystem backend for all mounting (local disks, udisks2, trash, etc.)
 * `gvfs-smb` — Windows/SMB network share support
 * `gvfs-nfs` — NFS network share support
 * `gvfs-mtp` — Android phone (MTP) support
 * `gvfs-gphoto2` — digital camera (PTP) support
 * `gvfs-afc` — iPhone/iPad support
 * `gvfs-goa` + `gnome-online-accounts` — cloud storage account integration (Google/Microsoft/Nextcloud)
-* `sushi` — spacebar quick-preview (like macOS Quick Look)
-* `nautilus-python` — extension framework required by most Python-based Nautilus plugins
-* `ghostty-nautilus` — adds Ghostty terminal to the Nautilus context menu
+* `gnome-keyring` + `seahorse` — saved passwords for network shares and encrypted drives
+* `papirus-icon-theme` — file-type and app icons. The chezmoi script `gtk-3.0/run_after_set-icon-theme.sh.tmpl`
+  sets `Papirus-Dark` through `gsettings` (GTK apps, Luciole, Noctalia) and in `~/.config/qt6ct/qt6ct.conf` (Qt apps
+  such as Vicinae). It skips both while the package is missing; apply the `gtk-3.0` folder again after installing it
+
+Configuration lives in the chezmoi source:
+
+* `~/.config/luciole/config.toml` — base settings. Luciole's Settings dialog writes `settings.toml` next to it, and
+  that file overrides `config.toml`: reset a key in the dialog (or delete the override) for the base value to apply.
+* `~/.config/luciole/colors.toml` — written by Noctalia's `luciole` template, not managed here.
+* `~/.config/xdg-desktop-portal/hyprland-portals.conf` — makes Luciole the Open/Save picker (`gtk` stays as fallback).
+* Pinned folders are shared with GTK apps through `~/.config/gtk-3.0/bookmarks`; keep that file out of the repo, it
+  holds personal addresses.
 
 Use personal-setup-os for installing it.
 

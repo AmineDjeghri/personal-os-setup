@@ -1,0 +1,44 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eu
+
+script_name="run_after_set-icon-theme.sh.tmpl"
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "$1" "[$script_name] $2"; }
+
+theme="Papirus-Dark"
+schema="org.gnome.desktop.interface"
+qt_conf="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
+
+if [ ! -d "/usr/share/icons/$theme" ]; then
+  echo "$theme not found, skipping (install papirus-icon-theme first)"
+  exit 0
+fi
+
+changed=0
+
+if command -v gsettings >/dev/null 2>&1; then
+  if [ "$(gsettings get "$schema" icon-theme 2>/dev/null || true)" != "'$theme'" ]; then
+    gsettings set "$schema" icon-theme "$theme"
+    changed=1
+  fi
+else
+  echo "gsettings not found, skipping GTK icon theme"
+fi
+
+if [ -f "$qt_conf" ]; then
+  if ! grep -qx "icon_theme=$theme" "$qt_conf"; then
+    if grep -q '^icon_theme=' "$qt_conf"; then
+      sed -i "s|^icon_theme=.*|icon_theme=$theme|" "$qt_conf"
+    else
+      sed -i "/^\[Appearance\]/a icon_theme=$theme" "$qt_conf"
+    fi
+    changed=1
+  fi
+else
+  echo "$qt_conf not found, skipping Qt icon theme"
+fi
+
+if [ "$changed" -eq 1 ]; then
+  notify "Icons" "Icon theme set to $theme (restart apps to apply)"
+fi
+{{ end -}}

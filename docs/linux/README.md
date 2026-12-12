@@ -123,6 +123,6 @@ Manage the VM:
 
 ### Apps shortcuts
 
-For app configuration, tips, and shortcuts (PyCharm, Obsidian, Bitwarden, Nautilus, the terminal
+For app configuration, tips, and shortcuts (PyCharm, Obsidian, Bitwarden, Luciole, the terminal
 tools cheatsheet, and a table of what's available on which OS), check
 [apps_configuration_and_shorcuts.md](../apps/apps_configuration_and_shorcuts.md).

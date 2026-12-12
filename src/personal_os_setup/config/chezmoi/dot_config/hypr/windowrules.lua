@@ -19,23 +19,11 @@ hl.window_rule({ match = { class = "^(.*[Cc]alc.*)$" }, float = true, size = { "
 hl.window_rule({ match = { class = "^(org\\.kde\\.keditfiletype)$" }, float = true })
 hl.window_rule({ match = { class = "^(org\\.kde\\.ark)$" }, size = { "max(monitor_w, monitor_h)*0.40", "min(monitor_w, monitor_h)*0.40" } })
 hl.window_rule({ match = { class = "^(dev\\.)?(noctalia\\.Noctalia(\\.Settings)?)$" }, float = true, size = { "monitor_w*0.70", "monitor_h*0.70" } })
-hl.window_rule({
-    match = {
-        class = "^(org\\.kde\\.dolphin)$",
-        title = "negative:^(Moving.*|Create New.*|Extract.*|Compress.*|Copying.*|Progress.*|Configure.*|Properties.*|Choose\\sApplication.*)$",
-    },
-    float = true,
-    size = { "max(monitor_w, monitor_h)*0.50", "min(monitor_w, monitor_h)*0.55" },
-    move = {
-        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w + 20))", -- X axis clamping
-        "max(20, min(cursor_y - 50, monitor_h - window_h + 20))" -- Y axis clamping
-    },
-})
 
 -- Workspace Assignments (parity with AeroSpace on macOS / GlazeWM on Windows)
 hl.window_rule({ match = { class = "^(helium|brave-browser)$" }, workspace = "1" }) -- browsers
 hl.window_rule({ match = { class = "^(jetbrains-pycharm)$" }, workspace = "2" }) -- IDE
-hl.window_rule({ match = { class = "^(org\\.kde\\.dolphin|org\\.gnome\\.Nautilus)$" }, workspace = "3" }) -- file manager
+hl.window_rule({ match = { class = "^(dev\\.noctalia\\.luciole)$" }, workspace = "3" }) -- file manager
 hl.window_rule({ match = { class = "^(dev\\.zed\\.Zed(-Preview|-Nightly)?|md\\.obsidian\\.Obsidian)$" }, workspace = "4" }) -- editors/notes
 hl.window_rule({ match = { class = "^(vesktop|org\\.telegram\\.desktop|[Ss]ignal|zoom)$" }, workspace = "5" }) -- chat/meetings
 
@@ -100,6 +88,7 @@ local modalMatches = {
     { title = "^(Open|Authentication Required|Add Folder to Workspace|Choose Files|Save As|Confirm to replace files|File Operation Progress)$" },
     { initial_title = "^(Open File)$" },
     { class = "^([Xx]dg-desktop-portal-gtk)$" },
+    { class = "^(dev\\.noctalia\\.luciole-chooser)$" }, -- Luciole Open/Save file picker
     { title = "^(File Upload|Choose wallpaper|Library)(.*)$" },
     { class = "^(.*dialog.*)$" },
     { title = "^(.*dialog.*)$" },
