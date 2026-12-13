@@ -37,6 +37,11 @@ the design branch by branch until nothing is left open.
 - Run the repo's own gates before proposing a PR: its `just test` / `just pre-commit` (or the documented
   CI-equivalent) — a local pass is the only signal before CI.
 - Review your own diff against the base branch before pushing.
+- Comments, docs and config describe the current state only. When you migrate, rename, move or remove something,
+  change the code and leave no trace of the change in text: no "no longer", "now uses", "replaced X", "formerly",
+  "obsolete", "legacy", "migrated", no "X does not use this" notes about a component that is gone or unrelated,
+  no build-order or session narration. A comment states why the code is the way it is; history lives in git and
+  the changelog. Before pushing, grep your diff's added lines for these words.
 - If the repo has an auto-commit/sync cron on its checkout, do branch work in a `git worktree` next to it (`git worktree add -b <branch> ../<repo>-<topic> origin/main`): a branch switch in the synced checkout gets swept up or blocks the sync.
 - Splitting a big file into modules: do it mechanically (script slices by AST node ranges, auto-generates imports, `ruff --select F` finds the leftovers) and prove equivalence with golden output, old entry point vs new on the same input, before adding behaviour.
 - Run the formatter only on files you own: a repo-wide `ruff format` reflows untouched scripts and buries the real diff; revert those files and reapply the intended edit.

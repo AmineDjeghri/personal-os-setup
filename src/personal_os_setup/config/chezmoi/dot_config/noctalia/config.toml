@@ -6,7 +6,7 @@ ui_scale = 1.20
 [bar.default]
 start = [ "vicinae", "lockscreen-edit", "blackbartblues/keymap:widget", "weather", "spacer_1", "group:g1" ]
 center = [ "workspaces", "spacer_1", "active_window" , "media",]
-end = [ "spacer_1", "privacy", "tray", "volume", "clock", "control-center", "notifications", "session" ]
+end = [ "spacer_1", "tray", "privacy", "input_volume", "volume", "clock", "control-center", "notifications", "session" ]
 concave_edge_corners = true
 margin_edge = 0
 margin_ends = 0
@@ -259,6 +259,9 @@ tooltip = "Toggle HDR"
 
     [widget.hdr-toggle.actions]
     left = "exec $HOME/.config/hypr/hdr-toggle.sh"
+
+[widget.input_volume]
+show_label = false
 
 [widget.volume]
 color = "secondary"
