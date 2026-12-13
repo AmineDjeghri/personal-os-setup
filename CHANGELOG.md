@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.13.1 (2026-12-13)
+
+### Bug Fixes
+
+- Update config for input volume widget and adjust end bar items
+  ([`4d36368`](https://github.com/AmineDjeghri/personal-os-setup/commit/4d3636846042791c881bfc91700d6ab196bbe7cf))
+
+
 ## v1.13.0 (2026-12-12)
 
 ### Bug Fixes
