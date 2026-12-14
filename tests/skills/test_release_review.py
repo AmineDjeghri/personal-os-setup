@@ -186,6 +186,8 @@ def test_repo_watchlist_is_valid_and_its_config_paths_exist():
     assert wl.apps and wl.star_lists
     for e in wl.entries():
         for rel_path in e["config"] or []:
+            if rel_path.startswith(("/", "~/")):
+                continue  # box-local file: may not exist where the tests run
             assert Path(wl.config_location(rel_path)).exists(), (
                 f"{e['name']}: {rel_path} does not exist"
             )
@@ -455,3 +457,12 @@ def test_cli_context_offline(tmp_path):
     )
     assert out.returncode == 0, out.stderr
     assert "## Preferences" in out.stdout and "→ ~/.config/hypr/hyprland.lua" in out.stdout
+
+
+def test_context_reads_absolute_config_and_skips_missing(tmp_path):
+    from release_lib import context
+
+    f = tmp_path / "c.yaml"
+    f.write_text("model: x\n")
+    out = context.render(str(tmp_path), [str(f), str(tmp_path / "nope.yaml")])
+    assert f"### `{f}` → {f}" in out and "model: x" in out and "nope" not in out
