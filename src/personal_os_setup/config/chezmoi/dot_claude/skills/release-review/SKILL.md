@@ -26,6 +26,7 @@ directory, `$RELEASE_WATCH` or `--watchlist`; it can be a raw URL):
   cached in the state folder and used, with a `WARNING`, when GitHub's list API fails.
 - **packages**, keyed by `owner/repo`: only what cannot be worked out (`config`, `reference`, `package`,
   `prereleases`, `tags`) and the app's **`prompt`**: what we want and do not want from it.
+  `config` may be an absolute or `~/` path (a file only one box has, e.g. Hermes' config): read as is, skipped when missing.
 - **defaults.prompt** for every app; **not_on_github**: apps read by hand from their `notes` page.
 
 Worked out automatically: repo → installed package (pacman/brew URL, then the repo name, `-bin`, `-git`; an app
@@ -88,6 +89,7 @@ items next week.
   tags need `tags:` (AIOStreams `^v`, linux-surface `^arch-`).
 - Only GitHub releases are fetched; GitLab and self-hosted apps go under `not_on_github`.
 - Prompts are public (this repo is): taste only, nothing private.
+- Check that an external config file holds no real secrets before listing it: `context` prints it into the prompt and the Telegram briefing.
 - Unauthenticated GitHub is 60 requests/hour, one per followed repo per run: use `gh auth login` or `GH_TOKEN`.
 
 ## Verification
