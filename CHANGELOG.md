@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.13.2 (2026-12-15)
+
+### Bug Fixes
+
+- **release-review**: Make the absolute-path test pass on Windows (#193)
+  ([#193](https://github.com/AmineDjeghri/personal-os-setup/pull/193),
+  [`5a05dae`](https://github.com/AmineDjeghri/personal-os-setup/commit/5a05daeb57e08e5ed0cae0e32086792f340d8a0f))
+
+
 ## v1.13.1 (2026-12-13)
 
 ### Bug Fixes
