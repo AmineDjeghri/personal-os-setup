@@ -32,7 +32,10 @@ class Watchlist:
         return self.location.startswith(("http://", "https://"))
 
     def config_location(self, rel):
-        """A path under the chezmoi source: local path, or a URL next to a remote watchlist."""
+        """A path under the chezmoi source: local path, or a URL next to a remote watchlist.
+        An absolute or ~/ path is returned as is (only readable on the box that has it)."""
+        if rel.startswith(("/", "~/")):
+            return str(Path(rel).expanduser())
         rel = f"{self.config_root.strip('/')}/{rel.lstrip('/')}" if rel else self.config_root.strip("/")
         if self.is_url:
             return urllib.parse.urljoin(self.location, rel)

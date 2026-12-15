@@ -8,6 +8,7 @@
 # packages       only what cannot be worked out, keyed by GitHub repo (owner/repo). A repo here is followed even
 #                when it is not starred. Keys (all optional):
 #   config       files or folders under config_root this app reads. Default: dot_config/<app name>/.
+#                An absolute or ~/ path is read as is, only where it exists (a file of one box, e.g. Hermes).
 #   reference    upstream file(s) documenting every option, diffed between versions (paths in the upstream repo)
 #   prompt       what we want and do not want from this app: free text, appended to as answers come in
 #   package      installed package when it is not found from its URL or name: a name, or {manager: name}
@@ -84,6 +85,11 @@ packages:
     config: [dot_glzr/glazewm/]
 
   # --- Star-list repos that need a filter --------------------------------------------------------------------------
+  NousResearch/hermes-agent:
+    config: [/config/.hermes/config.yaml]   # absolute: only exists on the Hermes box, skipped elsewhere
+    prompt: >-
+      Draft: the agent runs in the Hermes container. Flag renamed or removed config keys, slash commands and
+      webhook or cron behaviour we use. Avoid: suggestions that need a commit or push by the agent.
   Viren070/AIOStreams:
     tags: "^v"   # the server; android-v* tags are the Android app
   linux-surface/linux-surface:

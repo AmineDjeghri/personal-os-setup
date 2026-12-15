@@ -23,8 +23,15 @@ def target_name(part):
     return part.removesuffix(".tmpl")
 
 
+def is_external(rel):
+    """True for a config path outside the chezmoi source: absolute or ~/ (a file only this box has)."""
+    return rel.startswith(("/", "~/"))
+
+
 def describe(rel):
     """'dot_config/hypr/binds.lua' -> ('~/.config/hypr/binds.lua', ''), scripts and templates labelled."""
+    if is_external(rel):
+        return str(Path(rel).expanduser()), ""
     parts = Path(rel).parts
     name = parts[-1]
     if name.startswith("run_"):
@@ -55,6 +62,11 @@ def files_of(root, rels):
     """(rel, path) for every file under the given chezmoi-relative files/folders, sorted, junk skipped."""
     out = []
     for rel in rels:
+        if is_external(rel):  # a missing external path is skipped, not an error
+            base = Path(rel).expanduser()
+            found = [base] if base.is_file() else sorted(f for f in base.rglob("*") if f.is_file()) if base.is_dir() else []
+            out += [(str(f), f) for f in found if not (SKIP_DIRS & set(f.parts)) and f.suffix != ".pyc"]
+            continue
         path = Path(root) / rel
         if path.is_file():
             out.append((rel.rstrip("/"), path))
