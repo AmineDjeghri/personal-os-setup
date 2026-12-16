@@ -1,6 +1,6 @@
 ---
 name: github-code-review
-description: "Review PRs: diffs, inline comments via gh or REST."
+description: "Use when posting a PR review or inline comments via gh."
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -15,6 +15,9 @@ metadata:
 # GitHub Code Review
 
 Plain `git` for local review; `gh` for PRs. No `gh`? Install it (see `github-auth`) — fallback: `github-auth/references/rest-api-fallback.md`.
+
+Scope: this skill is the GitHub mechanics (checkout, inline comments, verdict) plus a generic checklist. For a
+standards-and-spec analysis of a diff, run `code-review` first, then post its findings with this skill.
 
 ## Prerequisites
 

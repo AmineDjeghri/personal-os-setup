@@ -11,6 +11,17 @@
       "sourceUrl": "https://github.com/akin-ozer/cc-devops-skills.git",
       "updatedAt": "2026-12-05T12:39:22.306Z"
     },
+    "code-review": {
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "installedAt": "2026-12-16T20:19:26.304Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-16T20:19:26.304Z"
+    },
     "diagnosing-bugs": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "installedAt": "2026-10-26T23:25:34.621Z",
