@@ -11,6 +11,17 @@
       "sourceUrl": "https://github.com/akin-ozer/cc-devops-skills.git",
       "updatedAt": "2026-12-05T12:39:22.306Z"
     },
+    "code-review": {
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "installedAt": "2026-12-16T20:19:26.304Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-16T20:19:26.304Z"
+    },
     "diagnosing-bugs": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "installedAt": "2026-10-26T23:25:34.621Z",
@@ -33,14 +44,14 @@
       "updatedAt": "2026-12-05T12:39:03.600Z"
     },
     "find-skills": {
-      "commit": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
-      "installedAt": "2026-10-18T23:18:09.096Z",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "commit": "aa68c188ed117887708f51c7cc051a837e2f955f",
+      "installedAt": "2026-10-04T01:13:44.242Z",
+      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-05T12:39:04.876Z"
+      "updatedAt": "2026-12-16T22:49:29.976Z"
     },
     "github-actions-validator": {
       "commit": "276af751e659315aaf56d3ad13d7c26f4e72e28a",
@@ -75,15 +86,15 @@
       "updatedAt": "2026-12-05T12:39:08.048Z"
     },
     "grilling": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "installedAt": "2026-10-26T23:25:34.622Z",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "installedAt": "2026-12-16T22:49:38.876Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
+      "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T12:39:12.902Z"
+      "updatedAt": "2026-12-16T22:49:38.876Z"
     },
     "handoff": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -97,14 +108,14 @@
       "updatedAt": "2026-12-05T12:39:14.589Z"
     },
     "home-assistant-best-practices": {
-      "commit": "44adb82118b6d802cbc7e64aae15338821654276",
-      "installedAt": "2026-10-26T23:40:02.103Z",
-      "skillFolderHash": "0b27b34387982079fe9152593ca8565fec40b688",
+      "commit": "1eca4b8e788d6c17d900e3ade5ca35298337f319",
+      "installedAt": "2026-11-07T10:49:11.777Z",
+      "skillFolderHash": "1b8cd8f8e2a5975cfa393f756e4a67e5468b3a2c",
       "skillPath": "skills/home-assistant-best-practices/SKILL.md",
       "source": "homeassistant-ai/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/homeassistant-ai/skills.git",
-      "updatedAt": "2026-12-05T12:39:17.135Z"
+      "updatedAt": "2026-12-16T22:49:43.871Z"
     },
     "makefile-validator": {
       "commit": "276af751e659315aaf56d3ad13d7c26f4e72e28a",
@@ -148,15 +159,15 @@
       "updatedAt": "2026-12-05T12:39:30.380Z"
     },
     "tdd": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "installedAt": "2026-10-26T23:25:34.622Z",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "installedAt": "2026-12-16T22:50:00.844Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "667dbdd00c09d0e2189e082986e6a4d61a67c2a6",
+      "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T12:39:09.809Z"
+      "updatedAt": "2026-12-16T22:50:00.844Z"
     },
     "webapp-testing": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
