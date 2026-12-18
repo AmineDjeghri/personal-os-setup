@@ -1,3 +1,5 @@
+config-version = 2
+
 # Place a copy of this config to ~/.aerospace.toml
 # After that, you can edit ~/.aerospace.toml to your liking
 
@@ -16,6 +18,9 @@ after-startup-command = [
 ]
 # Start AeroSpace at login
 start-at-login = true
+
+# Keep workspaces 1-7 alive when empty (v1 behaviour)
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7"]
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
@@ -194,129 +199,129 @@ alt-shift-l = ['join-with right', 'mode main']
 # run 'aerospace list-apps'  to list to apps IDs
 # workspace 1 apps : browsers
 [[on-window-detected]]
-if.app-id = 'com.brave.Browser'
+if = 'test %{app-bundle-id} = "com.brave.Browser"'
 run = 'move-node-to-workspace 1'
 [[on-window-detected]]
-if.app-id = 'net.imput.helium'
+if = 'test %{app-bundle-id} = "net.imput.helium"'
 run = 'move-node-to-workspace 1'
 [[on-window-detected]]
-if.app-id = 'com.apple.Safari'
+if = 'test %{app-bundle-id} = "com.apple.Safari"'
 run = 'move-node-to-workspace 1'
 
 
 # workspace 2 apps ; Pycharm
 [[on-window-detected]]
-if.app-id = 'com.jetbrains.pycharm'
+if = 'test %{app-bundle-id} = "com.jetbrains.pycharm"'
 run = 'move-node-to-workspace 2'
 
 [[on-window-detected]]
-if.app-id = 'com.comfy.ComfyUI'
+if = 'test %{app-bundle-id} = "com.comfy.ComfyUI"'
 run = 'move-node-to-workspace 2'
 [[on-window-detected]]
-if.app-id = 'com.docker.docker'
+if = 'test %{app-bundle-id} = "com.docker.docker"'
 run = 'move-node-to-workspace 2'
 
 # workspace 3 apps : finder
 [[on-window-detected]]
-if.app-id = 'com.apple.finder'
+if = 'test %{app-bundle-id} = "com.apple.finder"'
 run = 'move-node-to-workspace 3'
 
 # workspace 4 apps : editors (zed, office, obsidian)
 [[on-window-detected]]
-if.app-id = 'dev.zed.Zed'
+if = 'test %{app-bundle-id} = "dev.zed.Zed"'
 run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
-if.app-id = 'md.obsidian'
+if = 'test %{app-bundle-id} = "md.obsidian"'
 run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
-if.app-id = 'com.microsoft.Word'
+if = 'test %{app-bundle-id} = "com.microsoft.Word"'
 run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
-if.app-id = 'notion.id'
+if = 'test %{app-bundle-id} = "notion.id"'
 run = 'move-node-to-workspace 4'
 [[on-window-detected]]
-if.app-id = 'com.microsoft.Powerpoint'
+if = 'test %{app-bundle-id} = "com.microsoft.Powerpoint"'
 run = 'move-node-to-workspace 4'
 
 # workspace 5 apps (chats, mails, calendar)
 [[on-window-detected]]
-if.app-id = 'com.openai.chat'
+if = 'test %{app-bundle-id} = "com.openai.chat"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'app.mindmac.macos'
+if = 'test %{app-bundle-id} = "app.mindmac.macos"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'com.microsoft.teams2'
+if = 'test %{app-bundle-id} = "com.microsoft.teams2"'
 run = 'move-node-to-workspace 5'
 
 
 [[on-window-detected]]
-if.app-id = 'com.hnc.Discord'
+if = 'test %{app-bundle-id} = "com.hnc.Discord"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'com.facebook.archon'
+if = 'test %{app-bundle-id} = "com.facebook.archon"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'com.brave.Browser.app.mdpkiolbdkhdjpekfbkbmhigcaggjagi'
+if = 'test %{app-bundle-id} = "com.brave.Browser.app.mdpkiolbdkhdjpekfbkbmhigcaggjagi"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'ru.keepcoder.Telegram'
+if = 'test %{app-bundle-id} = "ru.keepcoder.Telegram"'
 run = 'move-node-to-workspace 5'
 [[on-window-detected]]
-if.app-id = 'net.whatsapp.WhatsApp'
+if = 'test %{app-bundle-id} = "net.whatsapp.WhatsApp"'
 run = 'move-node-to-workspace 5'
 [[on-window-detected]]
-if.app-id = 'com.viber.osx'
+if = 'test %{app-bundle-id} = "com.viber.osx"'
 run = 'move-node-to-workspace 5'
 [[on-window-detected]]
-if.app-id = 'com.electron.ollama'
+if = 'test %{app-bundle-id} = "com.electron.ollama"'
 run = 'move-node-to-workspace 5'
 [[on-window-detected]]
-if.app-id = 'us.zoom.xos'
+if = 'test %{app-bundle-id} = "us.zoom.xos"'
 run = 'move-node-to-workspace 5'
 [[on-window-detected]]
-if.app-id = 'com.apple.mail'
-run = 'move-node-to-workspace 5'
-
-[[on-window-detected]]
-if.app-id = 'com.microsoft.Outlook'
+if = 'test %{app-bundle-id} = "com.apple.mail"'
 run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-if.app-id = 'com.anythingllm'
+if = 'test %{app-bundle-id} = "com.microsoft.Outlook"'
+run = 'move-node-to-workspace 5'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = "com.anythingllm"'
 run = 'move-node-to-workspace 5'
 
 
 # workspace 6 apps (games & movies)
 [[on-window-detected]]
-if.app-id = 'com.valvesoftware.steam.helper'
+if = 'test %{app-bundle-id} = "com.valvesoftware.steam.helper"'
 run = ['layout tiling', 'move-node-to-workspace 6']
 
 [[on-window-detected]]
-if.app-id = 'com.stremio.Stremio'
+if = 'test %{app-bundle-id} = "com.stremio.Stremio"'
 run = 'move-node-to-workspace 6'
 [[on-window-detected]]
-if.app-id = 'org.videolan.vlc'
+if = 'test %{app-bundle-id} = "org.videolan.vlc"'
 run = 'move-node-to-workspace 6'
 [[on-window-detected]]
-if.app-id = 'com.nuvio.desktop'
+if = 'test %{app-bundle-id} = "com.nuvio.desktop"'
 run = 'move-node-to-workspace 6'
 
 
 
 # floating apps
 [[on-window-detected]]
-if.app-id = 'com.googlecode.iterm2'
+if = 'test %{app-bundle-id} = "com.googlecode.iterm2"'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
+if = 'test %{app-bundle-id} = "com.mitchellh.ghostty"'
 run = 'layout floating'
