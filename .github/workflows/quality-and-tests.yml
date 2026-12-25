@@ -70,6 +70,11 @@ jobs:
         with:
           save-cache: 'false' # the self-contained job saves the same cache key in parallel
       # Linux/macOS mutate only these disposable runners. Windows tests are read-only.
+      # Some runner images cannot restart services from a package script (php-fpm on Ubuntu 26.04), which
+      # fails the real `apt upgrade`. policy-rc.d exit 101 tells invoke-rc.d to skip the restart.
+      - name: Skip service restarts during apt upgrades
+        if: runner.os == 'Linux'
+        run: printf '#!/bin/sh\nexit 101\n' | sudo install -m 755 /dev/stdin /usr/sbin/policy-rc.d
       - name: Run platform integration and require executed passing tests
         shell: bash
         run: just test-integration

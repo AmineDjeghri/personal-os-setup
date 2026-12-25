@@ -176,7 +176,8 @@ def test_config_location_expands_variables(monkeypatch):
     monkeypatch.setenv("HERMES_HOME", "/box")
     assert Path(wl.config_location("$HERMES_HOME/config.yaml")) == Path("/box/config.yaml")
     monkeypatch.delenv("HERMES_HOME")
-    assert wl.config_location("$HERMES_HOME/config.yaml") == "$HERMES_HOME/config.yaml"
+    unset = Path(wl.config_location("$HERMES_HOME/config.yaml"))
+    assert unset == Path("$HERMES_HOME/config.yaml")
 
 
 def test_locate(tmp_path, monkeypatch):
