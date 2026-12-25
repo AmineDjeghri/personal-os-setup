@@ -171,6 +171,15 @@ def test_star_list_falls_back_to_cache_then_warns():
     assert "a/cached" not in wl3.apps and "no cached copy" in wl3.warnings[0]
 
 
+def test_config_location_expands_variables(monkeypatch):
+    wl = watchlist.parse(YAML, "/repo/config/release-watch.yaml")
+    monkeypatch.setenv("HERMES_HOME", "/box")
+    assert Path(wl.config_location("$HERMES_HOME/config.yaml")) == Path("/box/config.yaml")
+    monkeypatch.delenv("HERMES_HOME")
+    unset = Path(wl.config_location("$HERMES_HOME/config.yaml"))
+    assert unset == Path("$HERMES_HOME/config.yaml")
+
+
 def test_locate(tmp_path, monkeypatch):
     monkeypatch.delenv("RELEASE_WATCH", raising=False)
     target = tmp_path / watchlist.IN_REPO
@@ -186,7 +195,7 @@ def test_repo_watchlist_is_valid_and_its_config_paths_exist():
     assert wl.apps and wl.star_lists
     for e in wl.entries():
         for rel_path in e["config"] or []:
-            if rel_path.startswith(("/", "~/")):
+            if rel_path.startswith(("/", "~/", "$")):
                 continue  # box-local file: may not exist where the tests run
             assert Path(wl.config_location(rel_path)).exists(), (
                 f"{e['name']}: {rel_path} does not exist"

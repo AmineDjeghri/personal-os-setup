@@ -86,7 +86,7 @@ packages:
 
   # --- Star-list repos that need a filter --------------------------------------------------------------------------
   NousResearch/hermes-agent:
-    config: [/config/.hermes/config.yaml]   # absolute: only exists on the Hermes box, skipped elsewhere
+    config: [$HERMES_HOME/config.yaml]   # absolute: only exists on the Hermes box, skipped elsewhere
     prompt: >-
       Draft: the agent runs in the Hermes container. Flag renamed or removed config keys, slash commands and
       webhook or cron behaviour we use. Avoid: suggestions that need a commit or push by the agent.

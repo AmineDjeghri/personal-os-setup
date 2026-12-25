@@ -29,9 +29,9 @@ what a configured dir actually LOADS → `hermes-instance-audit`.
 ## The zones
 | Zone              | Path                                                         | Read by                          |
 |-------------------|--------------------------------------------------------------|----------------------------------|
-| Hermes own store  | `/config/.hermes/skills/`                                    | Hermes only                      |
+| Hermes own store  | `/opt/data/skills/`                                    | Hermes only                      |
 | Authored SOURCE   | `<repo>/src/.../chezmoi/dot_claude/skills/`                  | all agents, via deployment       |
-| Authored DEPLOYED | `/config/.claude/skills/` (chezmoi target; HOME=/config)     | Claude Code, Codex, Hermes       |
+| Authored DEPLOYED | `/opt/data/home/.claude/skills/` (chezmoi target; HOME=/opt/data/home)     | Claude Code, Codex, Hermes       |
 | Repo-specific     | `<repo>/.claude/skills/` + `.agents/skills/` git symlinks    | that repo's sessions             |
 | Plugins / MCP     | `~/.claude/plugins/`, `$HERMES_HOME/mcp-tokens/`             | Claude plugins; Hermes MCP       |
 
@@ -39,7 +39,7 @@ what a configured dir actually LOADS → `hermes-instance-audit`.
   `~/.agents/skills`, and Hermes `external_dirs`. Repo-specific skills reach Hermes only from a session rooted
   there or via `external_dirs`.
 
-Zone rules, verbatim in `references/zones-and-provenance.md`: always write `/config/...` (never the host
+Zone rules, verbatim in `references/zones-and-provenance.md`: always write `/opt/data/...` (never the host
 `/addon_configs/...` spelling); NEVER copy bundled Hermes skills into the shared dir (tool-coupled, auto-updated);
 shared-dir skills stay agent-agnostic with no personal identifiers (public `github.com/<owner>/<repo>` URLs excepted).
 
@@ -50,7 +50,7 @@ Every owned skill records `metadata.hermes.origin` (`agent` | `repo:<name>` | `v
 sync). Meaning of each value: `references/zones-and-provenance.md`.
 
 ## Governance — one rule (`AGENTS.md`)
-- Authored skills → chezmoi source `dot_claude/skills/<name>/`, deployed to `/config/.claude/skills/`; the saved set is `skills.keep`.
+- Authored skills → chezmoi source `dot_claude/skills/<name>/`, deployed to `/opt/data/home/.claude/skills/`; the saved set is `skills.keep`.
 - Third-party skills → `npx skills add <owner>/<repo> -s <skill> -a claude-code -g -y` (never `-a hermes-agent`, never `-a '*'`); never vendored as a copy.
 - Plugin packs (`superpowers`, `cloudflare/skills`) → that harness's own channel, one canal per pack per agent.
 - Plugin install commands and the bundle-that-is-both case: `references/installing-and-vetting-skills.md`.

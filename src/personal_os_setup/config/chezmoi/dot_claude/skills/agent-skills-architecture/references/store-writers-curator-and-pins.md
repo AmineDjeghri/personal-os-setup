@@ -1,6 +1,6 @@
 # The Hermes own store — writers, the Curator and pins
 
-`~/.hermes/skills/<category>/<skill>/SKILL.md` (= `/config/.hermes/skills/…`; per-profile under
+`~/.hermes/skills/<category>/<skill>/SKILL.md` (= `/opt/data/skills/…`; per-profile under
 `~/.hermes/profiles/<name>/`) is fed by three owners mixed into ONE flat `category/skill` namespace, with nothing on
 the file saying who owns it. Establish provenance before touching anything:
 
@@ -20,7 +20,7 @@ Counters come from `hermes curator usage`; where no CLI exists, read
 counter the CLI would print. A name in the optional tree exists on the box but is not in the index: state both
 facts rather than guessing ownership.
 
-**One authored tree, no Hermes-only placement.** `dot_claude/skills` → `/config/.claude/skills` is read by BOTH
+**One authored tree, no Hermes-only placement.** `dot_claude/skills` → `/opt/data/home/.claude/skills` is read by BOTH
 agents, so every authored skill is visible to both; a Hermes-only intent is stated in the skill's `description`
 (e.g. "Hermes-only: …"), not by placement. Never copy an authored name into `~/.hermes/skills` — two roots, one name
 is unloadable; `just skills-status` flags it. Keep the curated set disjoint from bundled/hub names — one namespace,
