@@ -33,8 +33,9 @@ class Watchlist:
 
     def config_location(self, rel):
         """A path under the chezmoi source: local path, or a URL next to a remote watchlist.
-        An absolute or ~/ path is returned as is (only readable on the box that has it)."""
-        if rel.startswith(("/", "~/")):
+        An absolute, ~/ or $VARIABLE path is not joined to the watchlist (only readable on the box that has it)."""
+        rel = os.path.expandvars(rel)
+        if rel.startswith(("/", "~/", "$")):  # "$": variable unset on this machine
             return str(Path(rel).expanduser())
         rel = f"{self.config_root.strip('/')}/{rel.lstrip('/')}" if rel else self.config_root.strip("/")
         if self.is_url:
