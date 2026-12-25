@@ -18,6 +18,10 @@ This repo drives releases from commit messages via `python-semantic-release`, so
 - Feature PRs target `dev` for release candidates; promote `dev` to `main` for stable releases.
 - After a stable release, merge `main` back into `dev`; keep stable version/changelog metadata and regenerate `uv.lock`. Commit and push each require approval.
 - `git checkout dev && git pull` before branching, to start from a fast-forward-clean base.
+- Run `git fetch` and confirm `origin/dev` exists first; when the remote has no `dev`, branch from `origin/main`
+  and target `main`, since a PR cannot target a branch that is not there.
+- Uncommitted work sitting on an unrelated feature branch moves to its own branch
+  (`git switch -c <name> --no-track origin/main`), so it does not ride along in that branch's PR.
 
 ## Commit messages
 
@@ -36,6 +40,12 @@ Full type/emoji table and scopes: `docs/developer/3.conventions.md`, “Commit c
 **Never manually bump the version in `pyproject.toml`** — semantic-release does it on merge. **Never create tags manually.**
 
 ⚠️ `commitizen`'s commit-message check only runs at git's `commit-msg` hook stage — `just pre-commit` does **not** exercise it, so a passing `just pre-commit` says nothing about whether your commit message is well-formed; only a real `git commit` does. See [[run-tests]].
+
+## Committing where `just` / pre-commit are not on PATH
+
+Provide them for the one command instead of skipping hooks:
+`uvx --from pre-commit --with rust-just git commit …`. `--no-verify` would skip the message check and the
+skills/docs hooks.
 
 ## Before opening a PR
 

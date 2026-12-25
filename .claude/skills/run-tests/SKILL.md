@@ -32,6 +32,8 @@ Full validation recipes reject extra arguments and `PYTEST_ADDOPTS`. Use
 - Frontend tests live in `tests/unit/frontend`; its shared autouse fixture supplies a synthetic
   catalog, sections and managed paths, and fails on unexpected real manager/chezmoi actions.
   Override only the calls a test intentionally exercises. Never wire tests to real system actions.
+- Compare paths as `Path` objects, never as strings: code that round-trips through `Path` returns backslashes on
+  the Windows CI job while a Linux run stays green.
 - Fake results with `TaskResult`, `InstallResult` or `MagicMock(returncode=..., stdout=..., stderr=...)`.
   Use `tmp_path` and `monkeypatch`; xdist workers must share no mutable state.
 - Textual async tests need `pytest.mark.asyncio` in strict mode. Poll `app.is_busy` with Pilot pauses
