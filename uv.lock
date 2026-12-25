@@ -722,7 +722,7 @@ wheels = [
 
 [[package]]
 name = "personal-os-setup"
-version = "1.13.2"
+version = "1.13.3"
 source = { editable = "." }
 default-groups = []
 dependencies = [

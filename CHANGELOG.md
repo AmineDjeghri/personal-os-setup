@@ -2,6 +2,32 @@
 
 <!-- version list -->
 
+## v1.13.3 (2026-12-25)
+
+### Bug Fixes
+
+- **aerospace**: Migrate config to config-version 2 (#196)
+  ([#196](https://github.com/AmineDjeghri/personal-os-setup/pull/196),
+  [`dd1b528`](https://github.com/AmineDjeghri/personal-os-setup/commit/dd1b528a78a8e3451a7bec3f4cc409b07e237c04))
+
+- **skills**: Follow the official Hermes add-on paths (#197)
+  ([#197](https://github.com/AmineDjeghri/personal-os-setup/pull/197),
+  [`87966f4`](https://github.com/AmineDjeghri/personal-os-setup/commit/87966f4835a3808697f116faa8b88389c148e785))
+
+### Documentation
+
+- **release-review**: Document absolute config paths and the secrets check (#194)
+  ([#194](https://github.com/AmineDjeghri/personal-os-setup/pull/194),
+  [`496c657`](https://github.com/AmineDjeghri/personal-os-setup/commit/496c6578dd71fb609367f85ae1e54551bd209616))
+
+- **skills**: Add mattpocock code-review, clarify github-code-review scope (#195)
+  ([#195](https://github.com/AmineDjeghri/personal-os-setup/pull/195),
+  [`a12cccd`](https://github.com/AmineDjeghri/personal-os-setup/commit/a12cccdf84de201eee972360d5a618e533ae75d7))
+
+- **skills**: Note Windows path comparison, branching and hook tooling
+  ([`a1a4a6c`](https://github.com/AmineDjeghri/personal-os-setup/commit/a1a4a6c53c6562aad1d1600e442c8af9b449b40d))
+
+
 ## v1.13.2 (2026-12-15)
 
 ### Bug Fixes
