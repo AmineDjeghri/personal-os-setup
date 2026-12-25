@@ -17,7 +17,7 @@ Claude reads `.claude.json`, credentials and plugins from `$HOME` — always run
 HOME and by absolute path (the gateway PATH omits `~/.local/bin`):
 
 ```bash
-export P=/addon_configs/<repo>_<slug>          # the addon's persistent home (== /config)
+export P=/addon_configs/<repo>_<slug>          # the addon's persistent home (== /opt/data)
 HOME=$P $P/.local/bin/claude plugin marketplace add <owner>/<repo>
 HOME=$P $P/.local/bin/claude plugin marketplace list   # registered name may differ from the repo name
 HOME=$P $P/.local/bin/claude plugin install <name>@<marketplace> -y

@@ -7,7 +7,7 @@ paths:
   # Local working state (caches), never shared. Default: ~/.local/state/personal-os-setup
   state: ~/.local/state/personal-os-setup
   # Folder synced between machines for shared records (audit verdicts). Unset = verdicts stay local.
-  # Laptop: the vault checkout. Box: /config/workspace/personal-notes/home-lab/records
+  # Laptop: the vault checkout. Box: /opt/data/workspace/personal-notes/home-lab/records
   shared_records: ~/Downloads/git/work-notes/home-lab/records
 
 watchtower:

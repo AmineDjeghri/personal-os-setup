@@ -40,7 +40,7 @@ Answer in TIERS with the arithmetic reconciled (every indexed name lands in exac
 wrong shape and a single total for the whole box is always wrong, because the tiers overlap in name only.
 
 One read-only pass over the sources: repo `dot_claude/skills` (the only authored tree); the live shared dir
-`/config/.claude/skills`; the own store `$HERMES_HOME/skills/**` (via `find -L`, so symlinked skills count); the
+`/opt/data/home/.claude/skills`; the own store `$HERMES_HOME/skills/**` (via `find -L`, so symlinked skills count); the
 addon's shipped trees (`skills/` active, `optional-skills/` inactive); `.bundled_manifest`; `.usage.json`
 (`created_by`, `pinned`); and every repo's `.claude/skills` + `.agents/skills`.
 

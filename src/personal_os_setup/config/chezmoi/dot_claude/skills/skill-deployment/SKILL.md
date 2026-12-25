@@ -13,7 +13,7 @@ Authored skills (ONE tree): repo `src/personal_os_setup/config/chezmoi/dot_claud
 Desktops: select the whole `.claude` folder in the TUI so both after-scripts run. Container/CLI:
 
 ```bash
-REPO=/config/workspace/personal-os-setup
+REPO=/opt/data/workspace/personal-os-setup
 cd ~ && chezmoi apply -v --force --source "$REPO" .claude    # deploy ONLY the skills
 ```
 
@@ -40,13 +40,13 @@ Rules: `--source` = repo **ROOT** (git-backed, `.chezmoiroot` points at the nest
 nested `.chezmoiroot` would double-redirect and break the app's deploy path.
 
 Refresh after `git pull`. On the container deploy only `.claude`: the package source also holds the desktop
-config (`dot_config/hypr`, ghostty, mpv, OpenRGB, coolercontrol, mimeapps…), and `/config/.claude/` also holds
+config (`dot_config/hypr`, ghostty, mpv, OpenRGB, coolercontrol, mimeapps…), and `/opt/data/home/.claude/` also holds
 Claude Code's own credentials/sessions — deploy into the `skills/` subdir only.
 
 **File-level fallback (source dir is not a git repo):** `--source-path` with ABSOLUTE source paths works on any dir.
 
 ```bash
-S=/config/workspace/personal-os-setup/src/personal_os_setup/config/chezmoi
+S=/opt/data/workspace/personal-os-setup/src/personal_os_setup/config/chezmoi
 chezmoi --source "$S" apply -v --force --parent-dirs --refresh-externals=never \
   --source-path "$S/dot_claude/skills/<name>/SKILL.md"
 ```
