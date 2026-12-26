@@ -20,12 +20,32 @@ if ! systemctl --user cat lnxlink >/dev/null 2>&1; then
   exit 0
 fi
 
+# Without the drop-in the service never reads mqtt.env and restart-loops against localhost.
+if ! systemctl --user cat lnxlink 2>/dev/null | grep -Eq '^EnvironmentFile=.*mqtt\.env'; then
+  echo "WARNING: lnxlink.service does not load mqtt.env, apply lnxlink.service.d/override.conf too, skipping lnxlink enable" >&2
+  notify "LNXlink" "Apply the lnxlink.service.d/override.conf drop-in too"
+  exit 0
+fi
+
 # Without a broker address the service would restart-loop against localhost.
 env_file="$HOME/.config/lnxlink/mqtt.env"
 if ! grep -Eq '^LNXLINK_MQTT_SERVER=.+' "$env_file" 2>/dev/null; then
   echo "WARNING: set LNXLINK_MQTT_SERVER, LNXLINK_MQTT_USER and LNXLINK_MQTT_PASS in $env_file, then apply again" >&2
   notify "LNXlink" "Fill in $env_file, then apply again"
   exit 0
+fi
+
+# Linger starts the user manager at boot, so the service runs before anyone logs in (greetd has no autologin).
+# Session-bound controls (lock) still need a login. Polkit asks for the admin password here.
+user_name="$(id -un)"
+if [ "$(loginctl show-user "$user_name" -p Linger --value 2>/dev/null)" != "yes" ]; then
+  echo "Enabling linger for $user_name (polkit may ask for your password)..."
+  if timeout 120 loginctl enable-linger "$user_name"; then
+    notify "LNXlink" "Linger enabled, the service can start at boot"
+  else
+    echo "WARNING: could not enable linger, run: loginctl enable-linger $user_name" >&2
+    notify "LNXlink" "Linger not enabled, run: loginctl enable-linger $user_name"
+  fi
 fi
 
 if systemctl --user is-enabled --quiet lnxlink 2>/dev/null && systemctl --user is-active --quiet lnxlink 2>/dev/null; then
