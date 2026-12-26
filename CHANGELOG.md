@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v1.14.0 (2026-12-26)
+
+### Bug Fixes
+
+- **inputs**: Update follow_mouse setting to prevent focus change on cursor movement
+  ([`f9c86ac`](https://github.com/AmineDjeghri/personal-os-setup/commit/f9c86ac0b8ac8ea3a9392afd1319543e185c9b98))
+
+### Features
+
+- **lnxlink**: Add configuration and scripts for Home Assistant MQTT integration
+  ([`5d91c52`](https://github.com/AmineDjeghri/personal-os-setup/commit/5d91c52c1cb4aa1821b53dada02ea18f2eb1370e))
+
+- **lnxlink**: Add configuration and scripts for Home Assistant MQTT integration
+  ([`1da816b`](https://github.com/AmineDjeghri/personal-os-setup/commit/1da816b314445646fcaae9ccffdc5ee2d8ee69a3))
+
+- **packages**: Add rustup and GitHub CLI to package lists
+  ([`d031262`](https://github.com/AmineDjeghri/personal-os-setup/commit/d03126298dd45b203685cea7ac97f57f0901d954))
+
+
 ## v1.13.3 (2026-12-25)
 
 ### Bug Fixes
