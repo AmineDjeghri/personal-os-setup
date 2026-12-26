@@ -1,0 +1,78 @@
+# LNXlink: exposes this PC to Home Assistant over MQTT (docs: https://bkbilly.gitbook.io/lnxlink/configuration).
+# The broker address, credentials and client id come from the environment, set by the user service:
+# dot_config/systemd/user/lnxlink.service.d/override.conf and ~/.config/lnxlink/mqtt.env.
+mqtt:
+  transport: "mqtt"
+  prefix: lnxlink
+  clientId: amine-desktop
+  server: localhost
+  port: 1883
+  auth:
+    user: ""
+    pass: ""
+    tls: false
+    tls_allow_insecure: false
+    keyfile: ""
+    certfile: ""
+    ca_certs: ""
+  discovery:
+    enabled: true
+    prefix: homeassistant
+  lwt:
+    enabled: true
+    qos: 1
+  clear_on_off: true
+  homeassistant:
+    url: ""
+    token: ""
+    timeout: 20
+    verify_ssl: true
+    subscribe_commands: true
+update_interval: 5
+update_on_change: false
+# Allowlist: modules that install Python packages at run time, and the self-updater (`update`), stay off.
+modules:
+  - boot_time
+  - bash
+  - cpu
+  - current_user
+  - disk_io
+  - disk_usage
+  - interfaces
+  - lwt
+  - memory
+  - network
+  - restart
+  - session_lock
+  - shutdown
+  - suspend
+  - sys_updates
+  - temperature
+custom_modules:
+exclude:
+settings:
+  bash:
+    allow_any_command: false
+    expose:
+      - name: Lock Noctalia
+        type: button
+        icon: mdi:lock
+        command: noctalia msg session lock
+  disk_io:
+    include_disks: []
+    exclude_disks: []
+  disk_usage:
+    include_disks: []
+    exclude_disks: []
+    detailed_info: false
+  interfaces:
+    include: []
+    exclude:
+      - veth
+  network:
+    split_interfaces: false
+    include: []
+    exclude: []
+  shutdown:
+    command: ""
+    command_timeout: 120

@@ -289,7 +289,7 @@ packages:
         - anydesk-bin
         - nordvpn-bin
         - littlesnitch-bin # Little Snitch for Linux: per-app outgoing connection firewall (eBPF, needs kernel 6.12+); the package enables and starts its daemon on install
-        - python-lnxlink # Home Assistant integration over MQTT (sensors, lock/suspend/shutdown); user service, after install copy /usr/share/doc/python-lnxlink/config.yaml.example to ~/.config/lnxlink/config.yaml, set the MQTT broker, then `systemctl --user enable --now lnxlink`
+        - python-lnxlink # Home Assistant integration over MQTT (sensors, lock/suspend/shutdown); user service, config and enabling come from the chezmoi source (dot_config/lnxlink), broker credentials go in ~/.config/lnxlink/mqtt.env
       Dev_tools:
         - pycharm # Unified edition
         - quickemu # runs the macOS guest for `just vm-macos` (plain QEMU, not libvirt)

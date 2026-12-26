@@ -8,6 +8,8 @@
 .config/noctalia
 .config/vicinae
 .config/coolercontrol
+.config/lnxlink
+.config/systemd
 .config/mimeapps.list
 .config/gpu-screen-recorder
 .config/kdeglobals

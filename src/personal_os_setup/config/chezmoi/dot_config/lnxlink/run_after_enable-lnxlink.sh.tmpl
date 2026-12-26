@@ -1,0 +1,38 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eu
+
+script_name="run_after_enable-lnxlink.sh.tmpl"
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "$1" "[$script_name] $2" || true; }
+
+if ! command -v systemctl >/dev/null 2>&1; then
+  echo "WARNING: systemctl not found, skipping lnxlink enable" >&2
+  notify "LNXlink" "systemctl not found, skipped enabling"
+  exit 0
+fi
+
+# Pick up the drop-in (lnxlink.service.d/override.conf) before looking at the unit.
+systemctl --user daemon-reload
+
+if ! systemctl --user cat lnxlink >/dev/null 2>&1; then
+  echo "WARNING: lnxlink.service not found (install python-lnxlink), skipping lnxlink enable" >&2
+  notify "LNXlink" "lnxlink.service not found, skipped enabling"
+  exit 0
+fi
+
+# Without a broker address the service would restart-loop against localhost.
+env_file="$HOME/.config/lnxlink/mqtt.env"
+if ! grep -Eq '^LNXLINK_MQTT_SERVER=.+' "$env_file" 2>/dev/null; then
+  echo "WARNING: set LNXLINK_MQTT_SERVER, LNXLINK_MQTT_USER and LNXLINK_MQTT_PASS in $env_file, then apply again" >&2
+  notify "LNXlink" "Fill in $env_file, then apply again"
+  exit 0
+fi
+
+if systemctl --user is-enabled --quiet lnxlink 2>/dev/null && systemctl --user is-active --quiet lnxlink 2>/dev/null; then
+  exit 0
+fi
+
+echo "Enabling lnxlink..."
+systemctl --user enable --now lnxlink
+notify "LNXlink" "Home Assistant link enabled and started"
+{{ end -}}
