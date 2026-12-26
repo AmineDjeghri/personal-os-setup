@@ -12,15 +12,15 @@
       "updatedAt": "2026-12-05T12:39:22.306Z"
     },
     "code-review": {
-      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
-      "installedAt": "2026-12-16T20:19:26.304Z",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-12-26T16:39:45.396Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
       "skillPath": "skills/engineering/code-review/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-16T20:19:26.304Z"
+      "updatedAt": "2026-12-26T16:39:45.396Z"
     },
     "diagnosing-bugs": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -44,14 +44,14 @@
       "updatedAt": "2026-12-05T12:39:03.600Z"
     },
     "find-skills": {
-      "commit": "aa68c188ed117887708f51c7cc051a837e2f955f",
-      "installedAt": "2026-10-04T01:13:44.242Z",
-      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "installedAt": "2026-10-18T23:18:09.096Z",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-16T22:49:29.976Z"
+      "updatedAt": "2026-12-26T16:39:46.406Z"
     },
     "github-actions-validator": {
       "commit": "276af751e659315aaf56d3ad13d7c26f4e72e28a",
@@ -86,15 +86,15 @@
       "updatedAt": "2026-12-05T12:39:08.048Z"
     },
     "grilling": {
-      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
-      "installedAt": "2026-12-16T22:49:38.876Z",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-10-26T23:25:34.622Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-16T22:49:38.876Z"
+      "updatedAt": "2026-12-26T16:39:47.694Z"
     },
     "handoff": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -108,14 +108,14 @@
       "updatedAt": "2026-12-05T12:39:14.589Z"
     },
     "home-assistant-best-practices": {
-      "commit": "1eca4b8e788d6c17d900e3ade5ca35298337f319",
-      "installedAt": "2026-11-07T10:49:11.777Z",
-      "skillFolderHash": "1b8cd8f8e2a5975cfa393f756e4a67e5468b3a2c",
+      "commit": "e6c7ba3ec0151157783f3bbaeb92070ba26e882f",
+      "installedAt": "2026-10-26T23:40:02.103Z",
+      "skillFolderHash": "20813dc2ec1cfc8498f7b8cf8650c6988edc5471",
       "skillPath": "skills/home-assistant-best-practices/SKILL.md",
       "source": "homeassistant-ai/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/homeassistant-ai/skills.git",
-      "updatedAt": "2026-12-16T22:49:43.871Z"
+      "updatedAt": "2026-12-26T16:39:50.606Z"
     },
     "makefile-validator": {
       "commit": "276af751e659315aaf56d3ad13d7c26f4e72e28a",
@@ -159,15 +159,15 @@
       "updatedAt": "2026-12-05T12:39:30.380Z"
     },
     "tdd": {
-      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
-      "installedAt": "2026-12-16T22:50:00.844Z",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-10-26T23:25:34.622Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-16T22:50:00.844Z"
+      "updatedAt": "2026-12-26T16:39:52.127Z"
     },
     "webapp-testing": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
