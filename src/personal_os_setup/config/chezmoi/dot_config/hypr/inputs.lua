@@ -8,7 +8,7 @@ hl.config({
         kb_options = "grp:win_space_toggle",
         kb_rules   = "",
 
-        follow_mouse = 1,
+        follow_mouse = 0, -- 0 = cursor movement never changes focus, 1 = focus follows cursor, 2/3 = cursor focus detached from keyboard focus
         sensitivity  = 0, -- -1.0 - 1.0, 0 means no modification.
 
         accel_profile = "flat",
