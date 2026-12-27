@@ -293,6 +293,9 @@ packages:
       Dev_tools:
         - pycharm # Unified edition
         - quickemu # runs the macOS guest for `just vm-macos` (plain QEMU, not libvirt)
+      AI:
+        - aur/hermes-agent # required by the desktop app
+        - aur/hermes-agent-desktop # desktop UI, connects to the remote agent (Home Assistant add-on)
       Media:
         - mpv-uosc-git
         - mpv-thumbfast-git
