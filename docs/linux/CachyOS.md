@@ -237,7 +237,7 @@ nothing provides that name unless something starts a daemon for it. KDE's `kwall
 scripts are in `dot_config/lnxlink/`. Fill in `~/.config/lnxlink/mqtt.env`, then apply the enable script again.
 
 The enable script turns on linger, so the service starts at boot and Home Assistant can monitor the PC before anyone logs
-in. Sleep is a system command and needs no desktop session. Lock does: it needs the session id and the Wayland variables,
+in. Suspend (sleep) is a system command and needs no desktop session. Lock does: it needs the session id and the Wayland variables,
 which a service started at boot lacks. `dot_config/hypr/autostart.lua` restarts LNXlink once Hyprland has imported them.
 To restart it by hand: `systemctl --user restart lnxlink`.
 
