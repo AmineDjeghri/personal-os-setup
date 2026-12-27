@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v1.15.0 (2026-12-27)
+
+### Documentation
+
+- Update docs
+  ([`e574699`](https://github.com/AmineDjeghri/personal-os-setup/commit/e574699eb764bbbe80e1349e1822dfd356418b54))
+
+### Features
+
+- **home-assistant**: Enhance LNXlink integration with Wake-on-LAN support and autostart
+  improvements
+  ([`28f4d7e`](https://github.com/AmineDjeghri/personal-os-setup/commit/28f4d7eeb49564ea3902e5d0336ef291d41e37c0))
+
+
 ## v1.14.0 (2026-12-26)
 
 ### Bug Fixes
