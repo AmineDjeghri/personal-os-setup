@@ -1152,6 +1152,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#home-assistant-lnxlink-and-wake-on-lan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Home Assistant: LNXlink and Wake-on-LAN
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3435,6 +3446,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#home-assistant-lnxlink-and-wake-on-lan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Home Assistant: LNXlink and Wake-on-LAN
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3902,6 +3924,20 @@ nothing provides that name unless something starts a daemon for it. KDE's <code>
 </ul>
 <p><strong>Troubleshooting: <code>Error storing passphrase in keyring (the sessions wrapping the secret does not exist)</code></strong> when unlocking a drive in Luciole, and/or drives disappearing from the sidebar — Kill and restart Luciole after installing <code>gnome-keyring</code></p>
 <hr />
+<h3 id="home-assistant-lnxlink-and-wake-on-lan">Home Assistant: LNXlink and Wake-on-LAN<a class="headerlink" href="#home-assistant-lnxlink-and-wake-on-lan" title="Permanent link">&para;</a></h3>
+<p><a href="https://github.com/bkbilly/lnxlink">LNXlink</a> exposes the PC to Home Assistant over MQTT. Its config, service drop-in and
+scripts are in <code>dot_config/lnxlink/</code>. Fill in <code>~/.config/lnxlink/mqtt.env</code>, then apply the enable script again.</p>
+<p>The enable script turns on linger, so the service starts at boot and Home Assistant can monitor the PC before anyone logs
+in. Suspend (sleep) is a system command and needs no desktop session. Lock does: it needs the session id and the Wayland variables,
+which a service started at boot lacks. <code>dot_config/hypr/autostart.lua</code> restarts LNXlink once Hyprland has imported them.
+To restart it by hand: <code>systemctl --user restart lnxlink</code>.</p>
+<p>Wake-on-LAN needs a wired connection and two settings:</p>
+<ul>
+<li><strong>BIOS/UEFI:</strong> enable wake on PCIe/LAN and disable ErP/EuP.</li>
+<li><strong>NetworkManager:</strong> <code>run_after_enable-wol.sh.tmpl</code> sets <code>wake-on-lan magic</code> on the active wired connections. It takes
+  effect on the next connection activation or reboot.</li>
+</ul>
+<p>Check it with <code>sudo ethtool &lt;interface&gt; | grep Wake-on</code>, which shows <code>Wake-on: g</code> when armed.</p>
 <h2 id="shell">Shell<a class="headerlink" href="#shell" title="Permanent link">&para;</a></h2>
 <p>CachyOS defaults to <strong>fish</strong> as the login shell, with <code>cachyos-fish-config</code> and
 <code>cachyos-zsh-config</code> both installed.</p>
