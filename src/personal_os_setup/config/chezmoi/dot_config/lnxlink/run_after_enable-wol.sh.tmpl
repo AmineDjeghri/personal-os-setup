@@ -1,0 +1,27 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -eu
+
+script_name="run_after_enable-wol.sh.tmpl"
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "$1" "[$script_name] $2" || true; }
+
+if ! command -v nmcli >/dev/null 2>&1; then
+  echo "WARNING: nmcli not found, skipping Wake-on-LAN" >&2
+  notify "Wake-on-LAN" "nmcli not found, skipped"
+  exit 0
+fi
+
+# Only the profile is changed: re-activating it here would drop the network in the middle of an apply.
+nmcli -t -f UUID,TYPE connection show --active | while IFS=: read -r uuid type; do
+  [ "$type" = "802-3-ethernet" ] || continue
+  [ "$(nmcli -g 802-3-ethernet.wake-on-lan connection show "$uuid")" = "magic" ] && continue
+  name="$(nmcli -g connection.id connection show "$uuid")"
+  if nmcli connection modify "$uuid" 802-3-ethernet.wake-on-lan magic; then
+    echo "Wake-on-LAN set on '$name', active after the next reboot"
+    notify "Wake-on-LAN" "Set on '$name', active after the next reboot"
+  else
+    echo "WARNING: could not set Wake-on-LAN on '$name'" >&2
+    notify "Wake-on-LAN" "Could not set it on '$name'"
+  fi
+done
+{{ end -}}

@@ -231,6 +231,24 @@ nothing provides that name unless something starts a daemon for it. KDE's `kwall
 
 ---
 
+### Home Assistant: LNXlink and Wake-on-LAN
+
+[LNXlink](https://github.com/bkbilly/lnxlink) exposes the PC to Home Assistant over MQTT. Its config, service drop-in and
+scripts are in `dot_config/lnxlink/`. Fill in `~/.config/lnxlink/mqtt.env`, then apply the enable script again.
+
+The enable script turns on linger, so the service starts at boot and Home Assistant can monitor the PC before anyone logs
+in. Sleep is a system command and needs no desktop session. Lock does: it needs the session id and the Wayland variables,
+which a service started at boot lacks. `dot_config/hypr/autostart.lua` restarts LNXlink once Hyprland has imported them.
+To restart it by hand: `systemctl --user restart lnxlink`.
+
+Wake-on-LAN needs a wired connection and two settings:
+
+* **BIOS/UEFI:** enable wake on PCIe/LAN and disable ErP/EuP.
+* **NetworkManager:** `run_after_enable-wol.sh.tmpl` sets `wake-on-lan magic` on the active wired connections. It takes
+  effect on the next connection activation or reboot.
+
+Check it with `sudo ethtool <interface> | grep Wake-on`, which shows `Wake-on: g` when armed.
+
 ## Shell
 
 CachyOS defaults to **fish** as the login shell, with `cachyos-fish-config` and
