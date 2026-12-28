@@ -72,30 +72,31 @@ Media:
 | `interactive-course`          | Learn or teach a topic as an offline course site: lessons, labs, quizzes, exam; lint, screenshots, slides; diagrams via `html-output`               |
 | `ffmpeg-video-editing`        | Cut time ranges out of a video and burn timed captions into it with ffmpeg; `ffedit.py` does the maths and checks the length                        |
 
-### Third-party skills (18)
+### Third-party skills (19)
 
 Installed with `npx skills`, tracked in `third-party-skills.lock.json`.
 
-| Skill                           | Source                       | Use it for                                                                       |
-|---------------------------------|------------------------------|----------------------------------------------------------------------------------|
-| `grill-me`                      | `mattpocock/skills`          | Being interviewed about a plan or design until every branch is resolved          |
-| `grill-with-docs`               | `mattpocock/skills`          | The same interview, plus building a `GLOSSARY.md` and decision records as you go |
-| `grilling`                      | `mattpocock/skills`          | The reusable interview primitive the two skills above call                       |
-| `domain-modeling`               | `mattpocock/skills`          | Keeping the `GLOSSARY.md` and decision records; called by `grill-with-docs`      |
-| `tdd`                           | `mattpocock/skills`          | Test-first development, one red-green-refactor slice at a time                   |
-| `diagnosing-bugs`               | `mattpocock/skills`          | A gated loop for hard bugs and performance regressions                           |
-| `handoff`                       | `mattpocock/skills`          | Compacting a conversation into a document another agent can continue from        |
-| `code-review`                   | `mattpocock/skills`          | Reviewing the changes since a commit, branch or tag                              |
-| `differential-review`           | `trailofbits/skills`         | Security-focused review of a PR, commit or diff                                  |
-| `find-skills`                   | `vercel-labs/skills`         | Discovering and installing skills                                                |
-| `home-assistant-best-practices` | `homeassistant-ai/skills`    | Home Assistant configuration practices                                           |
-| `modern-python`                 | `trailofbits/skills`         | Modern Python project tooling                                                    |
-| `bash-script-validator`         | `akin-ozer/cc-devops-skills` | Validating Bash scripts                                                          |
-| `github-actions-validator`      | `akin-ozer/cc-devops-skills` | Validating GitHub Actions workflows                                              |
-| `makefile-validator`            | `akin-ozer/cc-devops-skills` | Validating Makefiles                                                             |
-| `skill-creator`                 | `anthropics/skills`          | Creating, improving and evaluating skills                                        |
-| `webapp-testing`                | `anthropics/skills`          | Testing local web apps with Playwright                                           |
-| `supply-chain-risk-auditor`     | `trailofbits/skills`         | Auditing dependencies for supply-chain risk                                      |
+| Skill                                | Source                       | Use it for                                                                       |
+|--------------------------------------|------------------------------|----------------------------------------------------------------------------------|
+| `grill-me`                           | `mattpocock/skills`          | Being interviewed about a plan or design until every branch is resolved          |
+| `grill-with-docs`                    | `mattpocock/skills`          | The same interview, plus building a `GLOSSARY.md` and decision records as you go |
+| `grilling`                           | `mattpocock/skills`          | The reusable interview primitive the two skills above call                       |
+| `domain-modeling`                    | `mattpocock/skills`          | Keeping the `GLOSSARY.md` and decision records; called by `grill-with-docs`      |
+| `tdd`                                | `mattpocock/skills`          | Test-first development, one red-green-refactor slice at a time                   |
+| `diagnosing-bugs`                    | `mattpocock/skills`          | A gated loop for hard bugs and performance regressions                           |
+| `handoff`                            | `mattpocock/skills`          | Compacting a conversation into a document another agent can continue from        |
+| `code-review`                        | `mattpocock/skills`          | Reviewing the changes since a commit, branch or tag                              |
+| `differential-review`                | `trailofbits/skills`         | Security-focused review of a PR, commit or diff                                  |
+| `thermo-nuclear-code-quality-review` | `cursor/plugins`             | Very strict maintainability review of a branch's changes, run on request         |
+| `find-skills`                        | `vercel-labs/skills`         | Discovering and installing skills                                                |
+| `home-assistant-best-practices`      | `homeassistant-ai/skills`    | Home Assistant configuration practices                                           |
+| `modern-python`                      | `trailofbits/skills`         | Modern Python project tooling                                                    |
+| `bash-script-validator`              | `akin-ozer/cc-devops-skills` | Validating Bash scripts                                                          |
+| `github-actions-validator`           | `akin-ozer/cc-devops-skills` | Validating GitHub Actions workflows                                              |
+| `makefile-validator`                 | `akin-ozer/cc-devops-skills` | Validating Makefiles                                                             |
+| `skill-creator`                      | `anthropics/skills`          | Creating, improving and evaluating skills                                        |
+| `webapp-testing`                     | `anthropics/skills`          | Testing local web apps with Playwright                                           |
+| `supply-chain-risk-auditor`          | `trailofbits/skills`         | Auditing dependencies for supply-chain risk                                      |
 
 ### Repo-local skills (7)
 

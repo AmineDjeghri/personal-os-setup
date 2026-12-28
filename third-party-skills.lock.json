@@ -180,6 +180,16 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-26T16:39:52.127Z"
     },
+    "thermo-nuclear-code-quality-review": {
+      "commit": "515153c48278e228906827ef27ff4b20584603b8",
+      "installedAt": "2026-12-28T23:31:13.806Z",
+      "skillFolderHash": "d9c8935dd560b3b6f5941247d04a1843f8c7cc35",
+      "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "updatedAt": "2026-12-28T23:31:13.806Z"
+    },
     "webapp-testing": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "installedAt": "2026-11-11T12:10:24.964Z",
