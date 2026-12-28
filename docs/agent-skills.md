@@ -17,6 +17,8 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 | **Third-party** | Skills from other repos, installed with `npx skills` | `third-party-skills.lock.json` (repo root)                                          | `~/.claude/skills` + `~/.agents/skills` | Claude Code, Codex and Hermes |
 | **Repo-local**  | Runbooks for working on this repo only               | `.claude/skills/` (+ `.agents/skills/` symlinks)                                    | read in place                           | whoever opens this repo       |
 
+Hermes also loads and creates skills in `personal-notes/.claude/skills`; this repo does not manage them.
+
 Each skill exists once on disk, and the other agent sees it through a symlink. Claude Code reads
 `~/.claude/skills`; Codex reads `~/.agents/skills`.
 
@@ -79,9 +81,11 @@ Installed with `npx skills`, tracked in `third-party-skills.lock.json`.
 | `grill-me`                      | `mattpocock/skills`          | Being interviewed about a plan or design until every branch is resolved          |
 | `grill-with-docs`               | `mattpocock/skills`          | The same interview, plus building a `GLOSSARY.md` and decision records as you go |
 | `grilling`                      | `mattpocock/skills`          | The reusable interview primitive the two skills above call                       |
+| `domain-modeling`               | `mattpocock/skills`          | Keeping the `GLOSSARY.md` and decision records; called by `grill-with-docs`      |
 | `tdd`                           | `mattpocock/skills`          | Test-first development, one red-green-refactor slice at a time                   |
 | `diagnosing-bugs`               | `mattpocock/skills`          | A gated loop for hard bugs and performance regressions                           |
 | `handoff`                       | `mattpocock/skills`          | Compacting a conversation into a document another agent can continue from        |
+| `code-review`                   | `mattpocock/skills`          | Reviewing the changes since a commit, branch or tag                              |
 | `differential-review`           | `trailofbits/skills`         | Security-focused review of a PR, commit or diff                                  |
 | `find-skills`                   | `vercel-labs/skills`         | Discovering and installing skills                                                |
 | `home-assistant-best-practices` | `homeassistant-ai/skills`    | Home Assistant configuration practices                                           |
