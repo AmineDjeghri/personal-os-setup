@@ -75,7 +75,8 @@ release, from `status --no-installed --days 31 --json`) and `package_updates` it
   from); a saved verdict is reused;
 - the `warnings` of `--ledger-items` (sources that could not read a row) at the end of the message;
 - one Telegram message grouped by app; star-list apps without config get two or three lines on what changed.
-Then add one `@claude` card per accepted change or answer to the vault board (Hermes never edits personal-os-setup).
+Send the review only and create no card during the run. When the user accepts a change, add a card to their project
+board, after confirming with them which board and section to use.
 Write the marker (`until` of `--ledger-items`) as the very last step: a run that fails before it reads the same
 items next week.
 
