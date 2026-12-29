@@ -188,7 +188,7 @@ Commit the updated lock after review. Rules:
 - **Use `-a claude-code -a codex`.** Hermes already reads the Claude directory, so adding
   `-a hermes-agent` makes names ambiguous. Never use `-a '*'`.
 - **Use npx, not a Claude plugin, for plain skills.** One install channel per pack per agent; a plugin and npx copy
-  of the same pack would show every skill twice. Plugins reach Claude only and are not tracked in this repo, while
+  of the same pack would show every skill twice. A Claude plugin reaches Claude only, while
   npx targets Claude Code and Codex, with Hermes reading the Claude copy. Replay restores these
   installations from the lock on a new machine.
 - **Keep names unique.** A third-party name must not match an authored, repo-local or built-in skill. npx cannot
@@ -196,6 +196,13 @@ Commit the updated lock after review. Rules:
 - **Install only what you use.** Every installed skill adds its description to every session.
 - **Updates are manual.** Replays fetch the latest upstream version, not a pinned one. `just skills-status`
   reports `DRIFT` when the live lock differs from the committed lock.
+
+### Plugin packs (Claude Code)
+
+A pack that needs its hooks (for example `ponytail`) is a plugin, not an npx skill. Declare its marketplace in
+`extraKnownMarketplaces` and enable it in `enabledPlugins` in
+`src/personal_os_setup/config/chezmoi/dot_claude/settings.json`. Claude Code fetches it on the next session after
+`chezmoi apply`. Apply overwrites the live file, so a plugin enabled by hand must be added here to survive.
 
 ### For this repo only (repo-local)
 
