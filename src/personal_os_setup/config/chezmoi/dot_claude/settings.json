@@ -13,6 +13,10 @@
   "enabledPlugins": {
     "ponytail@ponytail": true
   },
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"$(ls \"$HOME\"/.claude/plugins/cache/ponytail/ponytail/*/hooks/ponytail-statusline.sh | sort -V | tail -n1)\""
+  },
   "attribution": {
     "commit": "",
     "pr": ""
