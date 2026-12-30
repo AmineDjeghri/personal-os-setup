@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import threading
+from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict
@@ -20,7 +21,7 @@ class CommandResult(BaseModel):
 
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
-# Box-drawing/spinner glyphs that interactive CLIs (e.g. `npx skills`) redraw in place.
+# Box-drawing/spinner glyphs that interactive CLIs (e.g. `apm`) redraw in place.
 _SPINNER_RE = re.compile(r"^[\s│┌└├╮╯╭╰─◇◆◒◐◓◑●○■□▲▼◢◣◤◥…\.]*$")
 
 
@@ -67,6 +68,7 @@ def run(
     capture_output: bool = True,
     text: bool = True,
     env: Mapping[str, str] | None = None,
+    cwd: Path | None = None,
 ) -> CommandResult:
     """Run `argv`, streaming cleaned lines to the context's sink; `env` extends os.environ."""
     sink = _stream_sink.get()
@@ -79,6 +81,7 @@ def run(
             list(argv),
             stdin=subprocess.DEVNULL,
             env=full_env,
+            cwd=cwd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -126,6 +129,7 @@ def run(
         list(argv),
         check=False,
         env=full_env,
+        cwd=cwd,
         capture_output=capture_output,
         text=text,
         encoding="utf-8" if text else None,

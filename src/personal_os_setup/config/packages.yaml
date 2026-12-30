@@ -87,6 +87,7 @@ packages:
   darwin:
     brew:
       terminal_tools:
+        - apm # agent package manager, installs the agent skills
         - git
         - zsh
         - curl
@@ -291,6 +292,7 @@ packages:
         - littlesnitch-bin # Little Snitch for Linux: per-app outgoing connection firewall (eBPF, needs kernel 6.12+); the package enables and starts its daemon on install
         - python-lnxlink # Home Assistant integration over MQTT (sensors, lock/suspend/shutdown); user service, config and enabling come from the chezmoi source (dot_config/lnxlink), broker credentials go in ~/.config/lnxlink/mqtt.env
       Dev_tools:
+        - apm-git # agent package manager, installs the agent skills
         - pycharm # Unified edition
         - quickemu # runs the macOS guest for `just vm-macos` (plain QEMU, not libvirt)
       AI:
@@ -348,6 +350,7 @@ packages:
         - Notion.Notion
         - PDFgear.PDFgear
       Dev_tools:
+        - Microsoft.APM # agent package manager, installs the agent skills
         - Microsoft.WindowsTerminal
         - JetBrains.PyCharm
         - Comfy.ComfyUI-Desktop

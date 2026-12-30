@@ -7,6 +7,8 @@ echo "📦 Setting up Personal OS Setup..."
 # with `uv tool install rust-just` (the PyPI package ships the `just` binary). Keep JUST_VERSION
 # equal to the just-version pin in .github/actions/install-python-deps/action.yml.
 JUST_VERSION="1.59.0"
+# APM installs the agent skills; keep equal to the pin in install_windows.ps1.
+APM_VERSION="1.0.2"
 LOCAL_BIN="$HOME/.local/bin"
 mkdir -p "$LOCAL_BIN"
 case ":$PATH:" in
@@ -33,6 +35,10 @@ if ! command -v just >/dev/null 2>&1; then
         echo "❌ Could not install just. Install it manually (https://just.systems/man/en/packages.html, e.g. 'brew install just') and re-run."
         exit 1
     fi
+fi
+
+if ! command -v apm >/dev/null 2>&1 && ! UV_TOOL_BIN_DIR="$LOCAL_BIN" uv tool install "apm-cli==$APM_VERSION"; then
+    echo "⚠️  Could not install apm-cli==$APM_VERSION: agent skills will not be installed."
 fi
 
 if ! command -v chezmoi >/dev/null 2>&1; then

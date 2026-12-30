@@ -15,7 +15,8 @@ REQUIRED_RESOURCES = (
     "frontend/app.tcss",
     "config/chezmoi/dot_zshrc",
     "config/chezmoi/dot_p10k.zsh",
-    "config/chezmoi/dot_claude/run_after_replay-third-party-skills.sh",
+    "config/chezmoi/dot_apm/run_after_install-apm-skills.sh",
+    "config/chezmoi/dot_apm/apm.yml",
     "config/chezmoi/dot_claude/skills/coding-workflow/SKILL.md",
 )
 
