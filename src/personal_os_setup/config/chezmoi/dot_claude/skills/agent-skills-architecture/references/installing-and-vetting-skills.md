@@ -1,15 +1,14 @@
 # Installing and vetting community skills and plugins
 
-Three unrelated channels. Pick by WHO should see the result: `npx skills` installs one copy under
-`~/.agents/skills` and links it into `~/.claude/skills` (both agents, via the shared dir); the Hermes hub installs straight into the own store
-(Hermes-only, tool-managed); a Claude plugin is Claude-only. Never treat them as the same pipeline, and use one
-channel per pack per agent.
+Three unrelated channels. Pick by WHO should see the result: an `apm.yml` entry installs a copy for Claude Code,
+Codex and Hermes; the Hermes hub installs straight into the own store (Hermes-only, tool-managed); a Claude plugin is
+Claude-only. Never treat them as the same pipeline, and use one channel per pack per agent.
 
-## Path 1 — `npx skills` (shared dir, both agents)
+## Path 1 — APM (all agents)
 
-Commands, targeting rules (`-a claude-code` only) and the committed lock: `skill-deployment` → "Third-party skills".
-
-- The installer may write into repo-relative paths when run from a project dir — run from a neutral cwd for global installs.
+Add `<owner>/<repo>/<path-to-skill>#<sha> # main` to `dot_apm/apm.yml`, then `just skills-repo-to-live`. Renovate
+proposes SHA bumps. Check the name first: Hermes has no namespacing, so compare against authored, pinned, repo-local,
+`<install>/skills/` and `optional-skills/` names.
 
 ## Path 2 — Claude Code plugin (Claude-only)
 
@@ -24,8 +23,8 @@ HOME=$P $P/.local/bin/claude plugin install <name>@<marketplace> -y
 HOME=$P $P/.local/bin/claude plugin list
 ```
 
-- Installs land in `~/.claude/plugins/` and do NOT touch `~/.claude/skills` — the Hermes `external_dirs` index
-  stays clean.
+- Installs land in `~/.claude/plugins/` and do NOT touch `~/.claude/skills`. Plugins to keep are declared in
+  `dot_claude/settings.json`.
 - **Never point Hermes at a Claude plugin's cached subtree**
   (`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills`) — the version segment changes on every
   plugin update and old versions are swept.
@@ -41,11 +40,8 @@ the same skill name confuse the model:
 
 - **Claude Code** → the plugin (`plugin marketplace add` + `plugin install`). The vendor's plugin manifest can
   carry its MCP server too (`.claude-plugin/plugin.json` → `mcpServers`), so nothing else is needed that side.
-- **Hermes** → the skills CLI (`vercel-labs/skills`, npm package `skills`):
-  `npx -y skills add <owner>/<repo> -s <skill> -a claude-code -g -y`. `-a claude-code` already reaches Hermes
-  (it reads `~/.claude/skills`); never add `-a hermes-agent` (two roots Hermes reads → ambiguous names);
-  `-a claude-code -a codex` is safe, never `-a '*'`. If the plugin already serves Claude, expect the skills twice —
-  one canal per pack per agent. Destination is chosen by agent + scope alone — no `--dir` flag.
+- **Hermes** → the hub or the vendor's Hermes plugin. An `apm.yml` entry installs to every target, Claude included, so
+  use it only when Claude does not have the plugin.
 - **Hermes MCP servers** → `hermes mcp add <name> --url <url> --auth oauth`, the `trust: untrusted` write gate,
   and scoped tokens over account-wide OAuth.
 
@@ -56,8 +52,8 @@ the same skill name confuse the model:
 - Hub state sits in `$HERMES_HOME/skills/.hub/` (`taps.json`, `index-cache/`, `lock.json`, `quarantine/`,
   `audit.log`). `{"taps": []}` means no custom tap is registered — the built-in sources still work, so an empty
   tap list is not "no community available".
-- Installs land in the own store: Hermes-only, hub-owned, and a name that collides with an authored or `npx`-installed skill
-  gives two copies of one name. Use `npx` into the shared dir instead when both agents should see it.
+- Installs land in the own store: Hermes-only, hub-owned, and a name that collides with an APM-installed skill
+  gives two copies of one name. Pin it in `apm.yml` instead when all agents should see it.
 
 ### Querying the registry when the CLI is absent
 
@@ -80,7 +76,7 @@ paging a leaderboard.
   `Fail` means skip it.
 - The all-time leaderboard is dominated by a few mega-suites (frontend design, vendor SDK packs, cloud vendors) and
   is not a shopping list for a homelab/infra library.
-- Overlap first: bundled equivalent, an authored/`npx`-installed name, or a Claude plugin pack already covering it — drop
+- Overlap first: bundled equivalent, an authored/`apm.yml` name, or a Claude plugin pack already covering it — drop
   those before ranking anything.
 
 ### Exclusion patterns
@@ -110,45 +106,14 @@ it, say plainly that nothing was installed and the install path is unverified.
 - **Check the platform's own equivalent before recommending a third-party meta-skill.** An
   observation-logging meta-skill duplicates the Curator + `skill_manage` on the Hermes side, and a single-agent fork
   of a cross-platform framework is worth having only for its vendor-exclusive hooks. State the overlap (and which
-  agent the thing actually reaches — plugins are Claude-only, hub installs are Hermes-only, the deployed shared dir
-  is the one surface both read) rather than listing it as new capability.
+  agent the thing actually reaches — plugins are Claude-only, hub installs are Hermes-only, `apm.yml`
+  reaches all agents) rather than listing it as new capability.
 
 
-## npx skills recipe
+## Plugin packs
 
-For a third-party repo that ships **only** a `skills/` tree (no plugin manifest per harness). Packs
-that ship their own per-harness plugins (hooks, slash commands) are a different case — see the end
-of this section.
-
-```bash
-npx skills add <owner>/<repo> -s <skill> -a claude-code -a codex -g -y   # one skill
-npx skills add <owner>/<repo> -a claude-code -a codex -g -y                             # whole pack
-```
-
-- **Target `-a claude-code -a codex` — the Claude copy already reaches Hermes.** Hermes reads `~/.claude/skills` via
-  `skills.external_dirs`, so the Claude installation serves Hermes too. Adding `-a hermes-agent` puts the same
-  name in `~/.hermes/skills` AND under `~/.claude/skills` → two roots, one name, and Hermes refuses
-  that name (`Ambiguous skill name … across your local skills dir and external_dirs`).
-- **Lands as one canonical copy plus a symlink** (Linux/macOS) — only when ONE call names both agents (`-a claude-code -a codex`); a call naming one agent writes a copy and replaces an existing link: `~/.agents/skills/<name>` is real, `~/.claude/skills/<name>` links to it; check the filesystem, not the CLI's success message. Flat placement, so the entry shows a blank category in `hermes skills list`.
-- **The lock is OUTSIDE any repo:** `$XDG_STATE_HOME/skills/.skill-lock.json` (older CLIs: `~/.agents/.skill-lock.json`; `justfiles/skills.just` checks both) (v3: `source`, `sourceType`,
-  `sourceUrl`, `skillPath`, `skillFolderHash`). Portability = commit a COPY plus a replay command;
-  the live lock is never the record we ship. Replay/drift: `just skills-thirdparty-repo-to-live` / `just skills-status` in
-  `justfiles/skills.just`.
-- **Updating:** `npx skills update` is broken (vercel-labs/skills#484 — reports "up to date" while
-  upstream moved). Re-add is the update path: `-s <name> -y` refetches and bumps the hash; diff the
-  lock to see what moved. Renovate has no skills.sh manager yet (discussion #41841), so automation =
-  a scheduled workflow that re-adds and opens a lock-bump PR.
-- **Before installing, check the names.** Hermes has no namespacing, so a third-party name that
-  collides with a shipped or deployed skill breaks that name for both. Compare against
-  `<install>/skills/`, `optional-skills/` and the deployed sets; install a `-s` subset if needed.
-- **Symlink regressions exist** → verify the entry actually resolves in
-  each agent dir (`find -L … -name SKILL.md`), or fall back to `--copy` (not the default here). A symlink that exists is not
-  proof the agent listed it.
-- **Supply-chain panel runs pre-install** (Gen / Socket / Snyk). Record the verdict with the lock —
-  a replay cannot re-prove it.
-
-**Packs that ship their own per-harness plugins are NOT this flow.** Install them per harness through
-that harness's native channel, one canal per agent — never plugin *and* npx for the same agent.
+Packs that ship their own per-harness plugins are NOT the APM flow. Install them per harness through
+that harness's native channel, one canal per agent — never plugin *and* APM for the same agent.
 Worked example, `obra/superpowers` (ships `.claude-plugin/`, `.codex-plugin/`, `.hermes-plugin/`,
 `.cursor-plugin/`, … plus a SessionStart hook and a `pre_llm_call` bootstrap):
 
@@ -156,5 +121,4 @@ Worked example, `obra/superpowers` (ships `.claude-plugin/`, `.codex-plugin/`, `
 - Hermes: `hermes plugins install obra/superpowers` — registers every skill namespaced as
   `superpowers:<name>` (so no collision with shipped names) and injects the first-turn bootstrap
 - Codex: its own plugin marketplace, `/plugins`
-- `npx skills add obra/superpowers` on a harness that has the plugin = the same 15 skills twice, and
-  it silently drops the bootstrap hook. Don't.
+- An `apm.yml` entry for a pack whose plugin a harness has = the same skills twice, without the hooks. Don't.

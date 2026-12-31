@@ -2,7 +2,7 @@
 
 ### Audit — "too many skills, which can I delete?" (an inventory pass)
 
-- **Telemetry covers only what Hermes loaded.** `hermes curator usage` carries no counters for external-dir (shared) or
+- **Telemetry covers only what Hermes loaded.** `hermes curator usage` carries no counters for external-dir or
   repo-scoped skills, so their demand reads `unverified` — never downgrade that absence into "0 uses" or a delete
   signal, and never quote a count the CLI did not print.
 - **Real usage outranks size**: demand + no repo backing = *port* candidate, not a delete candidate.
@@ -20,14 +20,14 @@ Classify from bookkeeping, never from the category directory a skill sits in: `h
 
 - Agent-authored + box-specific → the only promotable kind; port it into git (next section) if it must survive a
   reinstall.
-- Shipped / hub-installed → NEVER vendor into the shared external-dir tree; keep while used, otherwise delete the own-store copy
+- Shipped / hub-installed → NEVER vendor into the authored tree; keep while used, otherwise delete the own-store copy
   (a deleted bundled skill is not re-seeded; `hermes skills reset <name> --restore` brings stock back).
 - Live-only with 0 uses, superseded by a newer skill, or `state: stale` → delete.
 - A skill dir that is a symlink into a repo → keep the symlink, never add a second copy.
 - A DISABLED skill leaves the index AND is unreadable/unpatchable through the skill tools (`skill_view` refuses) —
   re-enable it before trying to edit it.
 - Deleting files inside a skill dir leaves dangling `references/`/`scripts/` pointers in its SKILL.md: grep the live
-  skills for the removed filenames afterwards (the deploy clears them when the source version does not reference them).
+  skills for the removed filenames afterwards (a deploy removes files APM installed that the source dropped).
 - Inventory pitfalls: `find -name SKILL.md` does not descend into symlinked skill dirs (use `ls -la`, `find -L`);
   `hermes skills list` truncates long names with `…`, so never diff name lists off that table; `.curator_ledger.jsonl`
   records curator/agent mutations only — a user-side deletion or disable leaves no entry, so an unexplained drop in the
@@ -39,12 +39,11 @@ Classify from bookkeeping, never from the category directory a skill sits in: `h
 Answer in TIERS with the arithmetic reconciled (every indexed name lands in exactly one tier); a flat list is the
 wrong shape and a single total for the whole box is always wrong, because the tiers overlap in name only.
 
-One read-only pass over the sources: repo `dot_claude/skills` (the only authored tree); the live shared dir
-`/opt/data/home/.claude/skills`; the own store `$HERMES_HOME/skills/**` (via `find -L`, so symlinked skills count); the
+One read-only pass over the sources: repo `dot_claude/skills` (the only authored tree); `dot_apm/apm.yml` and `~/.apm/apm.lock.yaml` (what APM deployed); the own store `$HERMES_HOME/skills/**` (via `find -L`, so symlinked skills count); the
 addon's shipped trees (`skills/` active, `optional-skills/` inactive); `.bundled_manifest`; `.usage.json`
 (`created_by`, `pinned`); and every repo's `.claude/skills` + `.agents/skills`.
 
-Tiers: **shared curated** (repo → deployed, both agents) · **repo-scoped** (that repo's sessions only) ·
+Tiers: **authored** (repo → APM, all agents) · **third-party** (`apm.yml`, never deletable by hand) · **repo-scoped** (that repo's sessions only) ·
 **live-only agent-authored** (no repo backing — the deletable class) ·
 **addon-shipped with a live copy**. Answer from the FILESYSTEM: `.usage.json` keeps rows for skills already deleted
 from disk, so report those dead rows in one line and never let them inflate the count. A live name ABSENT from

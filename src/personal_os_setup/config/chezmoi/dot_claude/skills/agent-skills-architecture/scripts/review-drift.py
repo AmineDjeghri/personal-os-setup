@@ -5,10 +5,10 @@ Usage:
   review-drift.py <source-root> <live-root> <rel-dir> [<rel-dir> ...]
   review-drift.py <source-root> <live-root> --all
 
-  <source-root>  the git/chezmoi tree, e.g. <repo>/src/personal_os_setup/config/chezmoi/dot_claude/skills
-  <live-root>    the deployed store, e.g. /opt/data/home/.claude/skills
+  <source-root>  the git tree, e.g. <repo>/src/personal_os_setup/config/chezmoi/dot_claude/skills
+  <live-root>    Hermes' skills dir, e.g. /opt/data/skills ($HERMES_HOME/skills)
   <rel-dir>      skill dir relative to BOTH roots, e.g. hermes-instance-audit
-  --all          every skill present in both trees; unchanged ones print OK
+  --all          every skill in the source tree; unchanged ones print OK
   --out DIR      where the .diff files go (default: the current directory)
 
 Per drifted skill it writes <out>/drift-<skill>.diff (unified, source -> live) and prints the line census,
@@ -60,7 +60,7 @@ def main(argv):
         out = Path(argv[argv.index("--out") + 1])
 
     src, live = skills_in(src_root), skills_in(live_root)
-    names = sorted(set(src) | set(live)) if ("--all" in flags or not wanted) else wanted
+    names = sorted(src) if ("--all" in flags or not wanted) else wanted
 
     drifted = bad = 0
     for name in names:

@@ -50,7 +50,7 @@ Skills and the Hermes box:
 | Skill                       | Use it for                                                                |
 |-----------------------------|---------------------------------------------------------------------------|
 | `agent-skills-architecture` | Organizing, deploying, installing, auditing and retiring skills           |
-| `skill-deployment`          | Deploying the shared skills with chezmoi, and fixing "not managed" errors |
+| `skill-deployment`          | Deploying agent skills and reconciling live edits                         |
 
 Packages and updates:
 

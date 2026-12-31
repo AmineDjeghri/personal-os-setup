@@ -4,11 +4,9 @@
 
 `tools/skills_tool.py::_get_category_from_path` derives category from the first path component:
 `<root>/<category>/<skill>/SKILL.md` → that category; a flat `<root>/<skill>/SKILL.md` → blank
-category. Re-filing a skill between categories in the own store is a plain `mv`; for a git-managed
-skill the repo path IS the category, so it's `git mv` in the source tree followed by a redeploy
-(moving only the live copy comes back as `MISSING`/`DIFFERS` on the next diff). Category also forms
-part of the address used in some config references (`category/skill`), so a rename can invalidate a
-config entry pointing at the old address — check for that before renaming a promoted skill.
+category. Re-filing a skill between categories in the own store is a plain `mv`; APM installs git-managed skills flat
+(blank category). Category forms part of the address used in some config references (`category/skill`), so check for
+such an entry before renaming.
 
 ## Merging a duplicate: pick the survivor, then prove the fold
 

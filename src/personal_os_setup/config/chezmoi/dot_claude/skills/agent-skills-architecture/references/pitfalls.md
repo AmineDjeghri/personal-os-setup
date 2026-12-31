@@ -11,23 +11,21 @@
   timed-out prompt is not consent either → stop, report, re-fire only when the user says so. Keep the backup and the
   delete in ONE command with the backup first, so a timeout leaves nothing half-applied, and state the exact
   file/dir list before each step — deletions are approved per step, not per plan.
-- **Ambiguity window breaks loads.** While a live copy and the repo copy co-exist, name-based loading FAILS
-  (`Ambiguous skill name '<n>': 2 skills match across your local skills dir and external_dirs`) and the listing
-  hides it — verify with `find -L <every root> -path "*<name>/SKILL.md"` (exactly one hit; plain `find` misses a
-  skill reached through a `.agents/skills` symlink, so an empty result is not "the skill vanished").
+- **Two copies in roots one agent reads break loading** (`Ambiguous skill name '<n>': 2 skills match across your local
+  skills dir and external_dirs`) and the listing hides it — verify with `find -L <roots that agent reads> -path
+  "*<name>/SKILL.md"` (exactly one hit; plain `find` misses a skill reached through a `.agents/skills` symlink, so an
+  empty result is not "the skill vanished").
 - **Copied scripts and templates must pass the target repo's hooks before the commit** — a verbatim copy routinely
   fails lint/format/YAML hooks (`references/repo-hook-gate.md`), and the staged copy is a SNAPSHOT, and live moves while you port: an edit after staging is not in the port,
   so re-copy if the live file moved on and re-run `just skills-status` immediately before committing.
 - **Check BOTH path bases before calling a supporting-file reference broken.** `references/…`/`scripts/…` written
   with a slash are skill-relative; a bare `scripts/<name>.py` in prose is usually the REPO root's own directory —
   test `<skill-dir>/<rel>` and `<repo-root>/<rel>` before calling one broken.
-- Deploy authored skills via chezmoi/`just skills-personal-repo-to-live` or install plugin packs with `claude plugin`; do not install Node for this.
-- Do not adopt a skill manager that keeps its own library or sync (a second source of truth parallel to the repo → `.claude/skills` flow).
-- **A lesson such a pass produces for a deployed skill is SOURCE work.** Repo-deployed names carry `created_by:
-  agent`, so its write to the live copy goes through — and then the next deploy either ABORTS on the fresh
-  `DIFFERS` or a `FORCE=1` run overwrites the lesson. Write it in the source tree instead, name any drift you
-  caused with its file, and if every relevant skill is genuinely protected, report "Nothing to save" PLUS the exact
-  edits the repo still needs — never a new overlapping curator skill.
-- **A file the source tree no longer has is not automatically stale live content to port back.** Compare size and
-  mtime per FILE and ask whether the source-side edit was deliberate: a deleted install snapshot or context dump must
-  be dropped (force-deploy), while a live-only reference the source never had is the one to port in.
+- Deploy global skills with `just skills-repo-to-live`; install plugin packs with `claude plugin`.
+- Do not adopt a second skill manager with its own library or sync beside APM and the repo.
+- **A lesson for a deployed skill is SOURCE work.** A live-only edit blocks the next install once the repo changes that
+  file too, and `FORCE=1` overwrites it. Write it in the source tree, name any live drift with its file, and if every
+  relevant skill is protected, report "Nothing to save" PLUS the exact edits the repo still needs — never a new
+  overlapping curator skill.
+- **A file only the live copy has is not automatically content to port back.** Check whether the source-side removal
+  was deliberate (install snapshot, context dump) before saving live to repo.
