@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.17.0 (2026-12-31)
+
+### Features
+
+- **basalt**: Add basalt configuration and update package dependencies
+  ([`9a8fe3e`](https://github.com/AmineDjeghri/personal-os-setup/commit/9a8fe3e8bf96146eb98b86fe890e35063b536418))
+
+
 ## v1.16.0 (2026-12-31)
 
 ### Bug Fixes
