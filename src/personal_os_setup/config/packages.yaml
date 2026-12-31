@@ -237,6 +237,7 @@ packages:
         - obsidian
       AI:
         - ollama
+        - cuda # NVIDIA toolkit (nvcc, cuBLAS)
       Utilities:
         - bitwarden # password manager
         - qbittorrent # BitTorrent client
@@ -298,6 +299,7 @@ packages:
       AI:
         - aur/hermes-agent # required by the desktop app
         - aur/hermes-agent-desktop # desktop UI, connects to the remote agent (Home Assistant add-on)
+        - aur/basalt-inference # local LLM server for RTX 50; config in ~/.config/basalt
       Media:
         - mpv-uosc-git
         - mpv-thumbfast-git
