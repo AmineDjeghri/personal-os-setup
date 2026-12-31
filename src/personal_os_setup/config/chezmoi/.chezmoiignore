@@ -1,4 +1,7 @@
 **/__pycache__
+# Authored skills and the APM manifest reach ~/.apm through dot_apm/run_after_install-apm-skills.sh
+.claude/skills
+.apm/apm.yml
 *.pyc
 **/*.pyc
 

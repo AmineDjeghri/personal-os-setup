@@ -1,0 +1,25 @@
+name: personal-os-setup
+version: 1.0.0
+targets: [claude, codex, hermes]
+dependencies:
+  apm:
+    - ~/.apm/personal-skills
+    - akin-ozer/cc-devops-skills/devops-skills-plugin/skills/bash-script-validator#276af751e659315aaf56d3ad13d7c26f4e72e28a # main
+    - mattpocock/skills/skills/engineering/code-review#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
+    - mattpocock/skills/skills/engineering/diagnosing-bugs#f72828b1963140a33111a18bb3c4c64ebac305bc # main
+    - trailofbits/skills/plugins/differential-review/skills/differential-review#149d7b21f4067765b82e67029730b42d228ef4b4 # main
+    - mattpocock/skills/skills/engineering/domain-modeling#c00d7366b32ef2322bdf338c32962d7599c189d9 # main
+    - vercel-labs/skills/skills/find-skills#cf40f6eb937e8ec9212250622e95d59b276f6802 # main
+    - akin-ozer/cc-devops-skills/devops-skills-plugin/skills/github-actions-validator#276af751e659315aaf56d3ad13d7c26f4e72e28a # main
+    - mattpocock/skills/skills/productivity/grill-me#f72828b1963140a33111a18bb3c4c64ebac305bc # main
+    - mattpocock/skills/skills/engineering/grill-with-docs#f72828b1963140a33111a18bb3c4c64ebac305bc # main
+    - mattpocock/skills/skills/productivity/grilling#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
+    - mattpocock/skills/skills/productivity/handoff#f72828b1963140a33111a18bb3c4c64ebac305bc # main
+    - homeassistant-ai/skills/skills/home-assistant-best-practices#e6c7ba3ec0151157783f3bbaeb92070ba26e882f # main
+    - akin-ozer/cc-devops-skills/devops-skills-plugin/skills/makefile-validator#276af751e659315aaf56d3ad13d7c26f4e72e28a # main
+    - trailofbits/skills/plugins/modern-python/skills/modern-python#149d7b21f4067765b82e67029730b42d228ef4b4 # main
+    - anthropics/skills/skills/skill-creator#c82f95bc9d46711013adb11f692bcd915f559ce0 # main
+    - trailofbits/skills/plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor#149d7b21f4067765b82e67029730b42d228ef4b4 # main
+    - mattpocock/skills/skills/engineering/tdd#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
+    - cursor/plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review#515153c48278e228906827ef27ff4b20584603b8 # main
+    - anthropics/skills/skills/webapp-testing#c82f95bc9d46711013adb11f692bcd915f559ce0 # main

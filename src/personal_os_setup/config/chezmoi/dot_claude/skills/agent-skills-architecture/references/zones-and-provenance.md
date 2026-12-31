@@ -4,9 +4,9 @@
 
 - The Hermes add-on's persistent home is mounted at `/opt/data`. Always write `/opt/data/...`; `/addon_configs/<repo>_<slug>`
   is the host spelling and does not exist inside the container.
-- NEVER copy bundled Hermes skills into the shared dir: they are tool-coupled (`ha_*`/Hermes tools), auto-updated,
-  and duplicate names collide. Extract the user's customizations into shared skills instead.
-- Shared-dir skills must stay agent-agnostic: terminal/git/gh + stdlib, no Hermes tool references, no single
+- NEVER copy bundled Hermes skills into the authored tree: they are tool-coupled (`ha_*`/Hermes tools), auto-updated,
+  and duplicate names collide. Extract the user's customizations into authored skills instead.
+- Authored skills must stay agent-agnostic: terminal/git/gh + stdlib, no Hermes tool references, no single
   repo's workflow, no personal identifiers (names, emails, numeric IDs, home paths). Public
   `github.com/<owner>/<repo>` reference URLs are the deliberate exception and stay as full links.
 

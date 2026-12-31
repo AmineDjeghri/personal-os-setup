@@ -7,5 +7,6 @@
 
   packageRules: [
     // ---- Repo-specific rules (keep last) ----
+    { matchManagers: ["apm"], groupName: "agent skills", groupSlug: "apm" },
   ],
 }

@@ -12,6 +12,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 JUST_PIN = "1.59.0"
+APM_CALL = ["tool", "install", "apm-cli==1.0.2"]
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX installer harness")
 
 STUB = r"""import json, os, pathlib, sys
@@ -39,6 +40,7 @@ elif name == 'uv':
     assert args[:2] == ['tool', 'install'] and len(args) == 3, args
     assert os.environ['UV_TOOL_BIN_DIR'] == str(pathlib.Path(os.environ['HOME']) / '.local' / 'bin')
     if os.environ.get('FAIL_UVTOOL'): sys.exit(int(os.environ['FAIL_UVTOOL']))
+    if not args[2].startswith('rust-just=='): sys.exit()
     target = pathlib.Path(os.environ['UV_TOOL_BIN_DIR']) / 'just'
     target.write_text(pathlib.Path(os.environ['JUST_STUB_SOURCE']).read_text())
     target.chmod(0o755)
@@ -167,14 +169,16 @@ def test_failed_pull_stops_before_installation(installer):
 def test_existing_uv_and_just_are_not_reinstalled(installer):
     result, calls, _ = installer(False)
     assert result.returncode == 0
-    assert not any(name in ("uv", "curl") for name, _ in calls)
+    assert [args for name, args in calls if name == "uv"] == [APM_CALL]
+    assert not any(name == "curl" for name, _ in calls)
 
 
 def test_missing_just_is_installed_with_uv_at_the_pinned_version(installer):
     result, calls, root = installer(False, present=("git", "uv", "script", "chezmoi", "uname"))
     assert result.returncode == 0, result.stderr
     assert [args for name, args in calls if name == "uv"] == [
-        ["tool", "install", f"rust-just=={JUST_PIN}"]
+        ["tool", "install", f"rust-just=={JUST_PIN}"],
+        APM_CALL,
     ]
     assert [args for name, args in calls if name == "just"] == [["install-prod"], ["run"]]
     assert (root / "home" / ".local" / "bin" / "just").exists()
@@ -213,3 +217,5 @@ def test_just_pin_is_shared_by_every_bootstrap_path():
     )
     assert shell and windows and action
     assert shell.group(1) == windows.group(1) == action.group(1) == JUST_PIN
+    apm = re.search(r"\$ApmVersion = '([^']+)'", (REPO / "install_windows.ps1").read_text())
+    assert apm and f'APM_VERSION="{apm.group(1)}"' in (REPO / "install_unix.sh").read_text()

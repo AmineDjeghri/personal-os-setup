@@ -5,6 +5,8 @@ $ErrorActionPreference = 'Stop'
 $RepoFolderName = 'personal-os-setup'
 # Keep in step with the just-version pin in .github/actions/install-python-deps/action.yml.
 $JustVersion = '1.59.0'
+# APM installs the agent skills; keep equal to the pin in install_unix.sh.
+$ApmVersion = '1.0.2'
 
 function Invoke-CheckedCommand {
     param(
@@ -143,6 +145,17 @@ function Invoke-Just {
     )
 }
 
+function Install-Apm {
+    if (Get-Command apm -ErrorAction SilentlyContinue) { return }
+    try {
+        Invoke-CheckedCommand -Command (Get-Command uv).Source -Arguments @(
+            'tool', 'install', "apm-cli==$ApmVersion"
+        ) | Out-Host
+    } catch {
+        Write-Host "Could not install apm-cli==${ApmVersion}: agent skills will not be installed. $_" -ForegroundColor DarkYellow
+    }
+}
+
 function Ensure-Chezmoi {
     if (Get-Command chezmoi -ErrorAction SilentlyContinue) { return }
     $wingetPath = Ensure-Winget
@@ -204,6 +217,7 @@ Invoke-CheckedCommand -Command $git -Arguments @('pull', '--ff-only') | Out-Host
 Ensure-Bash -GitPath $git
 Ensure-Uv
 Ensure-Just
+Install-Apm
 Ensure-Chezmoi
 
 Write-Host "Running: just install-prod" -ForegroundColor Yellow

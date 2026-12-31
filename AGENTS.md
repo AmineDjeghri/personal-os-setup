@@ -82,21 +82,16 @@ Full validation recipes reject extra arguments and `PYTEST_ADDOPTS`; use `just t
 | VM test lab (CachyOS host)                               | `.claude/skills/vm-lab`               |
 | Forking this repo for your own setup                     | `.claude/skills/fork-and-customize`   |
 
-## Skills & plugins — one rule: authored → the repo tree, third-party → npx
+## Skills & plugins — one rule: APM installs every global skill
 
-- **Authored skills** live in ONE tree, repo `dot_claude/skills/` → `~/.claude/skills` (`just skills-personal-repo-to-live`).
-  Codex gets per-skill links in `~/.agents/skills`; `just skills-status` verifies them.
-  Hermes reads `~/.claude/skills` too (`skills.external_dirs`), so nothing is duplicated into
-  `~/.hermes/skills` — a name in both roots is unloadable (`Ambiguous skill name … Refusing to guess`);
-  `just skills-status` flags it. The saved set is listed in `skills.keep`; save a live skill into the
-  repo with `just skills-personal-live-to-repo <name>`.
+- **Authored skills:** ONE tree, repo `dot_claude/skills/`. APM installs it as a local package, so
+  `~/.claude/skills`, `~/.agents/skills` (Codex) and `~/.hermes/skills` each get a real copy.
+- **Third-party, skills-only:** `dot_apm/apm.yml`, pinned `owner/repo/path#<sha> # main`.
+- **Commands:** `just skills-repo-to-live` (`FORCE=1` overwrites live edits) or a chezmoi apply of `.apm`;
+  `just skills-status`; `just skills-live-to-repo [name]` (saves from `~/.hermes/skills`).
+- Hermes `skills.external_dirs` must not list `~/.claude/skills`: every name would load twice.
 - **Private content stays out:** an `exposure: private` skill is live only (`hermes curator pin`) —
   **this repo is PUBLIC**.
-- **Third-party, skills-only:** `npx skills add <owner>/<repo> -s <skill> -a <agent> -g -y`;
-  npx keeps one canonical copy in `~/.agents/skills`; the `~/.claude/skills` entry is a **symlink** to it (`just skills-status` checks both)
-  (Linux/macOS only; Windows is not a target for third-party skills); the
-  lock (`$XDG_STATE_HOME/skills/.skill-lock.json`) is copied into the repo (`just skills-thirdparty-live-to-repo`;
-  `just skills-thirdparty-repo-to-live` installs only what is missing, unlinked or out of step, `FORCE=1 just skills-thirdparty-repo-to-live` reinstalls everything). Use `AGENTS=codex` for Codex only.
 - **Never vendored:** agent-shipped (bundled / official optional) skills, plugin packs (that harness's
   own channel, one install per harness), and the Claude account sync — disabled by `syncClaudeAiSkills: false`
   in `dot_claude/settings.json`, so `~/.claude/skills/synced/` must not exist.
@@ -104,16 +99,8 @@ Full validation recipes reject extra arguments and `PYTEST_ADDOPTS`; use `just t
 
 - **Corollaries:** no third-party pack vendored as a copy; no upstream-shipped skill forked into
   the repo; no agent-created name left untriaged. **One canal per pack per agent** — never plugin
-  *and* npx for the same agent (the model then sees one name twice).
-- **Transport for our own content is git + `just` only** — our skills never go through npx, a
-  plugin, or a lock file; a tool that owns a directory must not own ours.
-- **npx targeting — one name must be reachable by each agent exactly once.** `-a claude-code` alone
-  already reaches Hermes (it reads `~/.claude/skills`), so never add `-a hermes-agent`: two roots
-  Hermes reads → `Ambiguous skill name … Refusing to guess`. `-a claude-code -a codex` is safe
-  (disjoint readers); **never `-a '*'`**, which expands to that bad pair. Keep third-party names
-  disjoint from shipped/deployed ones, and check before installing (names Hermes ships
-  are never installed through npx).
-- **Not authored here:** `skill-creator` is third-party (`anthropics/skills`, in the npx lock — the account sync
+  *and* APM for the same agent (the model then sees one name twice). Keep names disjoint from shipped ones.
+- **Not authored here:** `skill-creator` is third-party (`anthropics/skills`, in `apm.yml` — the account sync
   is off, so this is its only copy). `hermes-s6-container-supervision` is the agent's official optional skill
   (`hermes skills repair-official <name> --restore --yes`).
 - **Bundled (addon-shipped) skills are read-only:** an edited copy is skipped by the sync forever;

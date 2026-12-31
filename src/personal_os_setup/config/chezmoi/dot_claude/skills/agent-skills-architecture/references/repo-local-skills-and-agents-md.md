@@ -15,4 +15,4 @@
   table + pointers), invariants and gotchas only. `CLAUDE.md` = `@AGENTS.md` + Claude-only depth; never duplicate a
   rule across the two (divergence is the #1 documented failure mode).
 - Pick the tier first: repo-bound → that repo's `.claude/skills/`; cross-machine curated → the chezmoi
-  `dot_claude/skills` source + deploy; fast-moving upstream → plugin pack or `npx`, never hand-copied into the authored tree.
+  `dot_claude/skills` source + `just skills-repo-to-live`; third-party → an `apm.yml` pin or a plugin pack, never hand-copied into the authored tree.
