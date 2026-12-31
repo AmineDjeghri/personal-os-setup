@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v1.16.0 (2026-12-31)
+
+### Bug Fixes
+
+- **packages**: Install Hermes from the AUR on CachyOS
+  ([`253cff8`](https://github.com/AmineDjeghri/personal-os-setup/commit/253cff8642f9f090c34f3a262a912ef4c456f15e))
+
+- **settings**: Add status line command for ponytail plugin
+  ([`75cc41d`](https://github.com/AmineDjeghri/personal-os-setup/commit/75cc41d78e0afbd12c60d6a337522de418ea487a))
+
+### Documentation
+
+- **release-review**: Send the weekly review only, create no card during the run
+  ([`d5264a8`](https://github.com/AmineDjeghri/personal-os-setup/commit/d5264a8983beb398fdaddba9c05fd7917590accb))
+
+- **skills**: Add domain-modeling and code-review to the catalog and lock
+  ([`3b82ce8`](https://github.com/AmineDjeghri/personal-os-setup/commit/3b82ce869755f104434659f51828594d2fa5c227))
+
+- **skills**: Add thermo-nuclear-code-quality-review to the catalog and lock
+  ([`08f6acb`](https://github.com/AmineDjeghri/personal-os-setup/commit/08f6acbed6febbc7d2d42d97d66dc9b33858d2aa))
+
+### Features
+
+- **claude**: Enable the ponytail plugin from chezmoi settings
+  ([`5f80b20`](https://github.com/AmineDjeghri/personal-os-setup/commit/5f80b20400b7c38e6f13ba165393aefb429d5293))
+
+- **skills**: Install all global agent skills with APM (#198)
+  ([#198](https://github.com/AmineDjeghri/personal-os-setup/pull/198),
+  [`1fe4d35`](https://github.com/AmineDjeghri/personal-os-setup/commit/1fe4d359f5d84e2fcb9b2ebd9ac29d8db1f81f65))
+
+
 ## v1.15.0 (2026-12-27)
 
 ### Documentation
