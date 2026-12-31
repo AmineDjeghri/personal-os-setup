@@ -43,8 +43,6 @@ from personal_os_setup.tasks.system.skills import (
     skills_deploy,
     skills_save_live,
     skills_status,
-    skills_thirdparty_install,
-    skills_thirdparty_save_lock,
 )
 from personal_os_setup.tasks.system.windows_tasks import (
     apply_windows_terminal_ui_defaults,
@@ -316,7 +314,7 @@ def _dotfiles_section(distro: str, packages: list[PackageRef]) -> Section:
     )
 
 
-# Section: "Skills" — manage authored + third-party agent skills (repo <-> live), like `just skills-*`.
+# Section: "Skills" — deploy and save agent skills (repo <-> live), like `just skills-*`.
 def _skills_section() -> Section:
     return (
         "Skills",
@@ -327,59 +325,29 @@ def _skills_section() -> Section:
                 run=skills_deploy,
                 confirm=True,
                 confirm_message=(
-                    "Copy the repo's authored skills into ~/.claude/skills and link them for "
-                    "Codex? Refuses when a live skill was edited after the repo's version."
+                    "Install the repo's authored and pinned third-party skills with `apm` "
+                    "(network)? Skills edited live are not overwritten."
                 ),
-                group="personal",
+                group="deploy",
             ),
             SystemAction(
                 label="force deploy (overwrite live edits)",
                 run=lambda: skills_deploy(force=True),
                 confirm=True,
                 confirm_message=(
-                    "Overwrite ~/.claude/skills with the repo's versions, DISCARDING any live "
-                    "edits that are not in the repo. Run 'status' first. Proceed?"
+                    "Run `apm install -g --force`, DISCARDING live edits and overwriting same-named "
+                    "files APM did not install, even despite critical security findings? Run 'status' "
+                    "first. Proceed?"
                 ),
-                group="personal",
+                group="deploy",
             ),
             SystemAction(
                 label="save live skills to repo",
                 run=lambda: skills_save_live(""),
                 run_with_prompt=skills_save_live,
-                prompt_label="Live skill name to save into the repo (empty or 'all': every unlisted one)",
+                prompt_label="Hermes skill to save into the repo (empty or 'all': every edited one)",
                 prompt_initial="all",
-                group="personal",
-            ),
-            SystemAction(
-                label="third-party: install / repair (npx)",
-                run=skills_thirdparty_install,
-                confirm=True,
-                confirm_message=(
-                    "Run `npx skills add` for every third-party skill that is missing or out of "
-                    "step with the repo lock? This downloads and installs packages from the "
-                    "network. Proceed?"
-                ),
-                group="third",
-            ),
-            SystemAction(
-                label="third-party: force reinstall all",
-                run=lambda: skills_thirdparty_install(force=True),
-                confirm=True,
-                confirm_message=(
-                    "Reinstall EVERY third-party skill with `npx skills add`, overwriting any "
-                    "hand edits to the installed copies? Proceed?"
-                ),
-                group="third",
-            ),
-            SystemAction(
-                label="third-party: save live lock to repo",
-                run=skills_thirdparty_save_lock,
-                confirm=True,
-                confirm_message=(
-                    "Overwrite third-party-skills.lock.json in the repo with your live npx lock? "
-                    "Review upstream first: this changes the pinned skill versions."
-                ),
-                group="third",
+                group="deploy",
             ),
         ],
     )

@@ -642,10 +642,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#third-party-skills-18" class="md-nav__link">
+  <a href="#third-party-skills-19" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Third-party skills (18)
+        Third-party skills (19)
       
     </span>
   </a>
@@ -692,10 +692,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-skills-tab" class="md-nav__link">
+  <a href="#live-edits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Skills tab
+        Live edits
       
     </span>
   </a>
@@ -753,6 +753,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#plugin-packs-claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin packs (Claude Code)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#for-this-repo-only-repo-local" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -785,28 +796,6 @@
     <span class="md-ellipsis">
       
         just recipes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#what-skills-thirdparty-repo-to-live-does" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What skills-thirdparty-repo-to-live does
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#where-the-npx-skills-lock-lives" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Where the npx skills lock lives
       
     </span>
   </a>
@@ -3246,10 +3235,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#third-party-skills-18" class="md-nav__link">
+  <a href="#third-party-skills-19" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Third-party skills (18)
+        Third-party skills (19)
       
     </span>
   </a>
@@ -3296,10 +3285,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-skills-tab" class="md-nav__link">
+  <a href="#live-edits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Skills tab
+        Live edits
       
     </span>
   </a>
@@ -3357,6 +3346,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#plugin-packs-claude-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin packs (Claude Code)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#for-this-repo-only-repo-local" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3389,28 +3389,6 @@
     <span class="md-ellipsis">
       
         just recipes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#what-skills-thirdparty-repo-to-live-does" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What skills-thirdparty-repo-to-live does
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#where-the-npx-skills-lock-lives" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Where the npx skills lock lives
       
     </span>
   </a>
@@ -3529,57 +3507,30 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <th>Layer</th>
 <th>What it is</th>
 <th>Source of truth</th>
-<th>Lands in</th>
-<th>Reaches</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Authored</strong></td>
 <td>Skills you write and keep</td>
-<td><code>src/personal_os_setup/config/chezmoi/dot_claude/skills/</code> (listed in <code>skills.keep</code>)</td>
-<td><code>~/.claude/skills</code> + <code>~/.agents/skills</code></td>
-<td>Claude Code, Codex and Hermes</td>
+<td><code>src/personal_os_setup/config/chezmoi/dot_claude/skills/</code></td>
 </tr>
 <tr>
 <td><strong>Third-party</strong></td>
-<td>Skills from other repos, installed with <code>npx skills</code></td>
-<td><code>third-party-skills.lock.json</code> (repo root)</td>
-<td><code>~/.claude/skills</code> + <code>~/.agents/skills</code></td>
-<td>Claude Code, Codex and Hermes</td>
+<td>Skills from other repos</td>
+<td><code>src/personal_os_setup/config/chezmoi/dot_apm/apm.yml</code></td>
 </tr>
 <tr>
 <td><strong>Repo-local</strong></td>
 <td>Runbooks for working on this repo only</td>
 <td><code>.claude/skills/</code> (+ <code>.agents/skills/</code> symlinks)</td>
-<td>read in place</td>
-<td>whoever opens this repo</td>
 </tr>
 </tbody>
 </table>
-<p>Each skill exists once on disk, and the other agent sees it through a symlink. Claude Code reads
-<code>~/.claude/skills</code>; Codex reads <code>~/.agents/skills</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Real copy</th>
-<th>Link</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Authored (written by me)</strong></td>
-<td><code>~/.claude/skills/&lt;name&gt;</code></td>
-<td><code>~/.agents/skills/&lt;name&gt;</code> → <code>~/.claude/skills/&lt;name&gt;</code></td>
-</tr>
-<tr>
-<td><strong>Third-party (npx skills)</strong></td>
-<td><code>~/.agents/skills/&lt;name&gt;</code></td>
-<td><code>~/.claude/skills/&lt;name&gt;</code> → <code>../../.agents/skills/&lt;name&gt;</code></td>
-</tr>
-</tbody>
-</table>
+<p><a href="https://microsoft.github.io/apm">APM</a> installs the authored and third-party layers as real files into
+<code>~/.claude/skills</code> (Claude Code), <code>~/.agents/skills</code> (Codex) and <code>~/.hermes/skills</code> (Hermes). Repo-local skills
+are read in place. Hermes also loads and creates skills in <code>personal-notes/.claude/skills</code>; this repo does not
+manage them.</p>
 <p>The Claude account skill sync is turned off: <code>dot_claude/settings.json</code> sets <code>syncClaudeAiSkills: false</code>, so
 <code>~/.claude/skills/synced/</code> must not exist.</p>
 <h2 id="skill-catalog">Skill catalog<a class="headerlink" href="#skill-catalog" title="Permanent link">&para;</a></h2>
@@ -3645,7 +3596,7 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 </tr>
 <tr>
 <td><code>skill-deployment</code></td>
-<td>Deploying the shared skills with chezmoi, and fixing "not managed" errors</td>
+<td>Deploying agent skills and reconciling live edits</td>
 </tr>
 </tbody>
 </table>
@@ -3691,8 +3642,8 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 </tr>
 </tbody>
 </table>
-<h3 id="third-party-skills-18">Third-party skills (18)<a class="headerlink" href="#third-party-skills-18" title="Permanent link">&para;</a></h3>
-<p>Installed with <code>npx skills</code>, tracked in <code>third-party-skills.lock.json</code>.</p>
+<h3 id="third-party-skills-19">Third-party skills (19)<a class="headerlink" href="#third-party-skills-19" title="Permanent link">&para;</a></h3>
+<p>Pinned in <code>dot_apm/apm.yml</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3718,6 +3669,11 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <td>The reusable interview primitive the two skills above call</td>
 </tr>
 <tr>
+<td><code>domain-modeling</code></td>
+<td><code>mattpocock/skills</code></td>
+<td>Keeping the <code>GLOSSARY.md</code> and decision records; called by <code>grill-with-docs</code></td>
+</tr>
+<tr>
 <td><code>tdd</code></td>
 <td><code>mattpocock/skills</code></td>
 <td>Test-first development, one red-green-refactor slice at a time</td>
@@ -3733,9 +3689,19 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <td>Compacting a conversation into a document another agent can continue from</td>
 </tr>
 <tr>
+<td><code>code-review</code></td>
+<td><code>mattpocock/skills</code></td>
+<td>Reviewing the changes since a commit, branch or tag</td>
+</tr>
+<tr>
 <td><code>differential-review</code></td>
 <td><code>trailofbits/skills</code></td>
 <td>Security-focused review of a PR, commit or diff</td>
+</tr>
+<tr>
+<td><code>thermo-nuclear-code-quality-review</code></td>
+<td><code>cursor/plugins</code></td>
+<td>Very strict maintainability review of a branch's changes, run on request</td>
 </tr>
 <tr>
 <td><code>find-skills</code></td>
@@ -3785,7 +3751,7 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 </tbody>
 </table>
 <h3 id="repo-local-skills-7">Repo-local skills (7)<a class="headerlink" href="#repo-local-skills-7" title="Permanent link">&para;</a></h3>
-<p>Runbooks for working on this repo. They are not deployed to <code>~/.claude/skills</code>.</p>
+<p>Runbooks for working on this repo. They are not deployed.</p>
 <table>
 <thead>
 <tr>
@@ -3825,55 +3791,10 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 </tbody>
 </table>
 <h2 id="how-skills-are-installed">How skills are installed<a class="headerlink" href="#how-skills-are-installed" title="Permanent link">&para;</a></h2>
+<p>One script, <code>dot_apm/run_after_install-apm-skills.sh</code>, copies the manifest and the authored package to <code>~/.apm</code>
+and runs <code>apm install -g</code>. The install scripts provide <code>apm</code> (<code>apm-cli</code>).</p>
 <h3 id="using-the-tui">Using the TUI<a class="headerlink" href="#using-the-tui" title="Permanent link">&para;</a></h3>
-<p>Open the <strong>Sync dotfiles</strong> tab, expand <code>.claude</code>, and select the <strong>whole <code>.claude</code> folder</strong> (not single files).</p>
-<table>
-<thead>
-<tr>
-<th>Button</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>diff selected</td>
-<td>Shows what would change in <code>~/.claude</code></td>
-</tr>
-<tr>
-<td>apply selected</td>
-<td>Writes the files first, then runs scripts: links authored skills for Codex and replays third-party skills (one <code>npx</code> call per skill, both agents). The confirm dialog previews the counts</td>
-</tr>
-<tr>
-<td>re-add selected</td>
-<td>Pulls a skill you edited live back into the repo's source tree</td>
-</tr>
-<tr>
-<td>clean backups</td>
-<td>(action button above the list) Deletes every backup the app made before changing a file (all under <code>~/.local/state/personal-os-setup/backups</code>); live files are untouched</td>
-</tr>
-</tbody>
-</table>
-<p>Things to know:</p>
-<ul>
-<li><strong>Select the folder.</strong> The authored link script (<code>run_after_zz-link-authored-skills.sh</code>) and replay script
-  (<code>run_after_replay-third-party-skills.sh</code>) only run when their own entries are selected. Selecting a
-  single file applies that file and skips both scripts. Linking uses Python 3; replay also needs Node (<code>npx</code>) and <code>jq</code>.
-  Optional replay logs <code>SKIPPED</code> if tooling is missing and records no successful install.</li>
-<li><strong>Settings come along.</strong> The <code>.claude</code> folder also carries <code>settings.json</code> (theme, <code>syncClaudeAiSkills</code>); applying it
-  overwrites the live file, so keep any local-only key (such as <code>model</code>) in the repo source first.</li>
-<li><strong>It never deletes.</strong> A skill removed from the repo stays in <code>~/.claude/skills</code> until you delete it by hand.</li>
-<li><strong>Each apply leaves backups, never next to the live file.</strong> Before overwriting, it copies the files that will change
-  to
-  <code>~/.local/state/personal-os-setup/backups/&lt;timestamp&gt;/&lt;path under ~&gt;</code>, so <code>just skills-status</code> never sees them. Every
-  action that backs up a file first (including the Windows Terminal settings edits) uses the same place. Use <strong>clean
-  backups</strong> to remove them.</li>
-<li><strong>It does not check for drift.</strong> Apply overwrites a live skill that was edited and not yet pulled back with
-  re-add. Run <code>just skills-status</code> first if an agent may have edited a live skill.</li>
-<li><strong>Re-add only handles files already tracked.</strong> For a brand-new live-only skill, use
-  <code>just skills-personal-live-to-repo</code>.</li>
-</ul>
-<h3 id="the-skills-tab">The Skills tab<a class="headerlink" href="#the-skills-tab" title="Permanent link">&para;</a></h3>
-<p>For skills only, the <strong>Skills</strong> tab (Linux/macOS) does what the <code>just skills-*</code> targets do, without the dotfile tree:</p>
+<p>The <strong>Skills</strong> tab (Linux/macOS):</p>
 <table>
 <thead>
 <tr>
@@ -3886,72 +3807,56 @@ what skills this repo provides, how they get onto a machine, and how to add or c
 <tr>
 <td>status: repo vs live</td>
 <td><code>just skills-status</code></td>
-<td>Read-only: in sync / repo newer / not deployed / live newer, Codex links, third-party</td>
+<td>Read-only: repo vs Hermes copy, name clashes, <code>apm audit</code></td>
 </tr>
 <tr>
 <td>deploy skills: repo -&gt; live</td>
-<td><code>just skills-personal-repo-to-live</code></td>
-<td>Refuses while a live skill is newer than the repo's</td>
+<td><code>just skills-repo-to-live</code></td>
+<td>Network install; live edits are kept</td>
 </tr>
 <tr>
 <td>force deploy (overwrite live edits)</td>
-<td><code>FORCE=1 just skills-personal-repo-to-live</code></td>
-<td>Confirm first</td>
+<td><code>FORCE=1 just skills-repo-to-live</code></td>
+<td><code>apm install -g --force</code>: also overwrites unmanaged files</td>
 </tr>
 <tr>
 <td>save live skills to repo</td>
-<td><code>just skills-personal-live-to-repo</code></td>
-<td>Prompt: a name, or <code>all</code> for every unlisted non-third-party skill</td>
-</tr>
-<tr>
-<td>third-party: install / repair (npx)</td>
-<td><code>just skills-thirdparty-repo-to-live</code></td>
-<td>Network install; lock drift ends as a warning</td>
-</tr>
-<tr>
-<td>third-party: force reinstall all</td>
-<td><code>FORCE=1 just skills-thirdparty-repo-to-live</code></td>
-<td>Overwrites hand edits</td>
-</tr>
-<tr>
-<td>third-party: save live lock to repo</td>
-<td><code>just skills-thirdparty-live-to-repo</code></td>
-<td>Review upstream first: changes the pinned versions</td>
+<td><code>just skills-live-to-repo</code></td>
+<td>Prompt: a Hermes skill name, or <code>all</code> for every edited one</td>
 </tr>
 </tbody>
 </table>
+<p>The <strong>Sync dotfiles</strong> tab deploys too: apply with the <code>.apm</code> folder selected. Without <code>apm</code> the step logs <code>SKIPPED</code>.
+Applying <code>.claude</code> writes <code>settings.json</code> (theme, <code>syncClaudeAiSkills</code>) over the live file, so keep local-only keys
+in the repo source.</p>
+<h3 id="live-edits">Live edits<a class="headerlink" href="#live-edits" title="Permanent link">&para;</a></h3>
+<ul>
+<li>APM keeps a file edited since it deployed it. If the repo changed that file too, the whole install fails.</li>
+<li><strong>Save</strong> reads <code>~/.hermes/skills</code> only; an edit made under <code>~/.claude/skills</code> or <code>~/.agents/skills</code> is ported by hand.</li>
+<li>A skill removed from the repo is removed live on the next deploy.</li>
+<li><code>~/.apm/apm.lock.yaml</code> records what this machine has deployed.</li>
+</ul>
 <h3 id="setting-up-a-new-machine">Setting up a new machine<a class="headerlink" href="#setting-up-a-new-machine" title="Permanent link">&para;</a></h3>
-<p>Clone the repo, then apply <code>.claude</code> from the TUI. The third-party lock is replayed for you. Without the TUI:
-<code>just skills-personal-repo-to-live</code> (authored skills) and <code>just skills-thirdparty-repo-to-live</code> (third-party skills).</p>
+<p>Clone the repo, run the install script, then <code>just skills-repo-to-live</code> (or the Skills tab). APM refuses to
+overwrite skill directories it did not create, so remove old copies of these names first.</p>
 <h2 id="adding-skills">Adding skills<a class="headerlink" href="#adding-skills" title="Permanent link">&para;</a></h2>
 <h3 id="your-own-authored">Your own (authored)<a class="headerlink" href="#your-own-authored" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Create <code>src/personal_os_setup/config/chezmoi/dot_claude/skills/&lt;name&gt;/SKILL.md</code>.</li>
-<li>Add <code>&lt;name&gt;</code> to <code>skills.keep</code>.</li>
-<li>Deploy from the TUI or with <code>just skills-personal-repo-to-live</code>, then run <code>just skills-status</code> to confirm every skill
-   reports <code>OK</code>.</li>
+<li>Deploy, then run <code>just skills-status</code>.</li>
 </ol>
-<p>To keep a skill that already exists live (for example one an agent created), run
-<code>just skills-personal-live-to-repo &lt;name&gt;</code>.</p>
+<p>To keep a skill that already exists in <code>~/.hermes/skills/&lt;name&gt;</code>, run <code>just skills-live-to-repo &lt;name&gt;</code>.</p>
 <h3 id="from-another-repo-third-party">From another repo (third-party)<a class="headerlink" href="#from-another-repo-third-party" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>npx<span class="w"> </span>skills<span class="w"> </span>add<span class="w"> </span>&lt;owner&gt;/&lt;repo&gt;<span class="w"> </span>-s<span class="w"> </span>&lt;skill&gt;<span class="w"> </span>-a<span class="w"> </span>claude-code<span class="w"> </span>-a<span class="w"> </span>codex<span class="w"> </span>-g<span class="w"> </span>-y
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>just<span class="w"> </span>skills-thirdparty-live-to-repo<span class="w">     </span><span class="c1"># copy the live lock into third-party-skills.lock.json</span>
-</span></code></pre></div>
-<p>Then run <code>just skills-thirdparty-repo-to-live</code> to verify both agents.
-Commit the updated lock after review. Rules:</p>
+<p>Add <code>&lt;owner&gt;/&lt;repo&gt;/&lt;path-to-skill&gt;#&lt;sha&gt; # main</code> to <code>dot_apm/apm.yml</code>, then deploy. Renovate proposes updates.</p>
 <ul>
-<li><strong>Use <code>-a claude-code -a codex</code>.</strong> Hermes already reads the Claude directory, so adding
-  <code>-a hermes-agent</code> makes names ambiguous. Never use <code>-a '*'</code>.</li>
-<li><strong>Use npx, not a Claude plugin, for plain skills.</strong> One install channel per pack per agent; a plugin and npx copy
-  of the same pack would show every skill twice. Plugins reach Claude only and are not tracked in this repo, while
-  npx targets Claude Code and Codex, with Hermes reading the Claude copy. Replay restores these
-  installations from the lock on a new machine.</li>
-<li><strong>Keep names unique.</strong> A third-party name must not match an authored, repo-local or built-in skill. npx cannot
-  rename a skill on install.</li>
+<li><strong>Keep names unique</strong> across authored, third-party, repo-local and built-in skills.</li>
 <li><strong>Install only what you use.</strong> Every installed skill adds its description to every session.</li>
-<li><strong>Updates are manual.</strong> Replays fetch the latest upstream version, not a pinned one. <code>just skills-status</code>
-  reports <code>DRIFT</code> when the live lock differs from the committed lock.</li>
 </ul>
+<h3 id="plugin-packs-claude-code">Plugin packs (Claude Code)<a class="headerlink" href="#plugin-packs-claude-code" title="Permanent link">&para;</a></h3>
+<p>A pack that needs its hooks (for example <code>ponytail</code>) is a plugin, not an APM skill. Declare its marketplace in
+<code>extraKnownMarketplaces</code> and enable it in <code>enabledPlugins</code> in
+<code>src/personal_os_setup/config/chezmoi/dot_claude/settings.json</code>. Claude Code fetches it on the next session after
+<code>chezmoi apply</code>. Apply overwrites the live file, so a plugin enabled by hand must be added here to survive.</p>
 <h3 id="for-this-repo-only-repo-local">For this repo only (repo-local)<a class="headerlink" href="#for-this-repo-only-repo-local" title="Permanent link">&para;</a></h3>
 <p>Create <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, run <code>just skills-link</code>, then <code>just skills-check</code>. Procedures that only
 matter inside this repo belong here as skills, not under <code>docs/</code>: a skill loads itself at task time and a doc does
@@ -3968,31 +3873,15 @@ not.</p>
 <tbody>
 <tr>
 <td><code>just skills-status</code></td>
-<td>One read-only report: repo vs live copy per skill (<code>OK</code> / <code>DIFFERS</code> / <code>MISSING</code>), Codex links, names present in both <code>~/.claude/skills</code> and <code>~/.hermes/skills</code>, repo skills missing from <code>skills.keep</code>, third-party lock and content</td>
+<td>Repo vs Hermes copy per authored skill, name clashes, <code>apm audit</code></td>
 </tr>
 <tr>
-<td><code>just skills-personal-repo-to-live</code></td>
-<td>Copy the personal (authored/modified) skills repo → <code>~/.claude/skills</code> and link them into <code>~/.agents/skills</code>; refuses drift or link conflicts (<code>FORCE=1</code> overrides)</td>
+<td><code>just skills-repo-to-live</code></td>
+<td>Install all skills with <code>apm</code> (<code>FORCE=1</code> overwrites live edits)</td>
 </tr>
 <tr>
-<td><code>just skills-personal-live-to-repo</code></td>
-<td>Save live personal skills into the repo and add them to <code>skills.keep</code>: <code>&lt;name&gt;</code> for one, <code>--all</code> for every live skill not yet listed (third-party names are skipped)</td>
-</tr>
-<tr>
-<td><code>just skills-thirdparty-live-to-repo</code></td>
-<td>Copy the live <code>npx skills</code> lock into the repo as <code>third-party-skills.lock.json</code></td>
-</tr>
-<tr>
-<td><code>just skills-thirdparty-repo-to-live</code></td>
-<td>Install and verify third-party skills for Claude Code and Codex (<code>AGENTS=codex</code> selects only Codex); no-op when unchanged, refuses hand-edited installs (<code>FORCE=1</code> reinstalls anyway)</td>
-</tr>
-<tr>
-<td><code>just skills-all-repo-to-live</code></td>
-<td>Both classes outward, in one shot: personal tree + Codex links + third-party replay, then <code>skills-check</code> and <code>skills-status</code>. Keeps going after a failed step and exits non-zero at the end</td>
-</tr>
-<tr>
-<td><code>just skills-all-live-to-repo</code></td>
-<td>Both classes inward, in one shot: every unlisted live skill into the repo (<code>--all</code>) + the npx lock when one exists, then <code>skills-status</code></td>
+<td><code>just skills-live-to-repo [name]</code></td>
+<td>Save edited Hermes copies (or one named skill) into the repo</td>
 </tr>
 <tr>
 <td><code>just skills-link</code> / <code>just skills-check</code></td>
@@ -4000,43 +3889,9 @@ not.</p>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>Recipe names carry the skill class: <code>personal-*</code> = the authored/modified tree in this repo, <code>thirdparty-*</code> = the
-<code>npx skills</code> lock. Each class has both directions (<code>-repo-to-live</code>, <code>-live-to-repo</code>).</p>
-</blockquote>
-<h3 id="what-skills-thirdparty-repo-to-live-does">What <code>skills-thirdparty-repo-to-live</code> does<a class="headerlink" href="#what-skills-thirdparty-repo-to-live-does" title="Permanent link">&para;</a></h3>
-<p>The replay installs each locked skill with ONE <code>npx skills add … -a claude-code -a codex</code> call. Naming both agents in a
-single call is what makes npx keep one canonical copy in <code>~/.agents/skills</code> (read by Codex) and link
-<code>~/.claude/skills/&lt;name&gt;</code> (read by Claude Code and Hermes) to it; a call naming one agent writes an independent copy and
-replaces an existing link. This setup targets Linux and macOS.
-Use <code>AGENTS=codex</code> or <code>AGENTS="claude-code codex"</code> to select the agents explicitly. Hermes is never a
-separate target. Python 3 and Node (<code>npx</code>) are required; explicit <code>just</code> replay fails when a tool
-is missing. A packaged chezmoi source without the repository lock still links authored skills,
-and optional third-party replay reports <code>SKIPPED</code>; set <code>LOCK</code> to a reviewed lock to enable replay.
-Windows Git Bash follows the same path and reports failures instead of silently succeeding.</p>
-<p>The replay is idempotent. It installs only the skills that are missing, broken (dangling link, no valid
-<code>SKILL.md</code>), unlinked (an independent copy where the Claude link should be, which it turns back into a link) or
-whose live-lock entry differs from the committed one; <code>FORCE=1</code> reinstalls everything.
-After each install it checks the result, because <code>npx</code> exits 0 even when it cancels. Verification (<code>just skills-status</code>)
-checks the lock identities, that each agent has a usable <code>SKILL.md</code> and, when both agents
-are selected, that the Claude entry links to the Codex-side copy (<code>UNLINKED</code> otherwise). With <code>AGENTS=codex</code> or
-<code>AGENTS=claude-code</code> only that agent is installed and no link is expected.</p>
-<p>Hand edits are detected without any extra state file: the npx lock records when each skill was installed
-(<code>updatedAt</code>), so installed files that are newer than that are reported as <code>DIFFERS</code>, with both dates.
-<code>just skills-thirdparty-repo-to-live</code> refuses to run over such edits unless <code>FORCE=1</code> is given, like the
-personal gate. <code>FORCE=1</code> applies to both classes, including <code>skills-all-repo-to-live</code>.</p>
-<p>Optional chezmoi replay reports <code>SKIPPED</code> when tooling is unavailable; this is not installation success.
-The <code>just</code> recipe treats missing tooling as an error.</p>
-<p>Replay fetches current upstream versions. If an upstream folder ID changed, verification fails:
-review the update, run <code>just skills-thirdparty-live-to-repo</code>, then replay again.
-The committed lock remains an inventory and drift reference, not an immutable source pin.</p>
-<h3 id="where-the-npx-skills-lock-lives">Where the <code>npx skills</code> lock lives<a class="headerlink" href="#where-the-npx-skills-lock-lives" title="Permanent link">&para;</a></h3>
-<p>The CLI keeps its own live lock outside the repo: <code>$XDG_STATE_HOME/skills/.skill-lock.json</code>
-(<code>~/.local/state/skills/</code> by default). The repo never shares that file with chezmoi, so a sync can't overwrite the CLI's live lock with a stale one.</p>
 <h3 id="deployment-regression-tests">Deployment regression tests<a class="headerlink" href="#deployment-regression-tests" title="Permanent link">&para;</a></h3>
-<p><code>just test-local</code> includes <code>tests/skills/</code>: isolated <code>just</code> and chezmoi applies with a fixture <code>npx</code>,
-plus the unit checks for links, manifests, conflicts and edit detection. These never install
-real skills or packages. The chezmoi case skips if chezmoi is unavailable.</p>
+<p><code>tests/skills/test_deployment.py</code> runs the install script and a chezmoi apply in a temp HOME with a fake <code>apm</code>.
+The chezmoi cases skip if chezmoi is unavailable.</p>
 <h3 id="governance">Governance<a class="headerlink" href="#governance" title="Permanent link">&para;</a></h3>
 <p>The full rules (private skills, never vendoring third-party packs, bundled skills being read-only) are in
 <code>AGENTS.md</code> under "Skills &amp; plugins". Deeper material lives in the <code>agent-skills-architecture</code> and <code>skill-deployment</code>
