@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.18.0 (2027-01-02)
+
+### Features
+
+- **skills**: Add the last30days skill
+  ([`24be786`](https://github.com/AmineDjeghri/personal-os-setup/commit/24be786056ee232ccfb0e8f3dd9ba36f27312a34))
+
+
 ## v1.17.0 (2026-12-31)
 
 ### Features
