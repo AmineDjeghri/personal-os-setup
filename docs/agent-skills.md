@@ -67,7 +67,7 @@ Media:
 | `interactive-course`   | Learn or teach a topic as an offline course site: lessons, labs, quizzes, exam; lint, screenshots, slides; diagrams via `html-output` |
 | `ffmpeg-video-editing` | Cut time ranges out of a video and burn timed captions into it with ffmpeg; `ffedit.py` does the maths and checks the length          |
 
-### Third-party skills (19)
+### Third-party skills (20)
 
 Pinned in `dot_apm/apm.yml`.
 
@@ -92,6 +92,7 @@ Pinned in `dot_apm/apm.yml`.
 | `skill-creator`                      | `anthropics/skills`          | Creating, improving and evaluating skills                                        |
 | `webapp-testing`                     | `anthropics/skills`          | Testing local web apps with Playwright                                           |
 | `supply-chain-risk-auditor`          | `trailofbits/skills`         | Auditing dependencies for supply-chain risk                                      |
+| `last30days`                         | `mvanhorn/last30days-skill`  | What people said lately on Reddit, X, Hacker News, GitHub and more               |
 
 ### Repo-local skills (7)
 

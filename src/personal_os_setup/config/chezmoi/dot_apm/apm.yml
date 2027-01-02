@@ -16,6 +16,7 @@ dependencies:
     - mattpocock/skills/skills/productivity/grilling#688f28b1fffc493a91d0d92f4a41ec1a8a853194 # main
     - mattpocock/skills/skills/productivity/handoff#f72828b1963140a33111a18bb3c4c64ebac305bc # main
     - homeassistant-ai/skills/skills/home-assistant-best-practices#e6c7ba3ec0151157783f3bbaeb92070ba26e882f # main
+    - mvanhorn/last30days-skill/skills/last30days#9b89f81a79a0669066d2fcb3345424435c377040 # main
     - akin-ozer/cc-devops-skills/devops-skills-plugin/skills/makefile-validator#276af751e659315aaf56d3ad13d7c26f4e72e28a # main
     - trailofbits/skills/plugins/modern-python/skills/modern-python#149d7b21f4067765b82e67029730b42d228ef4b4 # main
     - anthropics/skills/skills/skill-creator#c82f95bc9d46711013adb11f692bcd915f559ce0 # main
